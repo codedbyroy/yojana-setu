@@ -1,0 +1,21 @@
+# YojanaSetu Cloudflare Worker API.
+#
+# One-time setup:
+#   wrangler d1 create yojana-setu-db
+#   # paste the returned database_id below, replacing the placeholder
+#
+# Apply the database schema and seed data:
+#   wrangler d1 execute yojana-setu-db --local  --file=db/schema.sql
+#   wrangler d1 execute yojana-setu-db --local  --file=db/seed.sql
+#   wrangler d1 execute yojana-setu-db --remote --file=db/schema.sql
+#   wrangler d1 execute yojana-setu-db --remote --file=db/seed.sql
+
+name = "yojana-setu-api"
+main = "worker/index.ts"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "yojana-setu-db"
+# Placeholder ID — replace with the id printed by `wrangler d1 create`.
+database_id = "00000000-0000-0000-0000-000000000000"
