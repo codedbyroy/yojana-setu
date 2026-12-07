@@ -46,8 +46,8 @@ function makeFakeEnv(schemeRows: object[], ruleRows: object[] = []): Env {
         bind() {
           return statement;
         },
-        async all() {
-          return { results: rows };
+        async all<T>() {
+          return { results: rows as unknown as T[] };
         },
       };
       return statement;
