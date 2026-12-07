@@ -1,6 +1,6 @@
 # YojanaSetu — public deployment
 
-The site in this folder is a **self-contained static build** of the YojanaSetu client.
+The site at the repository root is a **self-contained static build** of the YojanaSetu client.
 It needs no server: scheme/rule data is bundled (`data/schemes.json`, `data/rules.json`)
 and eligibility is evaluated in the browser (a mirror of the Worker's
 `evaluateEligibility`). When `/api/*` is reachable it is used instead.
@@ -10,12 +10,9 @@ and eligibility is evaluated in the browser (a mirror of the Worker's
 Enabling GitHub Pages requires repository **admin** rights; the automation token used
 to prepare this branch cannot enable it (`403 Resource not accessible by integration`).
 
-One-time step (repo owner, ~20 seconds):
-
-1. Open <https://github.com/codedbyroy/yojana-setu/settings/pages>
-2. **Source:** *Deploy from a branch*
-3. **Branch:** `arena/608fbd6a-yojana-setu` — **Folder:** `/docs` → **Save**
-4. Wait ~1 minute for the first build.
+Pages is already enabled with **Source: Deploy from a branch → `arena/608fbd6a-yojana-setu` → `/ (root)`**.
+The build output lives at the repository root (`index.html`, `assets/`, `data/`, `404.html`, `.nojekyll`),
+because the automation token has no admin rights to switch the Pages folder to `/docs`.
 
 Public URL: **https://codedbyroy.github.io/yojana-setu/**
 
@@ -28,9 +25,10 @@ Deep links work (`/yojana-setu/state/up`, `/state/bihar`, `/state/maharashtra`,
 cd client
 npm ci
 npm run build          # vite base is /yojana-setu/
-rm -rf ../docs/assets ../docs/data ../docs/index.html
-cp -r dist/* ../docs/
-cp ../docs/index.html ../docs/404.html
+cd ..
+rm -rf assets data index.html 404.html
+cp -r client/dist/* .
+cp index.html 404.html
 ```
 
 Data snapshot refresh (while the Worker runs locally on :8787):
@@ -57,7 +55,8 @@ Then rebuild the client with `VITE_API_BASE=https://yojana-setu-api.<subdomain>.
 
 ## Notes
 
-- `.github/workflows/gate.yml` also contains a `deploy-pages` job (Actions-based Pages
-  publishing). It is only needed if you prefer Pages *Source: GitHub Actions*.
+- If you ever prefer *Source: GitHub Actions*, switch the Pages source in repo settings and
+  re-add a `deploy-pages` job to `.github/workflows/gate.yml` (removed here because the
+  legacy branch source is already live).
 - The build uses `base: '/yojana-setu/'` for the project-site path; the router strips and
   re-applies that prefix, so dev at `/` is unaffected.
