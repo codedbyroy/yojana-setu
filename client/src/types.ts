@@ -1,0 +1,89 @@
+// Mirrors shared/types.ts (source of truth). Keep in sync manually — Vite client cannot import outside client/.
+
+export type StateCode = 'national' | 'up' | 'bihar' | 'maharashtra' | 'rajasthan' | 'mp';
+export type TargetGroup = 'farmers' | 'families' | 'students' | 'women' | 'seniors';
+export type Occupation = 'farmer' | 'student' | 'salaried' | 'self-employed' | 'homemaker' | 'retired' | 'other';
+export type Gender = 'male' | 'female' | 'other';
+
+/** Mirrors the shared government scheme domain model. */
+export interface Scheme {
+  id: string;
+  name: string;
+  description: string;
+  stateCode: StateCode;
+  targetGroup: TargetGroup;
+  benefit: string;
+  eligibility: string[];
+  documents: string[];
+  howToApply: string;
+  officialUrl: string | null;
+  minAge: number | null;
+  maxAge: number | null;
+  maxAnnualIncomeInr: number | null;
+  requiresFarmer: boolean;
+  gender: Gender | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Mirrors the shared government rule / notification domain model. */
+export interface GovtRule {
+  id: string;
+  title: string;
+  summary: string;
+  details: string;
+  stateCode: StateCode;
+  category: string;
+  effectiveDate: string | null;
+  sourceUrl: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Input accepted by POST /api/eligibility. */
+export interface EligibilityInput {
+  stateCode: StateCode;
+  targetGroup?: TargetGroup;
+  age?: number;
+  annualIncomeInr?: number;
+  occupation?: Occupation;
+  gender?: Gender;
+}
+
+/** Exact result shape returned by POST /api/eligibility. */
+export interface EligibilityResult {
+  eligible: Scheme[];
+  ineligible: Array<{
+    scheme: Scheme;
+    reasons: string[];
+  }>;
+}
+
+// UI-only types. StateId deliberately excludes the national-wide code used by schemes.
+export type StateId = Exclude<StateCode, 'national'>;
+export type StateFilter = StateCode | 'all';
+export type TargetGroupFilter = TargetGroup | 'all';
+export type FeedSource = 'live' | 'preview';
+
+export interface StateInfo {
+  id: StateId;
+  route: `/state/${StateId}`;
+  name: string;
+  abbreviation: string;
+  region: string;
+  description: string;
+  accent: string;
+}
+
+export interface TargetGroupInfo {
+  id: TargetGroup;
+  label: string;
+  description: string;
+}
+
+export interface EligibilityLaunch {
+  stateCode?: StateCode;
+  targetGroup?: TargetGroup;
+}
+
+export type OpenEligibility = (prefill?: EligibilityLaunch) => void;
