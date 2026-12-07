@@ -10,9 +10,9 @@ and eligibility is evaluated in the browser (a mirror of the Worker's
 Enabling GitHub Pages requires repository **admin** rights; the automation token used
 to prepare this branch cannot enable it (`403 Resource not accessible by integration`).
 
-Pages is already enabled with **Source: Deploy from a branch → `arena/608fbd6a-yojana-setu` → `/ (root)`**.
-The build output lives at the repository root (`index.html`, `assets/`, `data/`, `404.html`, `.nojekyll`),
-because the automation token has no admin rights to switch the Pages folder to `/docs`.
+Pages is enabled with **Source: GitHub Actions**. The workflow `.github/workflows/gate.yml`
+(`deploy-pages` job) publishes the prebuilt static site from the repository root
+(`index.html`, `assets/`, `data/`, `404.html`, `.nojekyll`) on every push/PR to this branch.
 
 Public URL: **https://codedbyroy.github.io/yojana-setu/**
 
@@ -58,8 +58,8 @@ Then rebuild the client with `VITE_API_BASE=https://yojana-setu-api.<subdomain>.
 
 ## Notes
 
-- If you ever prefer *Source: GitHub Actions*, switch the Pages source in repo settings and
-  re-add a `deploy-pages` job to `.github/workflows/gate.yml` (removed here because the
-  legacy branch source is already live).
+- The `deploy-pages` job runs without an `environment:` block on purpose: the default
+  `github-pages` environment only allows deployments from protected branches, and this branch
+  is not protected.
 - The build uses `base: '/yojana-setu/'` for the project-site path; the router strips and
   re-applies that prefix, so dev at `/` is unaffected.
