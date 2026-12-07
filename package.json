@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "build": "tsc --noEmit && wrangler deploy --dry-run --outdir dist/worker",
-    "test": "node --experimental-strip-types --test worker/index.test.ts"
+    "test": "node --experimental-strip-types --test worker/index.test.ts server/scrapers/utils.test.ts",
+    "scrape": "node --experimental-strip-types server/scrapers/run.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.0.0",
