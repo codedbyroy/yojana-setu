@@ -1,0 +1,63 @@
+-- YojanaSetu D1 (SQLite) schema.
+--
+-- Apply with:
+--   wrangler d1 execute yojana-setu-db --local  --file=db/schema.sql
+--   wrangler d1 execute yojana-setu-db --remote --file=db/schema.sql
+--
+-- Column names are snake_case; the Worker maps them to the camelCase
+-- interfaces in shared/types.ts.
+
+CREATE TABLE IF NOT EXISTS schemes (
+  id                    TEXT PRIMARY KEY,
+  name                  TEXT NOT NULL,
+  description           TEXT NOT NULL,
+  state_code            TEXT NOT NULL CHECK (
+                          state_code IN ('national', 'up', 'bihar',
+                                         'maharashtra', 'rajasthan', 'mp')
+                        ),
+  target_group          TEXT NOT NULL CHECK (
+                          target_group IN ('farmers', 'families', 'students',
+                                           'women', 'seniors')
+                        ),
+  benefit               TEXT NOT NULL,
+  -- JSON arrays, e.g. '["Landholding farmer families"]'
+  eligibility           TEXT NOT NULL DEFAULT '[]',
+  documents             TEXT NOT NULL DEFAULT '[]',
+  how_to_apply          TEXT NOT NULL,
+  official_url          TEXT,
+  min_age               INTEGER,
+  max_age               INTEGER,
+  max_annual_income_inr INTEGER,
+  requires_farmer       INTEGER NOT NULL DEFAULT 0
+                          CHECK (requires_farmer IN (0, 1)),
+  gender                TEXT CHECK (
+                          gender IS NULL
+                          OR gender IN ('male', 'female', 'other')
+                        ),
+  created_at            TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at            TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS govt_rules (
+  id             TEXT PRIMARY KEY,
+  title          TEXT NOT NULL,
+  summary        TEXT NOT NULL,
+  details        TEXT NOT NULL,
+  state_code     TEXT NOT NULL CHECK (
+                   state_code IN ('national', 'up', 'bihar',
+                                  'maharashtra', 'rajasthan', 'mp')
+                 ),
+  category       TEXT NOT NULL,
+  effective_date TEXT,
+  source_url     TEXT,
+  created_at     TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at     TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_schemes_state_code   ON schemes (state_code);
+CREATE INDEX IF NOT EXISTS idx_schemes_target_group ON schemes (target_group);
+CREATE INDEX IF NOT EXISTS idx_schemes_updated_at   ON schemes (updated_at);
+
+CREATE INDEX IF NOT EXISTS idx_govt_rules_state_code   ON govt_rules (state_code);
+CREATE INDEX IF NOT EXISTS idx_govt_rules_category     ON govt_rules (category);
+CREATE INDEX IF NOT EXISTS idx_govt_rules_updated_at   ON govt_rules (updated_at);
