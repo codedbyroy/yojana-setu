@@ -39,7 +39,7 @@ export default function App() {
   const StatePage = stateRoutes[routePath];
   return (
     <div className="app-shell">
-      <AppHeader onCheckEligibility={openEligibility} currentPath={routePath} />
+      <AppHeader onCheckEligibility={openEligibility} currentPath={routePath} eligibilityOpen={wizardOpen} />
       <main>
         {routePath === '/' ? (
           <NationalHub onCheckEligibility={openEligibility} />

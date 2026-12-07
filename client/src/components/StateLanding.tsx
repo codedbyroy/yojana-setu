@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowUpRight, MapPin, Sparkles } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { ExploreSection } from './ExploreSection';
 import { StateRail } from './StateRail';
-import { AppLink } from '../lib/router';
+import { AppLink, scrollToSection } from '../lib/router';
 import { getStateInfo } from '../data/catalog';
 import type { OpenEligibility, StateId } from '../types';
 
@@ -19,7 +19,11 @@ export function StateLanding({ stateId, onCheckEligibility }: StateLandingProps)
     <>
       <section className={`state-hero state-hero--${state.id}`} aria-labelledby="state-hero-title" style={{ '--state-accent': state.accent } as CSSProperties}>
         <div className="container">
-          <div className="state-breadcrumb"><AppLink to="/"><ArrowLeft size={14} /> National hub</AppLink><span>/</span><span>State hub</span></div>
+          <nav className="state-breadcrumb" aria-label="Breadcrumb">
+            <AppLink to="/"><ArrowLeft size={14} aria-hidden="true" />National hub</AppLink>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">State hub</span>
+          </nav>
           <div className="state-hero__layout">
             <div className="state-hero__copy">
               <div className="hero-eyebrow"><span className="hero-eyebrow__dot" />{state.region.toUpperCase()} · STATE HUB</div>
@@ -29,7 +33,7 @@ export function StateLanding({ stateId, onCheckEligibility }: StateLandingProps)
                 <button className="button button-primary" type="button" onClick={() => onCheckEligibility({ stateCode: state.id })}>
                   <Sparkles size={16} />Check for my schemes<ArrowUpRight size={16} />
                 </button>
-                <a className="hero-text-link" href="#explore">Browse {state.abbreviation} schemes <ArrowUpRight size={15} /></a>
+                <a className="hero-text-link" href="#explore" onClick={(event) => { event.preventDefault(); scrollToSection('explore'); }}>Browse {state.abbreviation} schemes <ArrowUpRight size={15} /></a>
               </div>
             </div>
             <div className="state-feature-card">

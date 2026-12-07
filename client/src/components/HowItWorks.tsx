@@ -1,4 +1,5 @@
 import { ArrowRight, BadgeCheck, Search, Sparkles } from 'lucide-react';
+import { scrollToSection } from '../lib/router';
 
 const steps = [
   {
@@ -29,7 +30,7 @@ export function HowItWorks() {
           <div className="section-kicker"><span className="kicker-dot" />A SIMPLE WAY THROUGH</div>
           <h2 id="how-title">From question<br />to <span>next step.</span></h2>
           <p>Finding a scheme should feel clear, not like another form to figure out.</p>
-          <a className="quiet-link" href="#explore">Explore the hub <ArrowRight size={15} aria-hidden="true" /></a>
+          <a className="quiet-link" href="#explore" onClick={(event) => { event.preventDefault(); scrollToSection('explore'); }}>Explore the hub <ArrowRight size={15} aria-hidden="true" /></a>
         </div>
         <div className="how-steps">
           {steps.map(({ number, icon: Icon, title, description }, index) => (

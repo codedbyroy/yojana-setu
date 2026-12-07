@@ -1,11 +1,21 @@
 import { useSyncExternalStore } from 'react';
 
+// Hash routes keep direct links and refreshes working on static GitHub Pages.
+function routeFromHash(): string {
+  const route = window.location.hash.slice(1);
+  return route.startsWith('/') ? route.split('?')[0] || '/' : '/';
+}
+
 const subscribe = (onChange: () => void): (() => void) => {
+  window.addEventListener('hashchange', onChange);
   window.addEventListener('popstate', onChange);
-  return () => window.removeEventListener('popstate', onChange);
+  return () => {
+    window.removeEventListener('hashchange', onChange);
+    window.removeEventListener('popstate', onChange);
+  };
 };
 
-const getSnapshot = (): string => window.location.pathname;
+const getSnapshot = (): string => routeFromHash();
 const getServerSnapshot = (): string => '/';
 
 export function usePathname(): string {
@@ -13,11 +23,13 @@ export function usePathname(): string {
 }
 
 export function navigate(path: string): void {
-  if (window.location.pathname !== path) {
-    window.history.pushState({}, '', path);
-    window.dispatchEvent(new PopStateEvent('popstate'));
-  }
+  const nextPath = path.startsWith('/') ? path : '/';
+  if (routeFromHash() !== nextPath) window.location.hash = nextPath;
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+export function scrollToSection(sectionId: string): void {
+  document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 interface AppLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
@@ -25,9 +37,10 @@ interface AppLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
 }
 
 export function AppLink({ to, onClick, ...props }: AppLinkProps) {
+  const href = to.startsWith('/') ? `#${to}` : to;
   return (
     <a
-      href={to}
+      href={href}
       {...props}
       onClick={(event) => {
         onClick?.(event);

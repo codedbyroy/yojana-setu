@@ -9,7 +9,9 @@ const apiProxy = {
   },
 };
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // Keep Vite dev at the preview root; production builds use the repository Pages path.
+  base: mode === 'development' ? '/' : '/yojana-setu/',
   plugins: [react()],
   server: {
     host: '0.0.0.0',
@@ -21,4 +23,4 @@ export default defineConfig({
     allowedHosts: true,
     proxy: apiProxy,
   },
-});
+}));

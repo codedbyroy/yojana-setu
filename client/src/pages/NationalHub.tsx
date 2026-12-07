@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUpRight, BadgeCheck, BookOpen, CircleCheck, Landmark, Leaf, Sparkles, UsersRound } from 'lucide-react';
 import { ExploreSection } from '../components/ExploreSection';
+import { scrollToSection } from '../lib/router';
 import { HowItWorks } from '../components/HowItWorks';
 import { StateRail } from '../components/StateRail';
 import type { OpenEligibility } from '../types';
@@ -18,7 +19,7 @@ export function NationalHub({ onCheckEligibility }: { onCheckEligibility: OpenEl
               <button className="button button-primary hero-primary" type="button" onClick={() => onCheckEligibility()}>
                 <Sparkles size={16} aria-hidden="true" />Check my eligibility<ArrowUpRight size={16} aria-hidden="true" />
               </button>
-              <a className="hero-text-link" href="#explore">Explore schemes <ArrowDown size={15} aria-hidden="true" /></a>
+              <a className="hero-text-link" href="#explore" onClick={(event) => { event.preventDefault(); scrollToSection('explore'); }}>Explore schemes <ArrowDown size={15} aria-hidden="true" /></a>
             </div>
             <div className="hero-trust-row">
               <div className="trust-avatars" aria-hidden="true"><span>F</span><span>S</span><span>W</span><span>+</span></div>
