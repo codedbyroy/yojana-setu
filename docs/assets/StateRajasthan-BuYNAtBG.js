@@ -1,0 +1,1 @@
+import{j as a}from"./index-Bwc85KPf.js";import{S as r}from"./StateLanding-DmYF_Im9.js";function e({onCheckEligibility:t}){return a.jsx(r,{stateId:"rajasthan",onCheckEligibility:t})}export{e as default};
