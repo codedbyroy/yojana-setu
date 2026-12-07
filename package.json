@@ -1,0 +1,13 @@
+{
+  "name": "yojana-setu",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Add vitest tests\" && exit 0",
+    "build": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}
