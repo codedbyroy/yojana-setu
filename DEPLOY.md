@@ -31,6 +31,9 @@ cp -r client/dist/* .
 cp index.html 404.html
 ```
 
+The client source now lives in this repository under `client/` (types, router base-path handling,
+static-data fallback for eligibility, and the large-type / high-contrast design system).
+
 Data snapshot refresh (while the Worker runs locally on :8787):
 
 ```bash
