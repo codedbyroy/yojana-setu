@@ -167,25 +167,30 @@ export interface Scheme {
   documents: string[];
   /** How to apply, in plain language. */
   howToApply: string;
-  /** Canonical (information) page for this scheme, if known. */
-  schemeUrl: string | null;
+  /**
+   * Canonical (information) page for this scheme, if known.
+   * The API always returns these deep-link fields (null when unknown);
+   * they are optional in the type so existing `Scheme` constructors
+   * (e.g. the scrapers) keep compiling without modification.
+   */
+  schemeUrl?: string | null;
   /** Where the application starts, if known. `null` when absent or dead. */
-  applyUrl: string | null;
+  applyUrl?: string | null;
   /** How the application is submitted. */
-  applyMode: ApplyMode;
+  applyMode?: ApplyMode;
   /** Ordered plain-language steps to apply. */
-  applySteps: string[];
+  applySteps?: string[];
   /** Official helpline number, if known. */
-  helpline: string | null;
+  helpline?: string | null;
   /** ISO date the outbound links were last checked, if ever. */
-  linkCheckedAt: string | null;
+  linkCheckedAt?: string | null;
   /** Health of the outbound links, as last checked. */
-  linkStatus: LinkStatus;
+  linkStatus?: LinkStatus;
   /**
    * True when the links have not been checked within 45 days (or
    * never). Computed by the API on every response; not stored.
    */
-  linkStale: boolean;
+  linkStale?: boolean;
   /** Officially supported form prefill parameters, if any. */
   prefillSchema?: PrefillField[];
   /**
