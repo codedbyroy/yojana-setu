@@ -11,8 +11,8 @@ const steps = [
   {
     number: '2',
     icon: BadgeCheck,
-    title: 'Answer four required questions',
-    local: 'चार ज़रूरी सवाल',
+    title: 'Answer the other three required questions',
+    local: 'बाकी तीन ज़रूरी सवाल',
     description: 'Who it is for, your age, yearly income — and what you do and your gender if you wish to share them.',
   },
   {

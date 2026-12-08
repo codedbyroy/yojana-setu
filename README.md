@@ -94,6 +94,7 @@ index.html         built entry, served by GitHub Pages
 404.html           same bundle, so /state/... deep links survive a hard refresh
 assets/, data/     built output committed for the Pages deploy
 tests/             dependency-free data + build integrity tests (node:test)
+client/e2e/        Playwright browser checks for narrow wizard footers and cold hash links
 DEPLOY.md          Pages setup, rebuild steps, Cloudflare Worker/D1 path
 ```
 
@@ -101,9 +102,13 @@ DEPLOY.md          Pages setup, rebuild steps, Cloudflare Worker/D1 path
 
 ```bash
 node --experimental-strip-types --test tests/*.test.mjs
-# 77 checks: data integrity, jurisdictions, build artefacts, WCAG-AA contrast for both themes,
+# 80 checks: data integrity, jurisdictions, build artefacts, WCAG-AA contrast for both themes,
 # Hindi names/search/apply-label behaviour, per-feed failure notices, sticky-header offsets,
-# narrow-screen layout guards and wizard error handling; no dependencies
+# narrow-screen layout guards, deep-link behavior and wizard error handling; no dependencies
+
+# Browser-level responsive checks (after `npm run build`):
+cd client && npx playwright install chromium && npm run test:browser
+# 18 Chromium checks: wizard footer and cold #states links at 320/360/390px × three text sizes.
 ```
 
 The theme tests parse `client/src/styles.css` and fail if a colour token is missing from the dark

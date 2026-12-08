@@ -649,7 +649,30 @@ button { color: inherit; cursor: pointer; }
 
   .state-select { flex-basis: 100%; }
   .feed-bottom-note, .closing-card { flex-direction: column; align-items: stretch; }
+
+  /* Keep long primary labels readable at 320px and 22px root text. Stack the actions so
+     the main CTA gets the full modal width rather than wrapping one character at a time. */
+  .wizard-body { min-height: 0; }
+  .wizard-footer {
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55rem;
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  }
+  .wizard-footer .button {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 0.65rem;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+    flex-wrap: nowrap;
+  }
+  .wizard-footer .button-primary { order: -1; }
+  .wizard-footer .wizard-back { order: 1; justify-content: center; }
 }
+
 
 @media (max-width: 380px) {
   /* 320–360px phones: keep the monogram and card padding from squeezing the state name. */

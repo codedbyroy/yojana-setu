@@ -91,7 +91,8 @@ test('the copy does not promise fewer questions than the wizard asks', () => {
   assert.doesNotMatch(nationalHub, /three simple questions/i);
   assert.doesNotMatch(howItWorks, /Answer 3 questions/);
   assert.match(nationalHub, /four quick questions/i);
-  assert.match(howItWorks, /four required questions/i);
+  assert.match(howItWorks, /other three required questions/i);
+  assert.doesNotMatch(howItWorks, /Answer four required questions/i);
   // Work and gender are optional in the wizard, so the copy has to say so.
   assert.match(nationalHub, /Work and gender are optional/i);
   assert.match(howItWorks, /if you wish to share them/i);
@@ -170,6 +171,27 @@ test('long state names cannot widen the page at 320px or largest text', () => {
   // No wizard grid may demand a fixed column wider than the phone.
   const chipGrid = css.match(/\.wizard-chip-grid \{[^}]+\}/)?.[0] ?? '';
   assert.match(chipGrid, /minmax\(min\(100%, 8\.5rem\), 1fr\)/);
+});
+
+test('the wizard primary action gets a full-width, no-wrap footer on phones', () => {
+  const phoneCss = css.slice(css.indexOf('@media (max-width: 520px)'));
+  assert.match(phoneCss, /\.wizard-footer \{[\s\S]{0,180}flex-direction: column;/);
+  assert.match(phoneCss, /\.wizard-footer \.button \{[\s\S]{0,220}width: 100%;[\s\S]{0,220}white-space: nowrap;[\s\S]{0,220}overflow-wrap: normal;/);
+  assert.match(phoneCss, /\.wizard-footer \.button-primary \{ order: -1; \}/);
+  assert.match(phoneCss, /\.wizard-body \{ min-height: 0; \}/);
+});
+
+test('initial deep links and hash changes scroll after their targets render', () => {
+  assert.match(router, /window\.addEventListener\('hashchange', onHashChange\)/);
+  assert.match(router, /window\.removeEventListener\('hashchange', onHashChange\)/);
+  const initialHashEffect = router.slice(router.indexOf('export function usePathname'), router.indexOf('function scrollToHash'));
+  assert.match(initialHashEffect, /useEffect\(\(\) => \{[\s\S]*window\.location\.hash[\s\S]*scrollToHash/);
+  assert.match(router, /nextFrame\(\(\) => scrollToHash\(window\.location\.hash\)\)/);
+});
+
+test('How it works counts the three answers after the separate state step', () => {
+  assert.match(howItWorks, /Answer the other three required questions/);
+  assert.match(howItWorks, /बाकी तीन ज़रूरी सवाल/);
 });
 
 test('the wizard failure state is plain language and really retries', () => {

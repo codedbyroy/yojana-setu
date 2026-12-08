@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
 // GitHub Pages project-site base (e.g. /yojana-setu/). Vite injects BASE_URL at build time.
 // Local dev uses base '/', so stripping is a no-op there.
@@ -19,15 +19,36 @@ function withBase(path: string): string {
 }
 
 const subscribe = (onChange: () => void): (() => void) => {
+  const onHashChange = () => {
+    onChange();
+    // A hash may arrive before the route's content has painted (cold load or route change).
+    // Defer until the next frame so the target exists before attempting the scroll.
+    const nextFrame = typeof window.requestAnimationFrame === 'function'
+      ? window.requestAnimationFrame.bind(window)
+      : (callback: FrameRequestCallback) => window.setTimeout(() => callback(Date.now()), 0);
+    nextFrame(() => scrollToHash(window.location.hash));
+  };
   window.addEventListener('popstate', onChange);
-  return () => window.removeEventListener('popstate', onChange);
+  window.addEventListener('hashchange', onHashChange);
+  return () => {
+    window.removeEventListener('popstate', onChange);
+    window.removeEventListener('hashchange', onHashChange);
+  };
 };
 
 const getSnapshot = (): string => stripBase(window.location.pathname);
 const getServerSnapshot = (): string => '/';
 
 export function usePathname(): string {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const pathname = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  useEffect(() => {
+    if (!window.location.hash) return;
+    const nextFrame = typeof window.requestAnimationFrame === 'function'
+      ? window.requestAnimationFrame.bind(window)
+      : (callback: FrameRequestCallback) => window.setTimeout(() => callback(Date.now()), 0);
+    nextFrame(() => scrollToHash(window.location.hash));
+  }, [pathname]);
+  return pathname;
 }
 
 function scrollToHash(hash: string): boolean {
