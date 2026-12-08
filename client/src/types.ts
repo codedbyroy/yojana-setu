@@ -4,8 +4,19 @@ export type StateCode = 'national' | 'up' | 'bihar' | 'maharashtra' | 'rajasthan
 export type TargetGroup = 'farmers' | 'families' | 'students' | 'women' | 'seniors';
 export type Occupation = 'farmer' | 'student' | 'salaried' | 'self-employed' | 'homemaker' | 'retired' | 'other';
 export type Gender = 'male' | 'female' | 'other';
+export type ProfileField = 'stateCode' | 'age' | 'annualIncomeInr' | 'occupation' | 'gender';
+export type SchemeLinkStatus = 'ok' | 'redirected' | 'stale' | 'dead' | 'unchecked' | 'current';
 
-/** Mirrors the shared government scheme domain model. */
+/** Personal eligibility answers stored only in this browser's local storage. */
+export interface LocalProfile {
+  stateCode: StateCode;
+  age: number;
+  annualIncomeInr: number;
+  occupation: Occupation | null;
+  gender: Gender | null;
+}
+
+/** Mirrors the shared government scheme domain model, with optional client discovery metadata. */
 export interface Scheme {
   id: string;
   name: string;
@@ -16,6 +27,20 @@ export interface Scheme {
   eligibility: string[];
   documents: string[];
   howToApply: string;
+  /** Public application portal; consumers may fall back to schemeUrl. */
+  applyUrl?: string | null;
+  /** Public scheme information page. */
+  schemeUrl?: string | null;
+  applyMode?: 'online' | 'csc' | 'offline' | 'unknown';
+  applySteps?: string[];
+  helpline?: string | null;
+  linkCheckedAt?: string | null;
+  linkStatus?: 'ok' | 'redirected' | 'stale' | 'dead' | 'unchecked';
+  /** Worker contract uses param; parameter is retained for the existing client copy UI. */
+  prefillSchema?: Array<{ field: string; param?: string; parameter: string }>;
+  /** Official department page or navigation path when online application is unavailable. */
+  departmentPath?: string | null;
+  /** Legacy alias; resolve as applyUrl ?? schemeUrl. */
   officialUrl: string | null;
   minAge: number | null;
   maxAge: number | null;
@@ -40,7 +65,7 @@ export interface GovtRule {
   updatedAt: string;
 }
 
-/** Input accepted by POST /api/eligibility. */
+/** Eligibility answers evaluated in this browser against the bundled scheme snapshot. */
 export interface EligibilityInput {
   stateCode: StateCode;
   targetGroup?: TargetGroup;
@@ -50,7 +75,7 @@ export interface EligibilityInput {
   gender?: Gender;
 }
 
-/** Exact result shape returned by POST /api/eligibility. */
+/** Local eligibility result shape used by the client wizard. */
 export interface EligibilityResult {
   eligible: Scheme[];
   ineligible: Array<{
