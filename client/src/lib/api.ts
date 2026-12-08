@@ -4,7 +4,9 @@ import type {
   EligibilityResult,
   Gender,
   GovtRule,
+  ProfileField,
   Scheme,
+  SchemeLinkStatus,
   StateFilter,
   TargetGroup,
   TargetGroupFilter,
@@ -154,53 +156,15 @@ export async function fetchCollection<T>(
   return records.map(normalize);
 }
 
-export async function postEligibility(
+/** Match answers against the bundled snapshot only. Personal answers never leave this device. */
+export async function checkEligibilityLocally(
   input: EligibilityInput,
   signal?: AbortSignal,
 ): Promise<EligibilityResult> {
-  let response: Response;
-  try {
-    response = await fetch('/api/eligibility', {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(input),
-      signal,
-    });
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') throw error;
-    const snapshot = await loadStatic('schemes');
-    return evaluateEligibilityLocally(snapshot.map(normalizeScheme), input);
-  }
-
-  let payload: unknown;
-  try {
-    payload = await response.json();
-  } catch {
-    payload = null;
-  }
-
-  if (!response.ok || !isEligibilityPayload(payload)) {
-    // No API available (static hosting) — evaluate the bundled snapshot locally.
-    const snapshot = await loadStatic('schemes');
-    return evaluateEligibilityLocally(snapshot.map(normalizeScheme), input);
-  }
-
-  return {
-    eligible: payload.eligible.map(normalizeScheme),
-    ineligible: payload.ineligible.map((entry, index) => {
-      const record = unwrapRecord(entry);
-      const reasons = Array.isArray(record.reasons)
-        ? record.reasons.filter((reason): reason is string => typeof reason === 'string')
-        : [];
-      return {
-        scheme: normalizeScheme(record.scheme, index),
-        reasons,
-      };
-    }),
-  };
+  if (signal?.aborted) throw new DOMException('The request was aborted', 'AbortError');
+  const snapshot = await loadStatic('schemes');
+  if (signal?.aborted) throw new DOMException('The request was aborted', 'AbortError');
+  return evaluateEligibilityLocally(snapshot.map(normalizeScheme), input);
 }
 
 export function normalizeScheme(value: unknown, index = 0): Scheme {
@@ -208,7 +172,51 @@ export function normalizeScheme(value: unknown, index = 0): Scheme {
   const stateCode = normalizeStateCode(canonicalOrFallbackString(record, 'stateCode', ['state_code', 'state'])) ?? 'national';
   const targetGroup = normalizeTargetGroup(canonicalOrFallbackString(record, 'targetGroup', ['target_group', 'audience'])) ?? 'families';
   const officialUrlValue = record.officialUrl;
+  const officialUrl = officialUrlValue === null
+    ? null
+    : safeHttpsUrl(typeof officialUrlValue === 'string' ? officialUrlValue : recordString(record, ['official_url', 'url', 'link']));
+  const nullableStringValue = (candidate: unknown) =>
+    typeof candidate === 'string' && candidate.trim() ? candidate.trim() : null;
+  const parseArrayField = (candidate: unknown): unknown[] => {
+    if (Array.isArray(candidate)) return candidate;
+    if (typeof candidate !== 'string') return [];
+    try {
+      const parsed: unknown = JSON.parse(candidate);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+  const rawSchemeUrl = record.schemeUrl !== undefined ? record.schemeUrl : record.scheme_url;
+  const schemeUrl = rawSchemeUrl === null
+    ? null
+    : safeHttpsUrl(nullableStringValue(rawSchemeUrl) ?? officialUrl ?? '');
+  const rawApplyUrl = record.applyUrl !== undefined ? record.applyUrl : record.apply_url;
+  const applyUrl = rawApplyUrl === null
+    ? null
+    : safeHttpsUrl(nullableStringValue(rawApplyUrl) ?? '');
+  const rawApplyMode = nullableStringValue(record.applyMode ?? record.apply_mode);
+  const applyMode = rawApplyMode === 'online' || rawApplyMode === 'csc' || rawApplyMode === 'offline' || rawApplyMode === 'unknown'
+    ? rawApplyMode
+    : 'unknown';
+  const rawLinkStatus = nullableStringValue(record.linkStatus ?? record.link_status);
+  const linkStatus = rawLinkStatus === 'ok' || rawLinkStatus === 'redirected' || rawLinkStatus === 'stale' || rawLinkStatus === 'dead' || rawLinkStatus === 'unchecked'
+    ? rawLinkStatus
+    : 'unchecked';
+  const rawApplySteps = parseArrayField(record.applySteps ?? record.apply_steps);
+  const applySteps = rawApplySteps
+    .filter((step): step is string => typeof step === 'string' && Boolean(step.trim()))
+    .map((step) => step.trim())
+    .slice(0, 6);
+  const rawPrefillSchema = parseArrayField(record.prefillSchema ?? record.prefill_schema);
+  const prefillSchema = rawPrefillSchema.flatMap((entry) => {
+    if (!isRecord(entry)) return [];
+    const field = nullableStringValue(entry.field);
+    const param = nullableStringValue(entry.param) ?? nullableStringValue(entry.parameter);
+    return field && param ? [{ field, param, parameter: param }] : [];
+  });
   const genderValue = record.gender;
+  const howToApply = canonicalOrFallbackString(record, 'howToApply', ['how_to_apply', 'applicationProcess', 'application_process']) || 'See official portal';
 
   return {
     id: canonicalOrFallbackString(record, 'id', ['schemeId', 'scheme_id', 'slug']) || `scheme-${index + 1}`,
@@ -219,12 +227,17 @@ export function normalizeScheme(value: unknown, index = 0): Scheme {
     benefit: canonicalOrFallbackString(record, 'benefit', ['benefitType', 'benefit_type', 'amount', 'assistance']) || 'See official scheme guidance',
     eligibility: stringArray(record.eligibility ?? record.eligibilityCriteria ?? record.eligibility_criteria),
     documents: stringArray(record.documents ?? record.requiredDocuments ?? record.required_documents),
-    howToApply: canonicalOrFallbackString(record, 'howToApply', ['how_to_apply', 'applicationProcess', 'application_process']) || 'See official portal',
-    officialUrl: typeof officialUrlValue === 'string'
-      ? officialUrlValue
-      : officialUrlValue === null
-        ? null
-        : recordString(record, ['official_url', 'url', 'link']) || null,
+    howToApply,
+    applyUrl,
+    schemeUrl,
+    applyMode,
+    linkStatus,
+    departmentPath: nullableString(record.departmentPath ?? record.department_path),
+    helpline: normalizeHelpline(record.helpline ?? record.helplineNumber ?? record.helpline_number),
+    applySteps: applySteps.length > 0 ? applySteps : [howToApply],
+    prefillSchema,
+    linkCheckedAt: nullableString(record.linkCheckedAt ?? record.link_checked_at),
+    officialUrl,
     minAge: nullableNumber(record, 'minAge', ['min_age']),
     maxAge: nullableNumber(record, 'maxAge', ['max_age']),
     maxAnnualIncomeInr: nullableNumber(record, 'maxAnnualIncomeInr', ['max_annual_income_inr']),
@@ -380,6 +393,45 @@ function stringArray(value: unknown): string[] {
   return [];
 }
 
+function safeHttpsUrl(value: string): string | null {
+  if (!value.trim()) return null;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function nullableString(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() ? value.trim() : null;
+}
+
+function normalizeHelpline(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const number = value.trim().replace(/[^+\d]/g, '');
+  return /^\+?\d{3,15}$/.test(number) ? number : null;
+}
+
+function normalizeLinkStatus(value: unknown): SchemeLinkStatus | undefined {
+  return value === 'current' || value === 'stale' || value === 'dead' ? value : undefined;
+}
+
+function normalizePrefillSchema(value: unknown): Scheme['prefillSchema'] {
+  if (!Array.isArray(value)) return undefined;
+  const fields: ProfileField[] = ['stateCode', 'age', 'annualIncomeInr', 'occupation', 'gender'];
+  const schema: NonNullable<Scheme['prefillSchema']> = [];
+  for (const item of value) {
+    if (!isRecord(item) || typeof item.parameter !== 'string') continue;
+    const parameter = item.parameter.trim();
+    if (!/^[A-Za-z][A-Za-z0-9_.-]{0,63}$/.test(parameter)) continue;
+    if (!fields.includes(item.field as ProfileField)) continue;
+    if (schema.some((entry) => entry.parameter === parameter)) continue;
+    schema.push({ parameter, field: item.field as ProfileField });
+  }
+  return schema;
+}
+
 function nullableNumber(record: Record<string, unknown>, key: string, fallbackKeys: string[]): number | null {
   const canonical = record[key];
   if (canonical === null) return null;
@@ -407,13 +459,4 @@ function normalizeText(value: string): string {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isEligibilityPayload(
-  value: unknown,
-): value is { eligible: unknown[]; ineligible: unknown[] } {
-  return isRecord(value)
-    && Array.isArray(value.eligible)
-    && Array.isArray(value.ineligible)
-    && value.success !== false;
 }
