@@ -473,11 +473,30 @@ function MatchCard({ match }: { match: Scheme }) {
           <span className="match-card__state">{stateLabel(match.stateCode)}<small>{STATE_LOCAL_NAME[match.stateCode]}</small></span>
         </p>
       </div>
-      {match.officialUrl && (
-        <a href={match.officialUrl} target="_blank" rel="noreferrer" className="button button-outline match-card__link">
-          <span className="button__label">Apply on official site<small>सरकारी वेबसाइट पर आवेदन करें</small></span>
-          <ArrowRight size={20} aria-hidden="true" />
+      {match.applyUrl || match.schemeUrl ? (
+        <a
+          className="button button-primary"
+          href={match.applyUrl ?? match.schemeUrl ?? undefined}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Apply for ${match.name} on the official website`}
+        >
+          {match.applyUrl ? 'Apply on official site' : 'Scheme details'}
+          <small>{match.applyUrl ? 'आवेदन करें' : 'जानकारी देखें'}</small>
         </a>
+      ) : (
+        <div className="button button-outline" role="note" aria-disabled={!match.helpline}>
+          <span className="button__label">
+            Online application unavailable
+            {match.helpline ? (
+              <a href={`tel:${match.helpline}`} aria-label={`Call helpline for ${match.name}: ${match.helpline}`}>
+                Call helpline · {match.helpline}<small>हेल्पलाइन पर कॉल करें</small>
+              </a>
+            ) : (
+              <small>ऑनलाइन आवेदन उपलब्ध नहीं है</small>
+            )}
+          </span>
+        </div>
       )}
     </article>
   );
