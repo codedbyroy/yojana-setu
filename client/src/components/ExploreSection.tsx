@@ -3,6 +3,7 @@ import { ArrowRight, Info, RotateCcw, Search } from 'lucide-react';
 import { REGIONS, TARGET_GROUPS, statesInRegion } from '../data/catalog';
 import { GROUP_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
 import { filterRules, filterSchemes } from '../lib/api';
+import { degradedNotice, partialNotice, type FeedKind } from '../lib/feedNotice';
 import { useGovernmentFeed } from '../hooks/useGovernmentFeed';
 import type { OpenEligibility, StateFilter, StateId, TargetGroupFilter } from '../types';
 import { RuleCard } from './RuleCard';
@@ -50,7 +51,15 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
   }
 
   const showNationalToggle = state !== 'all' && state !== 'national';
-  const degraded = feed.schemes.degraded || feed.rules.degraded;
+  // Each feed fails on its own: a missing rules feed must not warn about schemes (and vice versa).
+  const activeKind: FeedKind = tab === 'schemes' ? 'schemes' : 'rules';
+  const otherKind: FeedKind = tab === 'schemes' ? 'rules' : 'schemes';
+  const otherFeed = tab === 'schemes' ? feed.rules : feed.schemes;
+  const activeDegraded = activeFeed.degraded;
+  const otherDegraded = otherFeed.degraded;
+  const nothingDegraded = !activeDegraded && !otherDegraded;
+  const activeNotice = activeDegraded ? degradedNotice(activeKind, activeFeed.items.length) : null;
+  const otherNotice = otherDegraded && !activeDegraded ? partialNotice(otherKind, activeKind) : null;
 
   return (
     <section className="explore-section" id="explore" aria-labelledby="explore-title">
@@ -163,16 +172,13 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
           {activeFeed.loading ? ' · loading…' : ''}
         </p>
 
-        {degraded && !activeFeed.loading && (
+        {activeNotice && !activeFeed.loading && (
           <div className="degraded-notice" role="alert">
             <Info size={22} aria-hidden="true" />
             <div>
-              <strong>Showing only {activeFeed.items.length} example schemes</strong>
-              <p>
-                The full catalogue could not be loaded, so this is a small sample, not the complete
-                list. Check your connection and try again.
-              </p>
-              <p className="degraded-notice__hindi">पूरी सूची लोड नहीं हो सकी — कुछ उदाहरण ही दिख रहे हैं।</p>
+              <strong>{activeNotice.title}</strong>
+              <p>{activeNotice.body}</p>
+              <p className="degraded-notice__hindi">{activeNotice.hindi}</p>
               <button className="button button-outline" type="button" onClick={feed.reload}>
                 <RotateCcw size={20} aria-hidden="true" /> Try again
               </button>
@@ -180,7 +186,21 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
           </div>
         )}
 
-        {!degraded && (
+        {otherNotice && !activeFeed.loading && (
+          <div className="degraded-notice degraded-notice--partial" role="status">
+            <Info size={22} aria-hidden="true" />
+            <div>
+              <strong>{otherNotice.title}</strong>
+              <p>{otherNotice.body}</p>
+              <p className="degraded-notice__hindi">{otherNotice.hindi}</p>
+              <button className="button button-outline" type="button" onClick={feed.reload}>
+                <RotateCcw size={20} aria-hidden="true" /> Try again
+              </button>
+            </div>
+          </div>
+        )}
+
+        {nothingDegraded && (
           <p className="preview-notice" role="note">
             <Info size={20} aria-hidden="true" />
             Always confirm the final details on the official government website before applying.

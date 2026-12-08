@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Menu, Moon, Sun, Type, X } from 'lucide-react';
 import { AppLink } from '../lib/router';
 import { applyTextScale, readTextScale, type TextScale } from '../lib/textScale';
@@ -17,6 +17,7 @@ const SCALES: { id: TextScale; label: string; title: string }[] = [
 ];
 
 export function AppHeader({ onCheckEligibility, currentPath }: AppHeaderProps) {
+  const headerRef = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scale, setScale] = useState<TextScale>(readTextScale);
   const [theme, setTheme] = useState<Theme>(readTheme);
@@ -26,6 +27,28 @@ export function AppHeader({ onCheckEligibility, currentPath }: AppHeaderProps) {
   }, [theme]);
 
   useEffect(() => watchSystemTheme(setTheme), []);
+
+  // The header is sticky and its height changes with the text size, the nav drawer and the
+  // viewport. Publish the real height so anchor jumps land below it instead of underneath it.
+  useEffect(() => {
+    const node = headerRef.current;
+    if (!node) return;
+    const publish = () => {
+      const height = Math.round(node.getBoundingClientRect().height);
+      document.documentElement.style.setProperty('--header-offset', `${height}px`);
+    };
+    publish();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(publish) : null;
+    observer?.observe(node);
+    window.addEventListener('resize', publish);
+    window.addEventListener('orientationchange', publish);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', publish);
+      window.removeEventListener('orientationchange', publish);
+    };
+  }, [menuOpen, scale]);
+
   const isStateRoute = currentPath.startsWith('/state/');
 
   function closeMenu() {
@@ -38,7 +61,7 @@ export function AppHeader({ onCheckEligibility, currentPath }: AppHeaderProps) {
   }
 
   return (
-    <header className="site-header">
+    <header className="site-header" ref={headerRef}>
       <div className="container site-header__inner">
         <AppLink className="brand" to="/" aria-label="YojanaSetu home" onClick={closeMenu}>
           <span className="brand__mark" aria-hidden="true"><span>Y</span></span>
@@ -81,8 +104,13 @@ export function AppHeader({ onCheckEligibility, currentPath }: AppHeaderProps) {
             ))}
           </div>
 
-          <button className="header-cta" type="button" onClick={() => { closeMenu(); onCheckEligibility(); }}>
-            <span>Check eligibility</span>
+          <button
+            className="header-cta"
+            type="button"
+            aria-label="Check eligibility"
+            onClick={() => { closeMenu(); onCheckEligibility(); }}
+          >
+            <span className="header-cta__label">Check eligibility</span>
             <small>पात्रता जाँचें</small>
             <ArrowRight size={20} aria-hidden="true" />
           </button>
@@ -108,6 +136,14 @@ export function AppHeader({ onCheckEligibility, currentPath }: AppHeaderProps) {
           <a href="#explore" onClick={closeMenu} className="site-nav__link">
             All schemes<small>सभी योजनाएँ</small>
           </a>
+          <button
+            className="site-nav__cta button button-primary"
+            type="button"
+            onClick={() => { closeMenu(); onCheckEligibility(); }}
+          >
+            <span>Check eligibility</span>
+            <small>पात्रता जाँचें</small>
+          </button>
         </nav>
       </div>
     </header>

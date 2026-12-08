@@ -23,6 +23,25 @@ const TARGET_GROUP_LABELS: Record<TargetGroup, string> = {
 
 const staticCache: Partial<Record<'schemes' | 'rules', Promise<unknown[]>>> = {};
 
+/**
+ * Plain-language failure the wizard can show. Technical detail (status codes, URL names) is
+ * logged for developers and never rendered to a farmer on a phone.
+ */
+export const CHECK_UNAVAILABLE_MESSAGE =
+  'We could not load the scheme list. Check your internet connection and try again.';
+
+/** Runs the local snapshot check, turning any data-loading failure into the friendly error. */
+async function checkAgainstSnapshot(input: EligibilityInput): Promise<EligibilityResult> {
+  let snapshot: unknown[];
+  try {
+    snapshot = await loadStatic('schemes');
+  } catch (error) {
+    console.warn('Scheme list unavailable, cannot run the eligibility check locally.', error);
+    throw new Error(CHECK_UNAVAILABLE_MESSAGE);
+  }
+  return evaluateEligibilityLocally(snapshot.map(normalizeScheme), input);
+}
+
 function loadStatic(name: 'schemes' | 'rules'): Promise<unknown[]> {
   if (!staticCache[name]) {
     staticCache[name] = fetch(`${BASE}/data/${name}.json`, {
@@ -172,8 +191,7 @@ export async function postEligibility(
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
-    const snapshot = await loadStatic('schemes');
-    return evaluateEligibilityLocally(snapshot.map(normalizeScheme), input);
+    return checkAgainstSnapshot(input);
   }
 
   let payload: unknown;
@@ -185,8 +203,7 @@ export async function postEligibility(
 
   if (!response.ok || !isEligibilityPayload(payload)) {
     // No API available (static hosting) — evaluate the bundled snapshot locally.
-    const snapshot = await loadStatic('schemes');
-    return evaluateEligibilityLocally(snapshot.map(normalizeScheme), input);
+    return checkAgainstSnapshot(input);
   }
 
   return {

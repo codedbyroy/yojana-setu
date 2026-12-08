@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { STATES, TARGET_GROUPS, stateLabel } from '../data/catalog';
 import { GENDER_LOCAL_NAME, GROUP_LOCAL_NAME, OCCUPATION_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
-import { postEligibility } from '../lib/api';
+import { CHECK_UNAVAILABLE_MESSAGE, postEligibility } from '../lib/api';
 import { applyAction, hindiSummary } from '../lib/schemeText';
 import type {
   EligibilityInput,
@@ -150,15 +150,16 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
       if (!controller.signal.aborted) setResult(response);
     } catch (requestError) {
       if (!controller.signal.aborted) {
-        const message = requestError instanceof Error ? requestError.message : '';
-        setError(message || 'We could not finish the check. Please try again.');
+        // Never surface a raw HTTP/technical message to the person filling this in.
+        console.warn('Eligibility check failed.', requestError);
+        setError(CHECK_UNAVAILABLE_MESSAGE);
       }
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
   }
 
-  function tryAgain() {
+  function backToAnswers() {
     setStep(2);
     setError('');
   }
@@ -365,9 +366,19 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
                   <CircleAlert size={30} aria-hidden="true" />
                   <strong>We could not finish the check.</strong>
                   <p>{error}</p>
-                  <button className="button button-outline" type="button" onClick={tryAgain}>
-                    <RotateCcw size={20} aria-hidden="true" /> Try again
-                  </button>
+                  <p className="eligibility-error__hindi">
+                    योजनाओं की सूची लोड नहीं हो सकी। इंटरनेट कनेक्शन देखकर फिर कोशिश करें।
+                  </p>
+                  <div className="eligibility-error__actions">
+                    <button className="button button-primary" type="button" onClick={findMatches}>
+                      <RotateCcw size={20} aria-hidden="true" /> Try again
+                      <small>फिर कोशिश करें</small>
+                    </button>
+                    <button className="button button-outline" type="button" onClick={backToAnswers}>
+                      Change my answers
+                      <small>जवाब बदलें</small>
+                    </button>
+                  </div>
                 </div>
               ) : hasResults ? (
                 <>

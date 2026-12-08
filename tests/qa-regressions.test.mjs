@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { degradedNotice, partialNotice } from '../client/src/lib/feedNotice.ts';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -12,6 +13,10 @@ const explore = read('client/src/components/ExploreSection.tsx');
 const wizard = read('client/src/components/EligibilityWizard.tsx');
 const card = read('client/src/components/SchemeCard.tsx');
 const router = read('client/src/lib/router.tsx');
+const header = read('client/src/components/AppHeader.tsx');
+const api = read('client/src/lib/api.ts');
+const nationalHub = read('client/src/pages/NationalHub.tsx');
+const howItWorks = read('client/src/components/HowItWorks.tsx');
 
 test('grid columns can shrink below their preferred width on a 320px phone', () => {
   const minmax = [...css.matchAll(/grid-template-columns:[^;]*?(minmax\([^)]*\)[^;]*);/g)].map((m) => m[1]);
@@ -37,7 +42,7 @@ test('the state filter cannot widen the page', () => {
 
 test('phone users keep the text-size control and a labelled theme button', () => {
   assert.doesNotMatch(css, /\.text-size \{ display: none; \}/);
-  assert.match(css, /@media \(max-width: 520px\)[\s\S]{0,600}\.text-size \{ gap: 0\.1rem;/);
+  assert.match(css, /@media \(max-width: 520px\)[\s\S]{0,900}\.text-size \{ gap: 0; padding: 0\.1rem 0\.15rem; \}/);
   // At most the Hindi sub-label is dropped; the "Dark"/"Light" word stays visible.
   assert.match(css, /@media \(max-width: 720px\)[\s\S]{0,200}\.theme-toggle__copy small \{ display: none; \}/);
   assert.doesNotMatch(css, /\.theme-toggle__copy \{ display: none; \}/);
@@ -51,8 +56,8 @@ test('the All-India toggle only appears for a specific state and is reset', () =
 });
 
 test('a failed catalogue load is disclosed, not hidden', () => {
-  assert.match(explore, /degraded && !activeFeed\.loading/);
-  assert.match(explore, /example schemes/);
+  assert.match(explore, /activeNotice && !activeFeed\.loading/);
+  assert.match(explore, /activeNotice\.title/);
   assert.match(explore, /feed\.reload/);
   assert.match(read('client/src/hooks/useGovernmentFeed.ts'), /degraded: true/);
 });
@@ -82,11 +87,100 @@ test('client-side navigation honours a hash instead of jumping to the top', () =
 });
 
 test('the copy does not promise fewer questions than the wizard asks', () => {
-  assert.doesNotMatch(read('client/src/pages/NationalHub.tsx'), /three easy questions/i);
-  assert.doesNotMatch(read('client/src/components/HowItWorks.tsx'), /Answer 3 questions/);
-  assert.match(read('client/src/pages/NationalHub.tsx'), /four quick questions/i);
+  assert.doesNotMatch(nationalHub, /three easy questions/i);
+  assert.doesNotMatch(nationalHub, /three simple questions/i);
+  assert.doesNotMatch(howItWorks, /Answer 3 questions/);
+  assert.match(nationalHub, /four quick questions/i);
+  assert.match(howItWorks, /four required questions/i);
+  // Work and gender are optional in the wizard, so the copy has to say so.
+  assert.match(nationalHub, /Work and gender are optional/i);
+  assert.match(howItWorks, /if you wish to share them/i);
+});
+
+test('a failed feed is described with its own noun and count', () => {
+  // Rules feed down while the Schemes tab is open: the schemes on screen are complete.
+  const partial = partialNotice('rules', 'schemes');
+  assert.match(partial.title, /Government updates/i);
+  assert.doesNotMatch(partial.title, /scheme/i);
+  assert.match(partial.body, /schemes below are complete/i);
+  assert.match(partial.body, /updates tab is showing examples only/i);
+
+  // Rules feed itself degraded: 3 sample updates, never "example schemes".
+  const rulesDown = degradedNotice('rules', 3);
+  assert.match(rulesDown.title, /Government updates/i);
+  assert.match(rulesDown.body, /3 example updates/i);
+  assert.doesNotMatch(rulesDown.body, /scheme/i);
+
+  // Schemes feed down: 10 sample schemes, never "updates".
+  const schemesDown = degradedNotice('schemes', 10);
+  assert.match(schemesDown.body, /10 example schemes/i);
+  assert.doesNotMatch(schemesDown.body, /update/i);
+
+  assert.match(rulesDown.hindi, /[\u0900-\u097F]/);
+  assert.match(partial.hindi, /[\u0900-\u097F]/);
+});
+
+test('the explore notices follow the active feed instead of one global flag', () => {
+  assert.match(explore, /const activeKind: FeedKind/);
+  assert.match(explore, /activeFeed\.degraded/);
+  assert.match(explore, /degradedNotice\(activeKind, activeFeed\.items\.length\)/);
+  assert.match(explore, /partialNotice\(otherKind, activeKind\)/);
+  assert.doesNotMatch(explore, /feed\.schemes\.degraded \|\| feed\.rules\.degraded/);
+  assert.doesNotMatch(explore, /example schemes</);
 });
 
 test('the search box advertises both scripts', () => {
   assert.match(explore, /placeholder="Search: kisan, pension, किसान"/);
+});
+
+test('anchor jumps clear the real sticky header at every breakpoint', () => {
+  assert.match(css, /scroll-margin-top: calc\(var\(--header-offset/);
+  // Offsetting the scroll container *and* the target would double the gap.
+  assert.doesNotMatch(css, /scroll-padding-top: calc\(var\(--header-offset/);
+  assert.doesNotMatch(css, /scroll-padding-top: 7rem/);
+  // AppHeader measures itself, so the offset follows the text size and the nav drawer.
+  assert.match(header, /--header-offset/);
+  assert.match(header, /new ResizeObserver/);
+});
+
+test('the phone header stays short instead of eating a third of the screen', () => {
+  const phoneBlock = css.slice(css.indexOf('@media (max-width: 520px)'));
+  assert.match(phoneBlock, /\.site-header__inner \{ min-height: 0;/);
+  assert.match(phoneBlock, /\.brand__mark \{ width: 2\.4rem;/);
+  // The primary action is still available, in the menu drawer.
+  // Scoped above `.button`, which sets its own display and would otherwise win.
+  assert.match(phoneBlock, /\.site-nav \.site-nav__cta \{ display: inline-flex; width: 100%;/);
+  assert.match(css, /\.site-nav \.site-nav__cta \{ display: none;/);
+  assert.match(header, /className="site-nav__cta/);
+  // Nothing is hidden without a label.
+  assert.match(header, /aria-label="Check eligibility"/);
+});
+
+test('long state names cannot widen the page at 320px or largest text', () => {
+  // `anywhere` shrinks intrinsic width, `break-word` does not — the guard has to be the former.
+  assert.match(css, /\.state-card__copy strong,\s*\.state-card__copy em,\s*\.state-card__copy small \{ overflow-wrap: anywhere; \}/);
+  assert.match(css, /\.state-card \{ min-width: 0; \}/);
+  assert.match(css, /@media \(max-width: 380px\)[\s\S]{0,400}\.state-card \{ gap: 0\.7rem;/);
+  // Text anywhere in the page may break rather than push the layout sideways.
+  const guard = /\.site-footer\)\s*\n?\s*:where\(h1, h2, h3, p, li, strong, em, small, a, button\) \{ overflow-wrap: anywhere; \}/;
+  assert.match(css, guard);
+  // The wizard renders outside those sections, so it needs the same guard.
+  assert.match(css, /:where\(\.hero, \.how-section, \.state-section, \.state-landing, \.explore-section,\s*\.closing-section, \.wizard-modal, \.site-footer\)/);
+  assert.match(css, /img, svg, video \{ flex: 0 0 auto; max-width: 100%; \}/);
+  // No wizard grid may demand a fixed column wider than the phone.
+  const chipGrid = css.match(/\.wizard-chip-grid \{[^}]+\}/)?.[0] ?? '';
+  assert.match(chipGrid, /minmax\(min\(100%, 8\.5rem\), 1fr\)/);
+});
+
+test('the wizard failure state is plain language and really retries', () => {
+  assert.match(api, /export const CHECK_UNAVAILABLE_MESSAGE/);
+  // The technical message may still be logged for developers, but never rendered.
+  assert.match(api, /console\.warn\('Scheme list unavailable/);
+  assert.match(api, /checkAgainstSnapshot/);
+  assert.doesNotMatch(wizard, /requestError\.message/);
+  assert.match(wizard, /setError\(CHECK_UNAVAILABLE_MESSAGE\)/);
+  // "Try again" re-sends the check; a separate action returns to the answers.
+  assert.match(wizard, /onClick=\{findMatches\}[\s\S]{0,200}Try again/);
+  assert.match(wizard, /onClick=\{backToAnswers\}/);
+  assert.doesNotMatch(wizard, /function tryAgain\(\)/);
 });

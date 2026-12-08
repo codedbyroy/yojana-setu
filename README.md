@@ -101,8 +101,9 @@ DEPLOY.md          Pages setup, rebuild steps, Cloudflare Worker/D1 path
 
 ```bash
 node --experimental-strip-types --test tests/*.test.mjs
-# 71 checks: data integrity, jurisdictions, build artefacts, WCAG-AA contrast for both themes,
-# Hindi names/search/apply-label behaviour, and mobile-layout regressions; no dependencies
+# 77 checks: data integrity, jurisdictions, build artefacts, WCAG-AA contrast for both themes,
+# Hindi names/search/apply-label behaviour, per-feed failure notices, sticky-header offsets,
+# narrow-screen layout guards and wizard error handling; no dependencies
 ```
 
 The theme tests parse `client/src/styles.css` and fail if a colour token is missing from the dark

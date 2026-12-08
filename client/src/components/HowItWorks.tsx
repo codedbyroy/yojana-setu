@@ -11,9 +11,9 @@ const steps = [
   {
     number: '2',
     icon: BadgeCheck,
-    title: 'Answer four questions',
-    local: 'चार छोटे सवाल',
-    description: 'Who it is for, your age, yearly income and what you do.',
+    title: 'Answer four required questions',
+    local: 'चार ज़रूरी सवाल',
+    description: 'Who it is for, your age, yearly income — and what you do and your gender if you wish to share them.',
   },
   {
     number: '3',
@@ -29,7 +29,7 @@ export function HowItWorks() {
     <section className="how-section" id="how-it-works" aria-labelledby="how-title">
       <div className="container">
         <h2 id="how-title" className="section-title">How it works</h2>
-        <p className="section-sub">कैसे काम करता है — बस तीन आसान कदम, चार छोटे सवाल।</p>
+        <p className="section-sub">कैसे काम करता है — तीन आसान कदम, चार ज़रूरी जवाब।</p>
 
         <div className="how-steps">
           {steps.map(({ number, icon: Icon, title, local, description }) => (

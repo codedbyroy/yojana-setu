@@ -56,8 +56,8 @@ export function NationalHub({ onCheckEligibility }: { onCheckEligibility: OpenEl
             <h2>Not sure where to start?</h2>
             <p className="closing-card__hindi">समझ नहीं आ रहा कहाँ से शुरू करें?</p>
             <p>
-              Answer three simple questions. We show the schemes that may fit you and the reasons
-              the others do not.
+              Answer four quick questions — state, who it is for, age and income. Work and gender are optional.
+              We show the schemes that may fit you and the reasons the others do not.
             </p>
           </div>
           <button className="button button-light button-xl" type="button" onClick={() => onCheckEligibility()}>
