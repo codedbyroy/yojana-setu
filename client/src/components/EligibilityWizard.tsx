@@ -18,7 +18,7 @@ import {
 import { STATES, TARGET_GROUPS, stateLabel } from '../data/catalog';
 import { GENDER_LOCAL_NAME, GROUP_LOCAL_NAME, OCCUPATION_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
 import { useLocalProfile, readLocalProfile } from '../context/LocalProfileContext';
-import { saveProfile as saveStoredProfile } from '../lib/profile';
+import { clearProfile as clearStoredProfile, saveProfile as saveStoredProfile } from '../lib/profile';
 import { checkEligibilityLocally } from '../lib/api';
 import { SchemeApplyActions } from './SchemeApplyActions';
 import type {
@@ -184,6 +184,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
         : 'Could not save on this phone · इस फोन पर सेव नहीं हो सका');
     } else {
       clearProfile();
+      clearStoredProfile();
       setProfileNotice('Not saved on this phone · इस फोन पर सेव नहीं किया');
     }
 
