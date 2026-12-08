@@ -7,6 +7,11 @@
 -- Column names are snake_case; the Worker maps them to the camelCase
 -- interfaces in shared/types.ts.
 
+-- Apply-link invariant: every scheme has either a deep apply_url, or
+-- (apply_mode IN ('offline', 'csc') AND helpline IS NOT NULL) for
+-- schemes applied for at an office or camp. Documented here and
+-- enforced by the seed audit test in worker/index.test.ts; a CHECK
+-- constraint would reject seed rows before their apply-link UPDATEs run.
 CREATE TABLE IF NOT EXISTS schemes (
   id                    TEXT PRIMARY KEY,
   name                  TEXT NOT NULL,

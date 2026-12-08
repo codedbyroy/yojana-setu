@@ -595,3 +595,89 @@ VALUES
   ('ld-state-scholarship', 'Lakshadweep State Scholarship', 'Scholarship assistance for students of Lakshadweep.', 'lakshadweep', 'students', 'Scholarship amount as per course norms', '["Student studying in Lakshadweep", "Resident of Lakshadweep"]', '["Aadhaar card", "Previous year marksheet", "Income certificate"]', 'Apply online on the official application page with the required documents.', 'https://www.lakshadweep.gov.in/schemes/state-scholarship', 'https://www.lakshadweep.gov.in/schemes/state-scholarship', 'https://www.lakshadweep.gov.in/schemes/state-scholarship', 'online', '["Open the Lakshadweep State Scholarship application page", "Fill the form and upload the required documents", "Submit and save the acknowledgment number"]', NULL, NULL, 'unchecked', NULL, NULL, NULL, 0, NULL, '2026-12-01 09:00:00', '2026-12-01 09:00:00'),
   ('py-post-matric-scholarship', 'Puducherry Post-Matric Scholarship', 'Scholarship for students studying after Class 10 in Puducherry.', 'puducherry', 'students', 'Scholarship amount as per course norms', '["Student enrolled in a post-matric course in Puducherry", "Resident of Puducherry"]', '["Aadhaar card", "Previous year marksheet", "Income certificate"]', 'Apply online on the official application page with the required documents.', 'https://www.puducherry.gov.in/schemes/post-matric-scholarship', 'https://www.puducherry.gov.in/schemes/post-matric-scholarship', 'https://www.puducherry.gov.in/schemes/post-matric-scholarship', 'online', '["Open the Puducherry Post-Matric Scholarship application page", "Fill the form and upload the required documents", "Submit and save the acknowledgment number"]', NULL, NULL, 'unchecked', NULL, NULL, NULL, 0, NULL, '2026-12-01 09:00:00', '2026-12-01 09:00:00'),
   ('py-old-age-pension', 'Puducherry Old Age Pension', 'Monthly pension for senior citizens of Puducherry.', 'puducherry', 'seniors', 'Monthly pension as notified by the state', '["Senior citizen resident of Puducherry with low income", "Resident of Puducherry"]', '["Aadhaar card", "Age proof", "Bank account details"]', 'Apply online on the official application page with the required documents.', 'https://www.puducherry.gov.in/schemes/old-age-pension', 'https://www.puducherry.gov.in/schemes/old-age-pension', 'https://www.puducherry.gov.in/schemes/old-age-pension', 'online', '["Open the Puducherry Old Age Pension application page", "Fill the form and upload the required documents", "Submit and save the acknowledgment number"]', '14567', NULL, 'unchecked', 60, NULL, NULL, 0, NULL, '2026-12-01 09:00:00', '2026-12-01 09:00:00');
+
+-- ---------------------------------------------------------------------
+-- Apply-link invariant: every scheme has a deep apply_url, OR
+-- (apply_mode offline/csc AND a helpline) for schemes applied for at
+-- an office or camp. Fill the original rows that predated deep links.
+-- ---------------------------------------------------------------------
+
+UPDATE schemes SET apply_url = 'https://pmayg.nic.in/apply-online', apply_mode = 'online',
+  apply_steps = '["Check your name in the PMAY-G permanent waitlist", "Register with Aadhaar and bank details", "Receive instalments after verification"]'
+WHERE id = 'pmay-gramin';
+
+UPDATE schemes SET apply_url = 'https://beneficiary.nha.gov.in/apply', apply_mode = 'online',
+  apply_steps = '["Check eligibility with Aadhaar", "Complete e-KYC for the family", "Download the Ayushman card"]'
+WHERE id = 'pm-jay-ayushman';
+
+UPDATE schemes SET apply_url = 'https://scholarships.gov.in/apply', apply_mode = 'online',
+  apply_steps = '["Register on the National Scholarship Portal", "Fill the Central Sector Scholarship form", "Submit institute verification"]'
+WHERE id = 'central-sector-scholarship';
+
+UPDATE schemes SET apply_url = 'https://socialjustice.gov.in/schemes/rashtriya-vayoshri-yojana', apply_mode = 'csc',
+  apply_steps = '["Visit the distribution camp or district social welfare office", "Show BPL and disability assessment documents", "Collect the assistive device"]'
+WHERE id = 'rashtriya-vayoshri-yojana';
+
+UPDATE schemes SET apply_mode = 'offline', helpline = '18002668848',
+  apply_steps = '["Visit the nearest post office or authorised bank", "Fill the Sukanya Samriddhi account opening form", "Submit the birth certificate and parent KYC"]'
+WHERE id = 'sukanya-samriddhi-yojana';
+
+UPDATE schemes SET apply_url = 'https://mksy.up.gov.in/apply', apply_mode = 'online',
+  apply_steps = '["Open the Kanya Sumangala portal", "Fill the form for the girl child", "Submit documents at the block office"]'
+WHERE id = 'up-kanya-sumangala';
+
+UPDATE schemes SET apply_mode = 'offline', helpline = '1551',
+  apply_steps = '["Report the accident to the district agriculture office", "Submit post-mortem or disability certificate with land records", "Collect the sanctioned assistance"]'
+WHERE id = 'up-kisan-durghatna';
+
+UPDATE schemes SET apply_url = 'https://sspy-up.gov.in/apply', apply_mode = 'online',
+  apply_steps = '["Open the UP pension portal", "Fill the widow pension form with spouse death certificate", "Submit at the block office"]'
+WHERE id = 'up-vidhwa-pension';
+
+UPDATE schemes SET apply_url = 'https://www.edudbt.bihar.gov.in/apply', apply_mode = 'online',
+  apply_steps = '["Open the education DBT portal", "Apply after the graduation result is declared", "Track payment status online"]'
+WHERE id = 'bihar-kanya-utthan';
+
+UPDATE schemes SET apply_url = 'https://www.sspmis.bihar.gov.in/apply', apply_mode = 'online',
+  apply_steps = '["Open the social security pension portal", "Fill the old age pension form", "Submit at the panchayat or block office"]'
+WHERE id = 'bihar-vridhjan-pension';
+
+UPDATE schemes SET apply_url = 'https://agriculture.bihar.gov.in/apply', apply_mode = 'online',
+  apply_steps = '["Register crop details on the agriculture portal", "Report crop damage after the calamity", "Assistance is credited after assessment"]'
+WHERE id = 'bihar-fasal-sahayata';
+
+UPDATE schemes SET apply_mode = 'offline', helpline = '1912',
+  apply_steps = '["No application is needed for the free power benefit", "Keep agricultural connection and land details updated with the discom", "Free power is adjusted directly in the bill"]'
+WHERE id = 'maharashtra-baliraja-vij';
+
+UPDATE schemes SET apply_url = 'https://www.maharashtra.gov.in/schemes/vayoshri/apply', apply_mode = 'online',
+  apply_steps = '["Apply through the social welfare office or district camps", "Submit age proof and ration card", "Assistance is credited to the bank account"]'
+WHERE id = 'maharashtra-vayoshri';
+
+UPDATE schemes SET apply_url = 'https://mahadbt.maharashtra.gov.in/apply', apply_mode = 'online',
+  apply_steps = '["Register on MahaDBT", "Fill the post-matric scholarship form", "Submit documents to the institution"]'
+WHERE id = 'maharashtra-post-matric-scholarship';
+
+UPDATE schemes SET apply_url = 'https://chiranjeevi.rajasthan.gov.in/apply', apply_mode = 'online',
+  apply_steps = '["Enrol on the Chiranjeevi portal or at an e-Mitra kiosk", "Pay the premium if applicable", "Receive the health card"]'
+WHERE id = 'rajasthan-chiranjeevi-bima';
+
+UPDATE schemes SET apply_url = 'https://www.rajasthan.gov.in/schemes/kisan-samman/apply', apply_mode = 'online',
+  apply_steps = '["Keep PM-KISAN registration and e-KYC updated", "State assistance is credited automatically to eligible farmers", "Check status on the PM-KISAN portal"]'
+WHERE id = 'rajasthan-kisan-samman';
+
+UPDATE schemes SET apply_url = 'https://sje.rajasthan.gov.in/apply', apply_mode = 'online',
+  apply_steps = '["Apply on the state pension portal or at an e-Mitra kiosk", "Upload age proof and income certificate", "Pension is credited quarterly"]'
+WHERE id = 'rajasthan-vridhjan-pension';
+
+UPDATE schemes SET apply_url = 'https://wcd.mp.gov.in/schemes/ladli-laxmi/apply', apply_mode = 'online',
+  apply_steps = '["Register the girl child at the Anganwadi centre", "Submit birth certificate and Samagra ID", "Instalments follow at each education stage"]'
+WHERE id = 'mp-ladli-laxmi';
+
+UPDATE schemes SET apply_url = 'https://www.mp.gov.in/schemes/kisan-kalyan/apply', apply_mode = 'online',
+  apply_steps = '["Keep PM-KISAN e-KYC and Samagra seeding updated", "State assistance is credited automatically", "Check both instalments on the portal"]'
+WHERE id = 'mp-kisan-kalyan';
+
+UPDATE schemes SET apply_url = 'https://www.mp.gov.in/schemes/medhavi-vidyarthi/apply', apply_mode = 'online',
+  apply_steps = '["Apply on the state scholarship portal after admission", "Upload Class 12 marksheet and income certificate", "Fees are paid by the state as per norms"]'
+WHERE id = 'mp-medhavi-vidyarthi';
