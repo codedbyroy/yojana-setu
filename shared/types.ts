@@ -7,14 +7,52 @@
  * stores the same fields in snake_case.
  */
 
-/** A scheme available across India, or scoped to one supported state. */
+/**
+ * A scheme available across India (`"national"`) or scoped to one of
+ * the 36 states / union territories. Slugs are the route slugs used
+ * in URLs (`/api/schemes?state=<code>`).
+ */
 export type StateCode =
   | "national"
   | "up"
   | "bihar"
+  | "mp"
   | "maharashtra"
   | "rajasthan"
-  | "mp";
+  | "andhra-pradesh"
+  | "arunachal-pradesh"
+  | "assam"
+  | "chhattisgarh"
+  | "goa"
+  | "gujarat"
+  | "haryana"
+  | "himachal-pradesh"
+  | "jharkhand"
+  | "karnataka"
+  | "kerala"
+  | "manipur"
+  | "meghalaya"
+  | "mizoram"
+  | "nagaland"
+  | "odisha"
+  | "punjab"
+  | "sikkim"
+  | "tamil-nadu"
+  | "telangana"
+  | "tripura"
+  | "uttarakhand"
+  | "west-bengal"
+  | "andaman-and-nicobar-islands"
+  | "chandigarh"
+  | "dadra-and-nagar-haveli-and-daman-and-diu"
+  | "delhi"
+  | "jammu-and-kashmir"
+  | "ladakh"
+  | "lakshadweep"
+  | "puducherry";
+
+/** Whether a `StateCode` is the nationwide scope, a state, or a UT. */
+export type StateKind = "national" | "state" | "ut";
 
 /** Who a scheme or rule is primarily meant for. */
 export type TargetGroup =
@@ -58,10 +96,132 @@ export const STATE_CODES: readonly StateCode[] = [
   "national",
   "up",
   "bihar",
+  "mp",
   "maharashtra",
   "rajasthan",
-  "mp",
+  "andhra-pradesh",
+  "arunachal-pradesh",
+  "assam",
+  "chhattisgarh",
+  "goa",
+  "gujarat",
+  "haryana",
+  "himachal-pradesh",
+  "jharkhand",
+  "karnataka",
+  "kerala",
+  "manipur",
+  "meghalaya",
+  "mizoram",
+  "nagaland",
+  "odisha",
+  "punjab",
+  "sikkim",
+  "tamil-nadu",
+  "telangana",
+  "tripura",
+  "uttarakhand",
+  "west-bengal",
+  "andaman-and-nicobar-islands",
+  "chandigarh",
+  "dadra-and-nagar-haveli-and-daman-and-diu",
+  "delhi",
+  "jammu-and-kashmir",
+  "ladakh",
+  "lakshadweep",
+  "puducherry",
 ];
+
+/** Display name for every `StateCode` (exhaustive). */
+export const STATE_NAMES: Record<StateCode, string> = {
+  "national": "National",
+  "up": "Uttar Pradesh",
+  "bihar": "Bihar",
+  "mp": "Madhya Pradesh",
+  "maharashtra": "Maharashtra",
+  "rajasthan": "Rajasthan",
+  "andhra-pradesh": "Andhra Pradesh",
+  "arunachal-pradesh": "Arunachal Pradesh",
+  "assam": "Assam",
+  "chhattisgarh": "Chhattisgarh",
+  "goa": "Goa",
+  "gujarat": "Gujarat",
+  "haryana": "Haryana",
+  "himachal-pradesh": "Himachal Pradesh",
+  "jharkhand": "Jharkhand",
+  "karnataka": "Karnataka",
+  "kerala": "Kerala",
+  "manipur": "Manipur",
+  "meghalaya": "Meghalaya",
+  "mizoram": "Mizoram",
+  "nagaland": "Nagaland",
+  "odisha": "Odisha",
+  "punjab": "Punjab",
+  "sikkim": "Sikkim",
+  "tamil-nadu": "Tamil Nadu",
+  "telangana": "Telangana",
+  "tripura": "Tripura",
+  "uttarakhand": "Uttarakhand",
+  "west-bengal": "West Bengal",
+  "andaman-and-nicobar-islands": "Andaman & Nicobar Islands",
+  "chandigarh": "Chandigarh",
+  "dadra-and-nagar-haveli-and-daman-and-diu": "Dadra & Nagar Haveli and Daman & Diu",
+  "delhi": "Delhi (NCT)",
+  "jammu-and-kashmir": "Jammu & Kashmir",
+  "ladakh": "Ladakh",
+  "lakshadweep": "Lakshadweep",
+  "puducherry": "Puducherry",
+};
+
+/** Whether each `StateCode` is national, a state, or a UT (exhaustive). */
+export const STATE_KIND: Record<StateCode, StateKind> = {
+  "national": "national",
+  "up": "state",
+  "bihar": "state",
+  "mp": "state",
+  "maharashtra": "state",
+  "rajasthan": "state",
+  "andhra-pradesh": "state",
+  "arunachal-pradesh": "state",
+  "assam": "state",
+  "chhattisgarh": "state",
+  "goa": "state",
+  "gujarat": "state",
+  "haryana": "state",
+  "himachal-pradesh": "state",
+  "jharkhand": "state",
+  "karnataka": "state",
+  "kerala": "state",
+  "manipur": "state",
+  "meghalaya": "state",
+  "mizoram": "state",
+  "nagaland": "state",
+  "odisha": "state",
+  "punjab": "state",
+  "sikkim": "state",
+  "tamil-nadu": "state",
+  "telangana": "state",
+  "tripura": "state",
+  "uttarakhand": "state",
+  "west-bengal": "state",
+  "andaman-and-nicobar-islands": "ut",
+  "chandigarh": "ut",
+  "dadra-and-nagar-haveli-and-daman-and-diu": "ut",
+  "delhi": "ut",
+  "jammu-and-kashmir": "ut",
+  "ladakh": "ut",
+  "lakshadweep": "ut",
+  "puducherry": "ut",
+};
+
+/** One jurisdiction as returned by `GET /api/states`. */
+export interface StateSummary {
+  code: StateCode;
+  name: string;
+  kind: StateKind;
+  schemeCount: number;
+  ruleCount: number;
+}
 
 /** Every valid `TargetGroup`, for runtime validation of API input. */
 export const TARGET_GROUPS: readonly TargetGroup[] = [
