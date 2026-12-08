@@ -24,7 +24,21 @@ CREATE TABLE IF NOT EXISTS schemes (
   eligibility           TEXT NOT NULL DEFAULT '[]',
   documents             TEXT NOT NULL DEFAULT '[]',
   how_to_apply          TEXT NOT NULL,
+  -- Deprecated alias kept for back-compat; scheme_url/apply_url are
+  -- the canonical columns (see db/migrations/0002_scheme_links.sql).
   official_url          TEXT,
+  scheme_url            TEXT,
+  apply_url             TEXT,
+  apply_mode            TEXT NOT NULL DEFAULT 'unknown' CHECK (
+                          apply_mode IN ('online', 'csc', 'offline', 'unknown')
+                        ),
+  apply_steps           TEXT NOT NULL DEFAULT '[]',
+  helpline              TEXT,
+  link_checked_at       TEXT,
+  link_status           TEXT NOT NULL DEFAULT 'unchecked' CHECK (
+                          link_status IN ('ok', 'redirected', 'stale',
+                                          'dead', 'unchecked')
+                        ),
   min_age               INTEGER,
   max_age               INTEGER,
   max_annual_income_inr INTEGER,
