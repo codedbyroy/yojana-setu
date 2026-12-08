@@ -1,5 +1,18 @@
 # Scrapers
 
+## Jurisdiction catalog and bounded state scraping
+
+`states/catalog.ts` builds one entry for each of the 36 non-national codes in
+`shared/types.ts`, using the shared names and state/UT classification. Each
+entry carries an official portal and listing hints. The generic state scraper
+uses a state-filtered MyScheme search and the first configured portal; it
+fetches no more than one discovered portal listing and returns at most 20
+schemes for detail-link enrichment per jurisdiction. The shared link client
+honors `robots.txt`, skips login/CAPTCHA walls, and enforces at least one second
+between requests to a host. If both sources are empty, the jurisdiction emits
+a clearly marked `fallback-state-<code>-*` record. The five prior state rows
+and three national offline examples remain in the fallback set.
+
 ## Deep-link discovery and verification
 
 Scheme rows retain the existing D1 fields and use the shared link/application

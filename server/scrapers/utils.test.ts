@@ -4,11 +4,11 @@ import assert from "node:assert/strict";
 import type { ScrapeOutput } from "./run.ts";
 import { scrapeOutputToSql } from "./to-sql.ts";
 import { OFFLINE_SCHEMES } from "./national/myscheme.ts";
-import { CONFIG as BIHAR_CONFIG } from "./states/bihar.ts";
-import { CONFIG as MAHARASHTRA_CONFIG } from "./states/maharashtra.ts";
-import { CONFIG as MP_CONFIG } from "./states/mp.ts";
-import { CONFIG as RAJASTHAN_CONFIG } from "./states/rajasthan.ts";
-import { CONFIG as UP_CONFIG } from "./states/up.ts";
+import { STATE_CODES, STATE_KIND, STATE_NAMES } from "../../shared/types.ts";
+import { STATE_CATALOG } from "./states/catalog.ts";
+import { stateScrapers } from "./states/index.ts";
+import { EXISTING_STATE_FALLBACKS, fallbackRecordsFor } from "./states/fallbacks.ts";
+import { mySchemeStateSearchUrl, scrapeStateCatalog } from "./states/common.ts";
 import {
   CRAWLER_USER_AGENT,
   emptyLinkCache,
@@ -17,6 +17,7 @@ import {
   extractMySchemeListingUrl,
   mySchemeDetailUrlFromRecord,
   extractSchemePageDetails,
+  extractStateListingApplyUrl,
   extractStateListingSchemeUrl,
   extractStateListingUrls,
   inspectOfficialUrl,
@@ -148,15 +149,29 @@ test("normalizeScheme maps state, eligibility, and benefits to the D1 row shape"
   ].sort());
 });
 
+test("catalog covers exactly the shared 36 non-national jurisdictions", () => {
+  const sharedCodes = STATE_CODES.filter((code) => code !== "national");
+  assert.equal(STATE_CATALOG.length, 36);
+  assert.equal(stateScrapers.length, 36);
+  assert.deepEqual(stateScrapers.map((scraper) => scraper.id), sharedCodes);
+  assert.deepEqual(STATE_CATALOG.map((entry) => entry.code), sharedCodes);
+  assert.equal(new Set(STATE_CATALOG.map((entry) => entry.code)).size, 36);
+  for (const entry of STATE_CATALOG) {
+    assert.equal(entry.name, STATE_NAMES[entry.code]);
+    assert.equal(entry.kind, STATE_KIND[entry.code]);
+    assert.ok(entry.portals.length > 0);
+    assert.ok(entry.listingHints.length > 0);
+    assert.ok(entry.portals.every((portal) => inspectOfficialUrl(portal, undefined, true).url));
+    assert.deepEqual(Object.keys(entry).sort(), ["code", "kind", "listingHints", "name", "portals"]);
+  }
+  const search = new URL(mySchemeStateSearchUrl("karnataka"));
+  assert.equal(search.searchParams.get("state"), "karnataka");
+  assert.equal(search.searchParams.get("size"), "20");
+});
+
 test("all eight existing fallback scheme records remain available offline", () => {
-  const records = [
-    ...OFFLINE_SCHEMES,
-    ...BIHAR_CONFIG.fallbackRecords,
-    ...MAHARASHTRA_CONFIG.fallbackRecords,
-    ...MP_CONFIG.fallbackRecords,
-    ...RAJASTHAN_CONFIG.fallbackRecords,
-    ...UP_CONFIG.fallbackRecords,
-  ];
+  const stateRecords = Object.values(EXISTING_STATE_FALLBACKS).flatMap((records) => [...(records ?? [])]);
+  const records = [...OFFLINE_SCHEMES, ...stateRecords];
   assert.equal(records.length, 8);
   assert.deepEqual(records.map((record) => record.id).sort(), [
     "ayushman-bharat-pm-jay",
@@ -169,6 +184,62 @@ test("all eight existing fallback scheme records remain available offline", () =
     "pmay-urban",
   ]);
   assert.ok(records.every((record) => typeof record.name === "string" && record.name.trim()));
+});
+
+test("every jurisdiction returns a correctly scoped fallback when both sources are offline", async () => {
+  const client = { fetchPage: async () => null };
+  const rowsByState = await Promise.all(STATE_CATALOG.map((entry) => scrapeStateCatalog(entry, { client })));
+  const fallbackRows = rowsByState.flat();
+  const fallbackIds = fallbackRows.map((row) => row.id);
+  assert.equal(fallbackRows.length, 36);
+  assert.equal(new Set(fallbackIds).size, 36);
+  assert.deepEqual(
+    fallbackRows.map((row) => row.stateCode).sort(),
+    STATE_CATALOG.map((entry) => entry.code).sort(),
+  );
+  for (const entry of STATE_CATALOG) {
+    const matching = fallbackRows.filter((row) => row.stateCode === entry.code);
+    assert.equal(matching.length, 1);
+    assert.ok(matching[0]?.id.startsWith(`fallback-state-${entry.code}-`));
+    assert.ok(fallbackIds.includes(matching[0]!.id));
+  }
+  assert.equal(fallbackRecordsFor(STATE_CATALOG.find((entry) => entry.code === "assam")!)?.length, 1);
+});
+
+test("a jurisdiction scrape is capped at one portal listing and twenty scheme details", async () => {
+  const entry = STATE_CATALOG.find((candidate) => candidate.code === "karnataka");
+  assert.ok(entry);
+  const apiUrl = mySchemeStateSearchUrl(entry.code);
+  const apiItems = Array.from({ length: 25 }, (_, index) => ({
+    id: `fixture-scheme-${index + 1}`,
+    name: `Karnataka Fixture Scheme ${index + 1}`,
+    state: "Karnataka",
+    schemeUrl: `https://www.myscheme.gov.in/schemes/karnataka-fixture-${index + 1}`,
+  }));
+  const calls: string[] = [];
+  const client = {
+    fetchPage: async (url: string) => {
+      calls.push(url);
+      const parsed = new URL(url);
+      if (url.startsWith(apiUrl)) {
+        return { finalUrl: url, body: JSON.stringify({ items: apiItems }) };
+      }
+      if (parsed.pathname === "/") {
+        return {
+          finalUrl: url,
+          body: '<a href="/welfare/schemes">Scheme directory</a><a href="/welfare/yojanas">Yojana directory</a>',
+        };
+      }
+      return { finalUrl: url, body: "<html><body>No fixture records.</body></html>" };
+    },
+  };
+
+  const rows = await scrapeStateCatalog(entry, { client });
+  assert.equal(rows.length, 20);
+  assert.ok(rows.every((row) => row.stateCode === entry.code));
+  assert.equal(calls.filter((url) => new URL(url).pathname === "/welfare/schemes").length, 1);
+  assert.equal(calls.filter((url) => new URL(url).pathname === "/welfare/yojanas").length, 0);
+  assert.equal(calls.filter((url) => new URL(url).hostname === "www.myscheme.gov.in").length, 0);
 });
 
 test("normalizeGovtRule derives summary and details from description", () => {
@@ -339,6 +410,46 @@ test("detail and listing fixtures yield deep links and page-backed application d
   assert.equal(inspectOfficialUrl("https://medhasoft.bih.nic.in/").reason, "homepage");
 });
 
+test("a new Karnataka catalog entry resolves a deep scheme page and its apply link offline", async () => {
+  const robots = await readFixture("robots-allow.txt");
+  const emptySearch = await readFixture("myscheme-empty-search.json");
+  const portal = await readFixture("karnataka-portal.html");
+  const listing = await readFixture("karnataka-schemes.html");
+  const detail = await readFixture("karnataka-gruha-lakshmi.html");
+  const { client, requests } = makeOfflineLinkClient(async (url, init) => {
+    const parsed = new URL(url);
+    if (parsed.hostname === "api.myscheme.gov.in") return mockResponse(200, url, emptySearch);
+    if (parsed.hostname === "www.karnataka.gov.in") {
+      if (parsed.pathname === "/") return mockResponse(200, url, portal);
+      if (parsed.pathname === "/welfare/schemes") return mockResponse(200, url, listing);
+      if (parsed.pathname === "/welfare/schemes/gruha-lakshmi") {
+        return init.method === "HEAD" ? mockResponse(200, url) : mockResponse(200, url, detail);
+      }
+    }
+    return mockResponse(200, url);
+  }, robots);
+  const entry = STATE_CATALOG.find((candidate) => candidate.code === "karnataka");
+  assert.ok(entry);
+
+  const discovered = await scrapeStateCatalog(entry, { client });
+  assert.equal(discovered.length, 1);
+  assert.equal(discovered[0]?.stateCode, "karnataka");
+  assert.equal(discovered[0]?.linkDiscovery?.schemeUrl, "https://www.karnataka.gov.in/welfare/schemes/gruha-lakshmi");
+  assert.equal(discovered[0]?.linkDiscovery?.applyUrl, null);
+  assert.equal(
+    requests.filter((request) => new URL(request.url).hostname === "www.karnataka.gov.in" && new URL(request.url).pathname === "/welfare/schemes").length,
+    1,
+    "only the first discovered portal listing is fetched",
+  );
+  assert.ok(requests.some((request) => new URL(request.url).searchParams.get("state") === "karnataka"));
+
+  const enriched = await enrichSchemesWithLinks(discovered, { linkChecker: client, cache: emptyLinkCache() });
+  assert.equal(enriched.schemes[0]?.schemeUrl, "https://www.karnataka.gov.in/welfare/schemes/gruha-lakshmi");
+  assert.equal(enriched.schemes[0]?.applyUrl, "https://sevasindhu.karnataka.gov.in/benefit/apply/gruha-lakshmi");
+  assert.equal(enriched.schemes[0]?.applyLinkStatus, "ok");
+  assert.equal(enriched.schemes[0]?.officialUrl, enriched.schemes[0]?.applyUrl);
+});
+
 test("scheme enrichment extracts and verifies the in-page application destination", async () => {
   const robots = await readFixture("robots-allow.txt");
   const detailHtml = await readFixture("myscheme-detail.html");
@@ -489,6 +600,24 @@ test("a 404 application URL is cleared while a healthy scheme page remains", asy
   const applyRequests = requests.filter((request) => new URL(request.url).hostname === "apply.gov.in" && new URL(request.url).pathname === "/start");
   assert.deepEqual(applyRequests.map((request) => request.method), ["HEAD", "GET"]);
   assert.equal(new Headers(applyRequests[1]?.init.headers).get("Range"), "bytes=0-2048");
+});
+
+test("DNS and TLS failures mark application links dead and keep applyUrl null", async () => {
+  const robots = await readFixture("robots-allow.txt");
+  const { client } = makeOfflineLinkClient(async (url) => {
+    if (new URL(url).hostname === "dns-failure.gov.in") throw new Error("getaddrinfo ENOTFOUND");
+    if (new URL(url).hostname === "tls-failure.gov.in") throw new Error("certificate verify failed");
+    return mockResponse(200, url);
+  }, robots);
+  const sources = [
+    makeSchemeCandidate({ id: "dns-failure", linkDiscovery: { schemeUrl: null, applyUrl: "https://dns-failure.gov.in/apply" } }),
+    makeSchemeCandidate({ id: "tls-failure", linkDiscovery: { schemeUrl: null, applyUrl: "https://tls-failure.gov.in/apply" } }),
+  ];
+
+  const result = await enrichSchemesWithLinks(sources, { linkChecker: client, cache: emptyLinkCache() });
+  assert.deepEqual(result.schemes.map((scheme) => scheme.applyUrl), [null, null]);
+  assert.deepEqual(result.schemes.map((scheme) => scheme.applyLinkStatus), ["dead", "dead"]);
+  assert.equal(result.report.dead, 2);
 });
 
 test("a 410 HEAD response is dead without trying to reuse the homepage", async () => {

@@ -1,20 +1,15 @@
-import { scrapeBiharSchemes } from "./bihar.ts";
-import { scrapeMaharashtraSchemes } from "./maharashtra.ts";
-import { scrapeMpSchemes } from "./mp.ts";
-import { scrapeRajasthanSchemes } from "./rajasthan.ts";
-import { scrapeUpSchemes } from "./up.ts";
+import { STATE_CATALOG } from "./catalog.ts";
+import { scrapeStateCatalog } from "./common.ts";
 
-export { scrapeStateCatalog } from "./common.ts";
-export { scrapeBiharSchemes, scrapeBihar } from "./bihar.ts";
-export { scrapeMaharashtraSchemes, scrapeMaharashtra } from "./maharashtra.ts";
-export { scrapeMpSchemes, scrapeMP } from "./mp.ts";
-export { scrapeRajasthanSchemes, scrapeRajasthan } from "./rajasthan.ts";
-export { scrapeUpSchemes, scrapeUP } from "./up.ts";
+export { STATE_CATALOG, stateCatalog, catalogEntryFor } from "./catalog.ts";
+export { scrapeStateCatalog, mySchemeStateSearchUrl } from "./common.ts";
+export { EXISTING_STATE_FALLBACKS, fallbackRecordsFor } from "./fallbacks.ts";
+export type { JurisdictionCode, StateCatalogEntry } from "./catalog.ts";
 
-export const stateScrapers = [
-  { id: "up", state: "Uttar Pradesh", run: scrapeUpSchemes },
-  { id: "bihar", state: "Bihar", run: scrapeBiharSchemes },
-  { id: "maharashtra", state: "Maharashtra", run: scrapeMaharashtraSchemes },
-  { id: "rajasthan", state: "Rajasthan", run: scrapeRajasthanSchemes },
-  { id: "mp", state: "Madhya Pradesh", run: scrapeMpSchemes },
-] as const;
+/** One uniform scraper instance per non-national state or union territory. */
+export const stateScrapers = STATE_CATALOG.map((entry) => ({
+  id: entry.code,
+  state: entry.name,
+  kind: entry.kind,
+  run: () => scrapeStateCatalog(entry),
+}));

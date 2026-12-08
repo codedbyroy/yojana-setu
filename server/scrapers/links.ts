@@ -344,7 +344,11 @@ export function mySchemeDetailUrlFromRecord(record: Record<string, unknown>): st
 }
 
 /** Discover public state scheme/search catalogs from an official portal page. */
-export function extractStateListingUrls(html: string, baseUrl: string): string[] {
+export function extractStateListingUrls(
+  html: string,
+  baseUrl: string,
+  listingHints: readonly string[] = [],
+): string[] {
   const candidates: string[] = [];
   for (const anchor of anchorsFromHtml(html, baseUrl)) {
     const url = deepUrl(anchor.href, baseUrl);
@@ -357,7 +361,12 @@ export function extractStateListingUrls(html: string, baseUrl: string): string[]
     if (/\b(?:apply|login|log in|register|registration|track|status|dashboard|contact|help)\b/.test(`${label} ${path}`)) continue;
     if (/^(?:detail|details|view|apply|application)$/.test(segments.at(-1) ?? "")) continue;
     if (/^schemes?$/.test(segments[0] ?? "") && segments.length > 1 && !/^(?:list|search|catalog|all|index)$/.test(segments[1] ?? "")) continue;
-    if (!/\b(?:schemes?|yojanas?|benefits?|welfare|programs?|programmes?|search|list|catalog|scholarships?|pensions?|subsidies)\b/.test(`${label} ${path}`)) continue;
+    const haystack = `${label} ${path}`;
+    const matchesHint = listingHints.some((hint) => {
+      const normalizedHint = normalizedText(hint);
+      return Boolean(normalizedHint && normalizedText(haystack).includes(normalizedHint));
+    });
+    if (!matchesHint && !/\b(?:schemes?|yojanas?|benefits?|welfare|programs?|programmes?|search|list|catalog|scholarships?|pensions?|subsidies)\b/.test(haystack)) continue;
     candidates.push(url);
   }
   return [...new Set(candidates)].slice(0, 6);
@@ -399,6 +408,25 @@ export function extractStateListingSchemeUrl(
   for (const anchor of anchorsFromHtml(html, baseUrl)) consider(anchor, false);
   scored.sort((left, right) => right.score - left.score);
   return scored[0]?.url ?? null;
+}
+
+/** Match an apply/enrol action in the same listing card as a scheme. */
+export function extractStateListingApplyUrl(
+  html: string,
+  baseUrl: string,
+  schemeName: string,
+): string | null {
+  const targetName = normalizedText(schemeName);
+  for (const match of html.matchAll(/<(article|li|section|div)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi)) {
+    const block = match[0] ?? "";
+    if (!targetName || !normalizedText(stripHtml(block)).includes(targetName)) continue;
+    for (const anchor of anchorsFromHtml(block, baseUrl)) {
+      if (!/\b(apply|enrol(?:ment)?|enroll(?:ment)?|register|start application|proceed to application)\b/i.test(anchor.label)) continue;
+      const url = deepUrl(anchor.href, baseUrl);
+      if (url && !isListingOrSearchUrl(url) && !isLoginOrCaptchaUrl(url)) return url;
+    }
+  }
+  return null;
 }
 
 function headingSection(html: string, matcher: RegExp): string {
@@ -447,7 +475,7 @@ export function extractSchemePageDetails(html: string, pageUrl: string): SchemeP
     ? canonical
     : pageInspection.url;
 
-  const applyPattern = /\b(apply|enrol|enroll|register|start application|proceed to application)\b/i;
+  const applyPattern = /\b(apply|enrol(?:ment)?|enroll(?:ment)?|register|start application|proceed to application)\b/i;
   let applyUrl: string | null = null;
   for (const anchor of anchorsFromHtml(html, pageUrl)) {
     if (applyPattern.test(anchor.label)) {
