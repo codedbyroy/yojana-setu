@@ -45,3 +45,5 @@ export function StateLanding({ stateId, onCheckEligibility }: StateLandingProps)
     </>
   );
 }
+
+export default StateLanding;
