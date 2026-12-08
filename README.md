@@ -1,51 +1,73 @@
 # YojanaSetu
 
-> **A planned guide to government schemes and public-benefit updates** — helping people find relevant support without digging through scattered announcements.
+<p align="center">
+  <a href="https://github.com/codedbyroy/yojana-setu"><img src="https://img.shields.io/badge/PROJECT-YojanaSetu-blueviolet?style=for-the-badge" /></a>
+  <img src="https://img.shields.io/badge/STATUS-Early%20Scaffold-orange?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/STACK-TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
+</p>
 
-[What it does](#the-idea) · [Who it's for](#who-its-for) · [How it should work](#the-intended-journey) · [Project status](#status) · [Development](#development)
+<p align="center">
+  <b>Government schemes. One clear starting point.</b>
+</p>
 
-## The idea
+## 🧭 Explore
 
-YojanaSetu is intended to bring national and selected state government schemes, farmer/family/student benefits, and new government-rule updates into one easier-to-navigate hub.
+<details open>
+<summary><b>👤 Who is this for?</b></summary>
 
-**In one glance:** choose a state and a life situation → discover potentially relevant schemes → understand the key benefit and where to verify or apply.
+| Farmer | Student | Family | Citizen |
+|:---:|:---:|:---:|:---:|
+| 🌾 | 🎓 | 👨‍👩‍👧‍👦 | 🧑 |
+| Find agriculture support | Discover education benefits | Explore family welfare | Track rules & updates |
 
-## Who it's for
+</details>
 
-- **Farmers** looking for agriculture and livelihood support
-- **Families** checking benefits and public services
-- **Students** exploring education-related schemes
-- **Anyone** who wants a clearer starting point for finding government updates
+<details>
+<summary><b>🔎 What happens in the app?</b></summary>
 
-## The intended journey
-
-```text
-Who are you?  →  Where are you?  →  Find relevant schemes  →  Check official details
- farmer / family / student       national / state         benefit & eligibility      source / next step
+```mermaid
+flowchart LR
+    A([Choose profile]) --> B([Choose location])
+    B --> C([Browse schemes])
+    C --> D([View benefit])
+    D --> E([Open official source])
 ```
 
-> Government scheme eligibility and application details can change. A finished product should link to official sources and make clear that users must verify current requirements with the relevant authority.
+</details>
 
-## Status
+<details>
+<summary><b>🗺️ Coverage</b></summary>
 
-This repository is currently an **early scaffold**, not a working scheme-finder yet. The codebase currently contains a minimal TypeScript setup; the discovery flow and scheme data still need to be built. No live scheme listings or application functionality are included at this stage.
+| National | States | Categories |
+|:---:|:---:|:---:|
+| 🇮🇳 Central schemes | 5 selected states | 🚜 Farmers |
+| | | 🎓 Students |
+| | | 👨‍👩‍👧 Families |
+| | | 🏛️ Rule updates |
 
-## Development
+</details>
 
-The project currently provides a TypeScript type-check build script:
+<details>
+<summary><b>⚡ Project status</b></summary>
+
+```text
+[████░░░░░░░░░░░░░░]  Scaffold
+[░░░░░░░░░░░░░░░░░░]  Scheme discovery
+[░░░░░░░░░░░░░░░░░░]  Location filters
+[░░░░░░░░░░░░░░░░░░]  Official verification
+```
+
+> Early repository — discovery flow and scheme data are not implemented yet.
+
+</details>
+
+## 🚀 Build
 
 ```bash
 npm install
 npm run build
 ```
 
-## Next steps
-
-- Define the first supported states and scheme categories
-- Add a trustworthy, maintainable scheme data source with official references
-- Build search and filters for state, audience, and benefit type
-- Show eligibility, deadlines, and application links with clear freshness indicators
-
----
-
-**YojanaSetu** — making the first step toward finding public benefits easier to understand.
+<p align="center">
+  <sub>Profile → Location → Scheme → Official source</sub>
+</p>
