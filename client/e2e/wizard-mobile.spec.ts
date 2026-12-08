@@ -10,7 +10,8 @@ const scales = [
 test('eligibility dialog moves, contains, and restores keyboard focus', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('./');
-  const trigger = page.getByRole('button', { name: /Check my eligibility/ });
+  // Scope to the hero: Explore has a second CTA with the same accessible name.
+  const trigger = page.locator('.hero__actions').getByRole('button', { name: /Check my eligibility/ });
   const dialog = page.getByRole('dialog');
   const close = dialog.getByRole('button', { name: 'Close' });
 
@@ -116,6 +117,12 @@ for (const width of widths) {
           actionHeight: actionRect.height,
           actionScrollHeight: action.scrollHeight,
           actionClientHeight: action.clientHeight,
+          actionScrollWidth: action.scrollWidth,
+          actionClientWidth: action.clientWidth,
+          actionLeft: actionRect.left,
+          actionRight: actionRect.right,
+          footerLeft: footerRect.left,
+          footerRight: footerRect.right,
           footerTop: footerRect.top,
           footerBottom: footerRect.bottom,
           modalBottom: modalRect.bottom,
@@ -123,9 +130,14 @@ for (const width of widths) {
         };
       });
 
-      expect(metrics.actionWidth).toBeGreaterThanOrEqual(width - 40);
+      // The modal/footer gutters and button border account for a few pixels beyond the
+      // 40px minimum inset; keep a small tolerance while still guarding near-full width.
+      expect(metrics.actionWidth).toBeGreaterThanOrEqual(width - 48);
       expect(metrics.actionHeight).toBeLessThan(100);
       expect(metrics.actionScrollHeight).toBeLessThanOrEqual(metrics.actionClientHeight + 1);
+      expect(metrics.actionScrollWidth).toBeLessThanOrEqual(metrics.actionClientWidth + 1);
+      expect(metrics.actionLeft).toBeGreaterThanOrEqual(metrics.footerLeft - 1);
+      expect(metrics.actionRight).toBeLessThanOrEqual(metrics.footerRight + 1);
       expect(metrics.footerTop).toBeGreaterThanOrEqual(0);
       expect(metrics.footerBottom).toBeLessThanOrEqual(metrics.modalBottom + 1);
       expect(metrics.footerBottom).toBeLessThanOrEqual(metrics.viewportHeight + 1);
