@@ -258,6 +258,12 @@ export function normalizeStateCode(value: string | undefined): StateCode | undef
   return STATE_TOKENS.get(token);
 }
 
+export function isStateId(value: unknown): value is StateId {
+  if (typeof value !== 'string') return false;
+  const stateCode = normalizeStateCode(value);
+  return stateCode !== undefined && stateCode !== 'national';
+}
+
 export function stateLabel(value: string | undefined): string {
   const stateCode = normalizeStateCode(value);
   if (!stateCode || stateCode === 'national') return 'Across India';

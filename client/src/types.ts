@@ -41,6 +41,17 @@ export type StateCode =
 export type TargetGroup = 'farmers' | 'families' | 'students' | 'women' | 'seniors';
 export type Occupation = 'farmer' | 'student' | 'salaried' | 'self-employed' | 'homemaker' | 'retired' | 'other';
 export type Gender = 'male' | 'female' | 'other';
+export type ProfileField = 'stateCode' | 'age' | 'annualIncomeInr' | 'occupation' | 'gender';
+export type SchemeLinkStatus = 'ok' | 'redirected' | 'stale' | 'dead' | 'unchecked' | 'current';
+
+/** Personal answers stored only in this browser's local storage when explicitly remembered. */
+export interface LocalProfile {
+  stateCode: StateCode;
+  age: number;
+  annualIncomeInr: number;
+  occupation: Occupation | null;
+  gender: Gender | null;
+}
 
 /** Mirrors the shared government scheme domain model. */
 export interface Scheme {
@@ -55,6 +66,16 @@ export interface Scheme {
   eligibility: string[];
   documents: string[];
   howToApply: string;
+  /** Optional validated application and prefill metadata from the API/catalogue. */
+  applyUrl?: string | null;
+  schemeUrl?: string | null;
+  applyMode?: 'online' | 'csc' | 'offline' | 'unknown';
+  applySteps?: string[];
+  helpline?: string | null;
+  linkCheckedAt?: string | null;
+  linkStatus?: SchemeLinkStatus;
+  prefillSchema?: Array<{ field: ProfileField; param?: string; parameter: string }>;
+  departmentPath?: string | null;
   officialUrl: string | null;
   minAge: number | null;
   maxAge: number | null;

@@ -10,34 +10,34 @@ large type, high contrast, Hindi alongside English.
 
 ## Run it locally
 
-The app is a static React + Vite frontend. No backend is required — the build ships a data
-snapshot and evaluates eligibility in the browser.
+The app is a React + Vite frontend with a Cloudflare Worker/D1 API. The Pages build also ships a
+static data snapshot, so browsing and eligibility checks continue to work without a running API.
+
+For the API-backed local development experience, use two terminals:
 
 ```bash
+npm ci                  # Worker, scraper and root TypeScript dependencies
+npm run dev             # Worker + local D1 on http://localhost:8787
+
 cd client
-npm ci            # requires client/package-lock.json
-npm run dev       # http://localhost:5173
+npm ci                  # Vite client dependencies
+npm run dev             # http://localhost:5173; /api is proxied to the Worker
 ```
 
-Production build (this is exactly what CI runs):
+Production builds:
 
 ```bash
-cd client
-npm ci
-npm run build     # type-checks, then bundles into client/dist/
-npm run preview   # serve the built bundle locally
+npm run build           # type-check and dry-run the Worker deployment
+cd client && npm ci && npm run build  # type-check and bundle into client/dist/
+cd client && npm run preview         # serve the client bundle locally
 ```
 
-> Root-level scripts in `package.json` are the original scaffold placeholders. The Worker/D1
-> backend lives in PR #1 and owns that file; on this branch only the client scripts are real.
+### API and static fallback
 
-### If you want the API-backed version
-
-The Worker + D1 API (`GET /api/schemes`, `GET /api/rules`, `POST /api/eligibility`,
-`GET /api/states`, `GET /api/apply/:id`) is in PR #1. With it running on `:8787`, `npm run dev`
-proxies `/api` there automatically (`client/vite.config.ts`) and the client prefers live data.
-Without it, the app silently falls back to the bundled snapshot — that is the intended
-behaviour for the public static site, not an error state.
+The Worker API provides `GET /api/schemes`, `GET /api/rules`, `POST /api/eligibility`,
+`GET /api/states`, and `GET /api/apply/:id`. With the Worker available, the client uses live
+records; on static hosting or API failure, it falls back to the bundled snapshots and evaluates
+eligibility locally. Personal answers remain on the device unless the user chooses to remember them.
 
 ---
 
@@ -56,7 +56,7 @@ behaviour for the public static site, not an error state.
 | Result states | eligible matches, ineligible schemes **with reasons**, empty state, error state |
 
 Every state page lists that state's own schemes **plus** the All-India schemes, with a toggle to hide
-the central list. The Worker/D1 API in PR #1 carries the same 37 codes, so live data and the bundled
+the central list. The Worker/D1 API carries the same 37 codes, so live data and the bundled
 snapshot agree on the slugs (`up`, `mp`, `tamil-nadu`, `jammu-and-kashmir`, …).
 
 Scheme data is researched from official portals and department notices; the amounts and thresholds
@@ -90,6 +90,10 @@ These are enforced in `client/src/styles.css`; please keep them when changing th
 client/            React + Vite app (source of truth for the UI)
   src/             components, pages, lib (api + router + textScale), data/catalog + labels
   public/data/     bundled schemes.json and rules.json
+worker/            Worker API and D1 integration tests
+server/scrapers/   source scrapers, fixtures and SQL generation
+shared/            API and database domain types
+db/                schema, migrations and seed data
 index.html         built entry, served by GitHub Pages
 404.html           same bundle, so /state/... deep links survive a hard refresh
 assets/, data/     built output committed for the Pages deploy
@@ -106,7 +110,10 @@ node --experimental-strip-types --test tests/*.test.mjs
 # contrast for both themes, Hindi names/search/apply-label behaviour, per-feed failure notices,
 # sticky-header offsets, narrow-screen layout guards, deep links, root TSX config and wizard focus/error handling; no dependencies
 
-# Browser-level responsive checks (after `npm run build`):
+# Worker/API and scraper tests: 61
+npm test
+
+# Browser-level responsive checks (after `cd client && npm run build`):
 cd client && npx playwright install chromium && npm run test:browser
 # 21 Chromium checks: wizard focus containment, State selector focus visibility in both themes,
 # plus wizard footer and cold #states links at 320/360/390px × three text sizes.
@@ -115,10 +122,10 @@ cd client && npx playwright install chromium && npm run test:browser
 The theme tests parse `client/src/styles.css` and fail if a colour token is missing from the dark
 block or if any text pair drops below 4.5:1 (focus rings below 3:1).
 
-CI (`.github/workflows/gate.yml`) runs `cd client && npm ci && npm run build` and these tests
-before deploying. The root `npm run build` is a TypeScript check (React JSX is enabled in the root
-config); the production bundle is built from `client/`. Root `npm test` remains the scaffold
-placeholder. There is no `|| true` anywhere in the gate.
+CI (`.github/workflows/gate.yml`) installs and tests/builds both the Worker/API and Vite client,
+then verifies the committed Pages artefacts before deployment. Root `npm run build` builds the
+Worker; `cd client && npm run build` produces the Pages frontend. There is no `|| true` anywhere
+in the gate.
 
 ---
 
