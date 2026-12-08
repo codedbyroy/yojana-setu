@@ -6,6 +6,9 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { URL } from "node:url";
 import {
   computeLinkStale,
   evaluateEligibility,
@@ -13,7 +16,12 @@ import {
   validateEligibilityInput,
 } from "./index.ts";
 import type { Env } from "./index.ts";
-import type { Scheme } from "../shared/types.ts";
+import {
+  STATE_CODES,
+  STATE_KIND,
+  STATE_NAMES,
+} from "../shared/types.ts";
+import type { Scheme, StateSummary } from "../shared/types.ts";
 
 function makeScheme(overrides: Partial<Scheme> = {}): Scheme {
   return {
@@ -211,7 +219,7 @@ test("validateEligibilityInput accepts a minimal valid body", () => {
 
 test("validateEligibilityInput rejects missing or invalid stateCode", () => {
   assert.equal(validateEligibilityInput({}).ok, false);
-  assert.equal(validateEligibilityInput({ stateCode: "goa" }).ok, false);
+  assert.equal(validateEligibilityInput({ stateCode: "atlantis" }).ok, false);
   assert.equal(validateEligibilityInput(null).ok, false);
   assert.equal(validateEligibilityInput([1, 2]).ok, false);
 });
@@ -267,7 +275,7 @@ test("GET /api/schemes returns mapped schemes with CORS headers", async () => {
 test("GET /api/schemes rejects an invalid state filter", async () => {
   const env = makeFakeEnv([]);
   const res = await handleRequest(
-    new Request("http://localhost/api/schemes?state=goa"),
+    new Request("http://localhost/api/schemes?state=atlantis"),
     env,
   );
   assert.equal(res.status, 400);
@@ -367,7 +375,7 @@ test("POST /api/eligibility rejects invalid JSON and invalid input", async () =>
     new Request("http://localhost/api/eligibility", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ stateCode: "goa" }),
+      body: JSON.stringify({ stateCode: "atlantis" }),
     }),
     env,
   );
@@ -613,4 +621,172 @@ test("GET /api/apply/:id returns 400 for a malformed id", async () => {
     env,
   );
   assert.equal(spaced.status, 400);
+});
+
+// ---------------------------------------------------------------------
+// All-jurisdiction expansion: 37 codes, /api/states, seed audit, 0003
+// ---------------------------------------------------------------------
+
+test("STATE_CODES covers all 37 jurisdictions with names and kinds", () => {
+  assert.equal(STATE_CODES.length, 37);
+  assert.equal(new Set(STATE_CODES).size, 37);
+  for (const code of STATE_CODES) {
+    assert.match(code, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  }
+  assert.deepEqual(Object.keys(STATE_NAMES), [...STATE_CODES]);
+  assert.deepEqual(Object.keys(STATE_KIND), [...STATE_CODES]);
+  for (const code of STATE_CODES) {
+    assert.ok(STATE_NAMES[code].length > 0, code);
+    assert.ok(["national", "state", "ut"].includes(STATE_KIND[code]), code);
+  }
+  assert.equal(STATE_NAMES.delhi, "Delhi (NCT)");
+  assert.equal(STATE_KIND.delhi, "ut");
+  assert.equal(STATE_KIND.ladakh, "ut");
+  assert.equal(STATE_KIND["tamil-nadu"], "state");
+  assert.equal(STATE_KIND.national, "national");
+  assert.equal(STATE_NAMES["andaman-and-nicobar-islands"], "Andaman & Nicobar Islands");
+});
+
+test("every non-national state code is accepted by GET /api/schemes", async () => {
+  const rows = STATE_CODES.filter((code) => code !== "national").map(
+    (code) => schemeRow({ id: `${code}-scheme`, state_code: code }),
+  );
+  const env = makeFakeEnv(rows);
+  for (const code of STATE_CODES) {
+    const res = await handleRequest(
+      new Request(`http://localhost/api/schemes?state=${code}`),
+      env,
+    );
+    assert.equal(res.status, 200, code);
+    const body = (await res.json()) as Scheme[];
+    assert.ok(Array.isArray(body) && body.length > 0, code);
+    if (code !== "national") {
+      assert.ok(body.some((s) => s.stateCode === code), code);
+    }
+  }
+});
+
+test("GET /api/states returns all 37 jurisdictions with counts", async () => {
+  const env = makeFakeEnv(
+    [
+      { state_code: "national", count: 6 },
+      { state_code: "up", count: 5 },
+      { state_code: "delhi", count: 5 },
+    ],
+    [
+      { state_code: "national", count: 4 },
+      { state_code: "delhi", count: 1 },
+    ],
+  );
+  const res = await handleRequest(
+    new Request("http://localhost/api/states"),
+    env,
+  );
+  assert.equal(res.status, 200);
+  const body = (await res.json()) as StateSummary[];
+  assert.equal(body.length, 37);
+  assert.deepEqual(
+    body.map((s) => s.code),
+    [...STATE_CODES],
+  );
+  const byCode = new Map(body.map((s) => [s.code, s]));
+  assert.deepEqual(byCode.get("delhi"), {
+    code: "delhi",
+    name: "Delhi (NCT)",
+    kind: "ut",
+    schemeCount: 5,
+    ruleCount: 1,
+  });
+  assert.deepEqual(byCode.get("national"), {
+    code: "national",
+    name: "National",
+    kind: "national",
+    schemeCount: 6,
+    ruleCount: 4,
+  });
+  // Zero-count jurisdictions are present, not hidden.
+  assert.equal(byCode.get("ladakh")?.schemeCount, 0);
+  assert.equal(byCode.get("ladakh")?.ruleCount, 0);
+  assert.equal(byCode.get("ladakh")?.kind, "ut");
+});
+
+function readRepoFile(rel: string): string {
+  return readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");
+}
+
+function seededDb(): DatabaseSync {
+  const db = new DatabaseSync(":memory:");
+  db.exec(readRepoFile("db/schema.sql"));
+  db.exec(readRepoFile("db/seed.sql"));
+  return db;
+}
+
+const PRIORITY_STATES = [
+  "up",
+  "bihar",
+  "mp",
+  "maharashtra",
+  "rajasthan",
+  "tamil-nadu",
+  "kerala",
+  "karnataka",
+  "west-bengal",
+  "gujarat",
+  "odisha",
+  "punjab",
+  "telangana",
+  "andhra-pradesh",
+  "assam",
+  "delhi",
+];
+
+test("seed audit: every jurisdiction covered with deep apply links", () => {
+  const db = seededDb();
+  const rows = db
+    .prepare("SELECT state_code, apply_url FROM schemes")
+    .all() as unknown as Array<{
+    state_code: string;
+    apply_url: string | null;
+  }>;
+  const validCodes = new Set<string>(STATE_CODES);
+  const counts = new Map<string, number>();
+  const withApply = new Set<string>();
+  for (const row of rows) {
+    assert.ok(validCodes.has(row.state_code), row.state_code);
+    counts.set(row.state_code, (counts.get(row.state_code) ?? 0) + 1);
+    if (row.apply_url) {
+      withApply.add(row.state_code);
+      const url = new URL(row.apply_url);
+      assert.notEqual(url.pathname, "", row.apply_url);
+      assert.notEqual(url.pathname, "/", row.apply_url);
+    }
+  }
+  for (const code of STATE_CODES) {
+    if (code === "national") continue;
+    const need = PRIORITY_STATES.includes(code) ? 5 : 2;
+    assert.ok((counts.get(code) ?? 0) >= need, `${code}: ${counts.get(code) ?? 0} < ${need}`);
+    assert.ok(withApply.has(code), `${code}: no apply_url rows`);
+  }
+});
+
+test("migration 0003 rebuild preserves all rows and accepts new codes", () => {
+  const db = seededDb();
+  const count = (table: string): number =>
+    (
+      db
+        .prepare(`SELECT COUNT(*) AS n FROM ${table}`)
+        .get() as unknown as { n: number }
+    ).n;
+  const before = { schemes: count("schemes"), rules: count("govt_rules") };
+  db.exec(readRepoFile("db/migrations/0003_expand_states.sql"));
+  assert.deepEqual(
+    { schemes: count("schemes"), rules: count("govt_rules") },
+    before,
+  );
+  // The rebuilt CHECK accepts jurisdictions the old one rejected.
+  db.prepare(
+    "INSERT INTO schemes (id, name, description, state_code, target_group, benefit, how_to_apply) " +
+      "VALUES ('dl-test', 'T', 'd', 'delhi', 'families', 'b', 'a')",
+  ).run();
+  assert.equal(count("schemes"), before.schemes + 1);
 });
