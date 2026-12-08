@@ -12,8 +12,16 @@ CREATE TABLE IF NOT EXISTS schemes (
   name                  TEXT NOT NULL,
   description           TEXT NOT NULL,
   state_code            TEXT NOT NULL CHECK (
-                          state_code IN ('national', 'up', 'bihar',
-                                         'maharashtra', 'rajasthan', 'mp')
+                          state_code IN ('national', 'up', 'bihar', 'mp', 'maharashtra',
+    'rajasthan', 'andhra-pradesh', 'arunachal-pradesh', 'assam',
+    'chhattisgarh', 'goa', 'gujarat', 'haryana',
+    'himachal-pradesh', 'jharkhand', 'karnataka', 'kerala',
+    'manipur', 'meghalaya', 'mizoram', 'nagaland', 'odisha',
+    'punjab', 'sikkim', 'tamil-nadu', 'telangana', 'tripura',
+    'uttarakhand', 'west-bengal', 'andaman-and-nicobar-islands',
+    'chandigarh', 'dadra-and-nagar-haveli-and-daman-and-diu',
+    'delhi', 'jammu-and-kashmir', 'ladakh', 'lakshadweep',
+    'puducherry')
                         ),
   target_group          TEXT NOT NULL CHECK (
                           target_group IN ('farmers', 'families', 'students',
@@ -58,8 +66,16 @@ CREATE TABLE IF NOT EXISTS govt_rules (
   summary        TEXT NOT NULL,
   details        TEXT NOT NULL,
   state_code     TEXT NOT NULL CHECK (
-                   state_code IN ('national', 'up', 'bihar',
-                                  'maharashtra', 'rajasthan', 'mp')
+                   state_code IN ('national', 'up', 'bihar', 'mp', 'maharashtra',
+    'rajasthan', 'andhra-pradesh', 'arunachal-pradesh', 'assam',
+    'chhattisgarh', 'goa', 'gujarat', 'haryana',
+    'himachal-pradesh', 'jharkhand', 'karnataka', 'kerala',
+    'manipur', 'meghalaya', 'mizoram', 'nagaland', 'odisha',
+    'punjab', 'sikkim', 'tamil-nadu', 'telangana', 'tripura',
+    'uttarakhand', 'west-bengal', 'andaman-and-nicobar-islands',
+    'chandigarh', 'dadra-and-nagar-haveli-and-daman-and-diu',
+    'delhi', 'jammu-and-kashmir', 'ladakh', 'lakshadweep',
+    'puducherry')
                  ),
   category       TEXT NOT NULL,
   effective_date TEXT,
