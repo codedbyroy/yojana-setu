@@ -37,7 +37,7 @@ export interface Scheme {
   linkCheckedAt?: string | null;
   linkStatus?: 'ok' | 'redirected' | 'stale' | 'dead' | 'unchecked';
   /** Worker contract uses param; parameter is retained for the existing client copy UI. */
-  prefillSchema?: Array<{ field: string; param?: string; parameter: string }>;
+  prefillSchema?: Array<{ field: ProfileField; param?: string; parameter: string }>;
   /** Official department page or navigation path when online application is unavailable. */
   departmentPath?: string | null;
   /** Legacy alias; resolve as applyUrl ?? schemeUrl. */

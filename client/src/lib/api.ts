@@ -209,11 +209,13 @@ export function normalizeScheme(value: unknown, index = 0): Scheme {
     .map((step) => step.trim())
     .slice(0, 6);
   const rawPrefillSchema = parseArrayField(record.prefillSchema ?? record.prefill_schema);
+  const profileFields: ProfileField[] = ['stateCode', 'age', 'annualIncomeInr', 'occupation', 'gender'];
   const prefillSchema = rawPrefillSchema.flatMap((entry) => {
     if (!isRecord(entry)) return [];
     const field = nullableStringValue(entry.field);
     const param = nullableStringValue(entry.param) ?? nullableStringValue(entry.parameter);
-    return field && param ? [{ field, param, parameter: param }] : [];
+    if (!field || !param || !profileFields.includes(field as ProfileField)) return [];
+    return [{ field: field as ProfileField, param, parameter: param }];
   });
   const genderValue = record.gender;
   const howToApply = canonicalOrFallbackString(record, 'howToApply', ['how_to_apply', 'applicationProcess', 'application_process']) || 'See official portal';
