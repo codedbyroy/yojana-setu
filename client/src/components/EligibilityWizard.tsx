@@ -522,6 +522,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
 
 function MatchCard({ match }: { match: Scheme }) {
   const Icon = groupIcon(match.targetGroup);
+  const applicationUrl = match.applyUrl ?? match.schemeUrl;
   return (
     <article className="match-card">
       <span className="match-card__icon" aria-hidden="true"><Icon size={26} strokeWidth={2} /></span>
@@ -534,29 +535,23 @@ function MatchCard({ match }: { match: Scheme }) {
           <span className="match-card__state">{stateLabel(match.stateCode)}<small>{STATE_LOCAL_NAME[match.stateCode]}</small></span>
         </p>
       </div>
-      {match.applyUrl || match.schemeUrl ? (
+      {applicationUrl ? (
         <a
           className="button button-primary"
-          href={match.applyUrl ?? match.schemeUrl ?? undefined}
+          href={applicationUrl}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Apply for ${match.name} on the official website`}
         >
-          {match.applyUrl ? 'Apply on official site' : 'Scheme details'}
-          <small>{match.applyUrl ? 'आवेदन करें' : 'जानकारी देखें'}</small>
+          <span className="button__label">Apply on official site<small>सरकारी वेबसाइट पर आवेदन करें</small></span>
+        </a>
+      ) : match.helpline ? (
+        <a className="button button-outline" href={`tel:${match.helpline}`} aria-label={`Call helpline for ${match.name}: ${match.helpline}`}>
+          <span className="button__label">Call helpline · {match.helpline}<small>हेल्पलाइन पर कॉल करें</small></span>
         </a>
       ) : (
-        <div className="button button-outline" role="note" aria-disabled={!match.helpline}>
-          <span className="button__label">
-            Online application unavailable
-            {match.helpline ? (
-              <a href={`tel:${match.helpline}`} aria-label={`Call helpline for ${match.name}: ${match.helpline}`}>
-                Call helpline · {match.helpline}<small>हेल्पलाइन पर कॉल करें</small>
-              </a>
-            ) : (
-              <small>ऑनलाइन आवेदन उपलब्ध नहीं है</small>
-            )}
-          </span>
+        <div className="button button-outline" role="note" aria-disabled="true">
+          <span className="button__label">Online application unavailable<small>ऑनलाइन आवेदन उपलब्ध नहीं है</small></span>
         </div>
       )}
     </article>
