@@ -7,6 +7,7 @@
  *   POST /api/eligibility   ({ stateCode, targetGroup?, age?,
  *                              annualIncomeInr?, occupation?, gender? })
  *   GET  /api/apply/:id     302 redirect to the scheme's apply page
+ *   GET  /api/states          all jurisdictions with scheme/rule counts
  *   GET  /api/health
  *
  * List endpoints return bare JSON arrays. Errors return
@@ -14,6 +15,8 @@
  */
 import {
   STATE_CODES,
+  STATE_KIND,
+  STATE_NAMES,
   TARGET_GROUPS,
   isApplyMode,
   isGender,
@@ -32,6 +35,7 @@ import type {
   Occupation,
   Scheme,
   StateCode,
+  StateSummary,
   TargetGroup,
 } from "../shared/types.ts";
 
@@ -275,15 +279,6 @@ function escapeLike(value: string): string {
 // Eligibility
 // ---------------------------------------------------------------------
 
-const STATE_LABELS: Record<StateCode, string> = {
-  national: "National",
-  up: "Uttar Pradesh",
-  bihar: "Bihar",
-  maharashtra: "Maharashtra",
-  rajasthan: "Rajasthan",
-  mp: "Madhya Pradesh",
-};
-
 const TARGET_GROUP_LABELS: Record<TargetGroup, string> = {
   farmers: "farmer families",
   families: "families",
@@ -327,7 +322,7 @@ export function evaluateEligibility(
       scheme.stateCode !== input.stateCode
     ) {
       reasons.push(
-        `Only available in ${STATE_LABELS[scheme.stateCode]}`,
+        `Only available in ${STATE_NAMES[scheme.stateCode]}`,
       );
     }
 
@@ -647,6 +642,41 @@ async function applyRedirect(
   });
 }
 
+/**
+ * `GET /api/states` — every jurisdiction with its scheme/rule counts,
+ * including zero-count codes, in `STATE_CODES` order.
+ */
+async function listStates(env: Env): Promise<Response> {
+  const countByState =
+    "SELECT state_code, COUNT(*) AS count FROM {table} GROUP BY state_code";
+  const [schemeCountRows, ruleCountRows] = await Promise.all([
+    queryAll<{ state_code: StateCode; count: number }>(
+      env,
+      countByState.replace("{table}", "schemes"),
+      [],
+    ),
+    queryAll<{ state_code: StateCode; count: number }>(
+      env,
+      countByState.replace("{table}", "govt_rules"),
+      [],
+    ),
+  ]);
+  const schemeCounts = new Map(
+    schemeCountRows.map((row) => [row.state_code, row.count]),
+  );
+  const ruleCounts = new Map(
+    ruleCountRows.map((row) => [row.state_code, row.count]),
+  );
+  const states: StateSummary[] = STATE_CODES.map((code) => ({
+    code,
+    name: STATE_NAMES[code],
+    kind: STATE_KIND[code],
+    schemeCount: schemeCounts.get(code) ?? 0,
+    ruleCount: ruleCounts.get(code) ?? 0,
+  }));
+  return jsonResponse(states);
+}
+
 // ---------------------------------------------------------------------
 // Router
 // ---------------------------------------------------------------------
@@ -675,6 +705,7 @@ export async function handleRequest(
             "GET /api/rules?state=&q=",
             "POST /api/eligibility",
             "GET /api/apply/:id",
+            "GET /api/states",
             "GET /api/health",
           ],
         });
@@ -701,6 +732,13 @@ export async function handleRequest(
         return errorResponse("Method not allowed.", 405);
       }
       return await checkEligibility(request, env);
+    }
+
+    if (path === "/api/states") {
+      if (request.method !== "GET") {
+        return errorResponse("Method not allowed.", 405);
+      }
+      return await listStates(env);
     }
 
     const applyMatch = path.match(/^\/api\/apply\/(.+)$/);
