@@ -7,6 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  computeLinkStale,
   evaluateEligibility,
   handleRequest,
   validateEligibilityInput,
@@ -25,6 +26,14 @@ function makeScheme(overrides: Partial<Scheme> = {}): Scheme {
     eligibility: ["Resident of India"],
     documents: ["Aadhaar card"],
     howToApply: "Apply online.",
+    schemeUrl: null,
+    applyUrl: null,
+    applyMode: "unknown",
+    applySteps: [],
+    helpline: null,
+    linkCheckedAt: null,
+    linkStatus: "unchecked",
+    linkStale: true,
     officialUrl: null,
     minAge: null,
     maxAge: null,
@@ -68,6 +77,13 @@ function schemeRow(overrides: Record<string, unknown> = {}): object {
     documents: '["Aadhaar card"]',
     how_to_apply: "Apply on the portal.",
     official_url: "https://pmkisan.gov.in",
+    scheme_url: "https://pmkisan.gov.in/",
+    apply_url: "https://pmkisan.gov.in/registrationformnew.aspx",
+    apply_mode: "online",
+    apply_steps: '["Register on the portal"]',
+    helpline: null,
+    link_checked_at: "2026-11-02 09:00:00",
+    link_status: "ok",
     min_age: 18,
     max_age: null,
     max_annual_income_inr: null,
@@ -322,6 +338,12 @@ test("POST /api/eligibility splits eligible and ineligible schemes", async () =>
     body.eligible.map((s) => s.id),
     ["ladli-behna"],
   );
+  // Deep-link fields are carried through eligibility results.
+  assert.equal(
+    body.eligible[0].applyUrl,
+    "https://pmkisan.gov.in/registrationformnew.aspx",
+  );
+  assert.equal(body.eligible[0].linkStatus, "ok");
   assert.deepEqual(
     body.ineligible.map((entry) => entry.scheme.id),
     ["pm-kisan"],
@@ -378,4 +400,217 @@ test("OPTIONS preflight returns 204 with CORS headers", async () => {
     res.headers.get("access-control-allow-methods"),
     "GET, POST, OPTIONS",
   );
+});
+
+// ---------------------------------------------------------------------
+// Deep links: mapping, staleness, URL validation, /api/apply/:id
+// ---------------------------------------------------------------------
+
+async function fetchSchemes(env: Env): Promise<Scheme[]> {
+  const res = await handleRequest(
+    new Request("http://localhost/api/schemes"),
+    env,
+  );
+  assert.equal(res.status, 200);
+  return (await res.json()) as Scheme[];
+}
+
+test("GET /api/schemes maps deep-link fields", async () => {
+  const recent = new Date().toISOString();
+  const env = makeFakeEnv([
+    schemeRow({
+      scheme_url: "https://pmkisan.gov.in/",
+      apply_url: "https://pmkisan.gov.in/registrationformnew.aspx",
+      apply_mode: "online",
+      apply_steps: '["Step one", "Step two"]',
+      helpline: "155261",
+      link_checked_at: recent,
+      link_status: "ok",
+    }),
+  ]);
+  const [scheme] = await fetchSchemes(env);
+  assert.equal(scheme.schemeUrl, "https://pmkisan.gov.in/");
+  assert.equal(
+    scheme.applyUrl,
+    "https://pmkisan.gov.in/registrationformnew.aspx",
+  );
+  assert.equal(scheme.applyMode, "online");
+  assert.deepEqual(scheme.applySteps, ["Step one", "Step two"]);
+  assert.equal(scheme.helpline, "155261");
+  assert.equal(scheme.linkCheckedAt, recent);
+  assert.equal(scheme.linkStatus, "ok");
+  assert.equal(scheme.linkStale, false);
+  assert.equal(scheme.officialUrl, scheme.applyUrl);
+});
+
+test("null deep links map to nulls with safe defaults", async () => {
+  const env = makeFakeEnv([
+    schemeRow({
+      official_url: null,
+      scheme_url: null,
+      apply_url: null,
+      apply_mode: null,
+      apply_steps: null,
+      helpline: null,
+      link_checked_at: null,
+      link_status: null,
+    }),
+  ]);
+  const [scheme] = await fetchSchemes(env);
+  assert.equal(scheme.schemeUrl, null);
+  assert.equal(scheme.applyUrl, null);
+  assert.equal(scheme.officialUrl, null);
+  assert.equal(scheme.applyMode, "unknown");
+  assert.deepEqual(scheme.applySteps, []);
+  assert.equal(scheme.helpline, null);
+  assert.equal(scheme.linkCheckedAt, null);
+  assert.equal(scheme.linkStatus, "unchecked");
+  assert.equal(scheme.linkStale, true);
+});
+
+test("dead links are never returned as clickable", async () => {
+  const env = makeFakeEnv([schemeRow({ link_status: "dead" })]);
+  const [scheme] = await fetchSchemes(env);
+  assert.equal(scheme.linkStatus, "dead");
+  assert.equal(scheme.applyUrl, null);
+  assert.equal(scheme.schemeUrl, null);
+  assert.equal(scheme.officialUrl, null);
+});
+
+test("linkStale is true for old or missing check dates, false for recent", async () => {
+  const env = makeFakeEnv([
+    schemeRow({ id: "old", link_checked_at: "2020-01-01" }),
+    schemeRow({
+      id: "recent",
+      link_checked_at: new Date().toISOString(),
+    }),
+    schemeRow({ id: "never", link_checked_at: null }),
+  ]);
+  const schemes = await fetchSchemes(env);
+  const byId = new Map(schemes.map((s) => [s.id, s]));
+  assert.equal(byId.get("old")?.linkStale, true);
+  assert.equal(byId.get("recent")?.linkStale, false);
+  assert.equal(byId.get("never")?.linkStale, true);
+
+  assert.equal(computeLinkStale("2020-01-01"), true);
+  assert.equal(computeLinkStale(new Date().toISOString()), false);
+  assert.equal(computeLinkStale(null), true);
+  assert.equal(computeLinkStale("not-a-date"), true);
+  // D1 storage shape ("YYYY-MM-DD HH:MM:SS") parses as UTC.
+  assert.equal(
+    computeLinkStale("2020-01-01 09:00:00", new Date("2020-01-10T00:00:00Z")),
+    false,
+  );
+});
+
+test("outbound URLs are restricted to official https hosts", async () => {
+  const env = makeFakeEnv([
+    schemeRow({
+      id: "http-scheme",
+      apply_url: "http://pmkisan.gov.in/registrationformnew.aspx",
+    }),
+    schemeRow({
+      id: "evil-host",
+      scheme_url: "https://apply-now.example.com/",
+      apply_url: "https://apply-now.example.com/form",
+    }),
+    schemeRow({
+      id: "gov-host",
+      apply_url: "https://scholarship.up.gov.in/",
+    }),
+    schemeRow({
+      id: "allowed-host",
+      apply_url: "https://www.mahadiscom.in/bill",
+    }),
+  ]);
+  const schemes = await fetchSchemes(env);
+  const byId = new Map(schemes.map((s) => [s.id, s]));
+  assert.equal(byId.get("http-scheme")?.applyUrl, null);
+  assert.equal(byId.get("evil-host")?.applyUrl, null);
+  assert.equal(byId.get("evil-host")?.schemeUrl, null);
+  assert.equal(
+    byId.get("gov-host")?.applyUrl,
+    "https://scholarship.up.gov.in/",
+  );
+  assert.equal(
+    byId.get("allowed-host")?.applyUrl,
+    "https://www.mahadiscom.in/bill",
+  );
+});
+
+test("officialUrl is applyUrl ?? schemeUrl (back-compat)", async () => {
+  const env = makeFakeEnv([
+    schemeRow({
+      id: "both",
+      scheme_url: "https://pmkisan.gov.in/",
+      apply_url: "https://pmkisan.gov.in/registrationformnew.aspx",
+    }),
+    schemeRow({
+      id: "info-only",
+      scheme_url: "https://pmayg.nic.in/",
+      apply_url: null,
+    }),
+  ]);
+  const schemes = await fetchSchemes(env);
+  const byId = new Map(schemes.map((s) => [s.id, s]));
+  assert.equal(
+    byId.get("both")?.officialUrl,
+    "https://pmkisan.gov.in/registrationformnew.aspx",
+  );
+  assert.equal(byId.get("info-only")?.officialUrl, "https://pmayg.nic.in/");
+});
+
+test("GET /api/apply/:id redirects to the apply URL", async () => {
+  const env = makeFakeEnv([schemeRow({ id: "pm-kisan" })]);
+  const res = await handleRequest(
+    new Request("http://localhost/api/apply/pm-kisan"),
+    env,
+  );
+  assert.equal(res.status, 302);
+  assert.equal(
+    res.headers.get("location"),
+    "https://pmkisan.gov.in/registrationformnew.aspx",
+  );
+  assert.equal(
+    res.headers.get("cache-control"),
+    "public, max-age=300",
+  );
+  assert.equal(res.headers.get("access-control-allow-origin"), "*");
+});
+
+test("GET /api/apply/:id returns 404 when there is no application link", async () => {
+  const noLink = await handleRequest(
+    new Request("http://localhost/api/apply/pm-kisan"),
+    makeFakeEnv([schemeRow({ apply_url: null })]),
+  );
+  assert.equal(noLink.status, 404);
+  assert.deepEqual(await noLink.json(), { error: "No application link" });
+
+  const dead = await handleRequest(
+    new Request("http://localhost/api/apply/pm-kisan"),
+    makeFakeEnv([schemeRow({ link_status: "dead" })]),
+  );
+  assert.equal(dead.status, 404);
+  assert.deepEqual(await dead.json(), { error: "No application link" });
+
+  const unknown = await handleRequest(
+    new Request("http://localhost/api/apply/pm-kisan"),
+    makeFakeEnv([]),
+  );
+  assert.equal(unknown.status, 404);
+});
+
+test("GET /api/apply/:id returns 400 for a malformed id", async () => {
+  const env = makeFakeEnv([schemeRow()]);
+  const uppercase = await handleRequest(
+    new Request("http://localhost/api/apply/PM-KISAN"),
+    env,
+  );
+  assert.equal(uppercase.status, 400);
+
+  const spaced = await handleRequest(
+    new Request("http://localhost/api/apply/bad%20id"),
+    env,
+  );
+  assert.equal(spaced.status, 400);
 });
