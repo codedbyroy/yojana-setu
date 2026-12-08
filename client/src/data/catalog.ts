@@ -1,54 +1,56 @@
-import type { GovtRule, Scheme, StateCode, StateInfo, TargetGroup, TargetGroupInfo } from '../types';
+import type { GovtRule, Scheme, StateCode, StateId, StateInfo, TargetGroup, TargetGroupInfo } from '../types';
 
 const PREVIEW_TIMESTAMP = '2026-01-01T00:00:00.000Z';
 
 export const STATES: StateInfo[] = [
-  {
-    id: 'up',
-    route: '/state/up',
-    name: 'Uttar Pradesh',
-    abbreviation: 'UP',
-    region: 'North India',
-    description: 'Explore education, family support, agriculture and more across Uttar Pradesh.',
-    accent: '#c98645',
-  },
-  {
-    id: 'bihar',
-    route: '/state/bihar',
-    name: 'Bihar',
-    abbreviation: 'BR',
-    region: 'East India',
-    description: 'A clearer way to find student, farmer and family programmes in Bihar.',
-    accent: '#418671',
-  },
-  {
-    id: 'maharashtra',
-    route: '/state/maharashtra',
-    name: 'Maharashtra',
-    abbreviation: 'MH',
-    region: 'West India',
-    description: 'Find support and public benefit updates for people across Maharashtra.',
-    accent: '#a46d8b',
-  },
-  {
-    id: 'rajasthan',
-    route: '/state/rajasthan',
-    name: 'Rajasthan',
-    abbreviation: 'RJ',
-    region: 'North-west India',
-    description: 'Discover useful schemes and guidance for communities across Rajasthan.',
-    accent: '#b9823e',
-  },
-  {
-    id: 'mp',
-    route: '/state/mp',
-    name: 'Madhya Pradesh',
-    abbreviation: 'MP',
-    region: 'Central India',
-    description: 'Browse state and central support relevant to Madhya Pradesh residents.',
-    accent: '#567da0',
-  },
+  { id: 'up', route: '/state/up', name: 'Uttar Pradesh', abbreviation: 'UP', region: 'North India', description: 'Explore state support and central schemes for residents of Uttar Pradesh.', accent: '#c98645', kind: 'state' },
+  { id: 'bihar', route: '/state/bihar', name: 'Bihar', abbreviation: 'BR', region: 'East India', description: 'Find public benefit schemes and guidance for people across Bihar.', accent: '#418671', kind: 'state' },
+  { id: 'mp', route: '/state/mp', name: 'Madhya Pradesh', abbreviation: 'MP', region: 'Central India', description: 'Browse public support relevant to families and communities in Madhya Pradesh.', accent: '#567da0', kind: 'state' },
+  { id: 'maharashtra', route: '/state/maharashtra', name: 'Maharashtra', abbreviation: 'MH', region: 'West India', description: 'Find state programmes and central benefits available to Maharashtra residents.', accent: '#a46d8b', kind: 'state' },
+  { id: 'rajasthan', route: '/state/rajasthan', name: 'Rajasthan', abbreviation: 'RJ', region: 'North-west India', description: 'Explore scheme guidance and public support for people across Rajasthan.', accent: '#b9823e', kind: 'state' },
+  { id: 'andhra-pradesh', route: '/state/andhra-pradesh', name: 'Andhra Pradesh', abbreviation: 'AP', region: 'South India', description: 'Explore state support and central schemes for residents of Andhra Pradesh.', accent: '#c45a4a', kind: 'state' },
+  { id: 'arunachal-pradesh', route: '/state/arunachal-pradesh', name: 'Arunachal Pradesh', abbreviation: 'AR', region: 'North-east India', description: 'Find public benefit schemes and guidance for people across Arunachal Pradesh.', accent: '#688b55', kind: 'state' },
+  { id: 'assam', route: '/state/assam', name: 'Assam', abbreviation: 'AS', region: 'North-east India', description: 'Browse state programmes and central benefits available to Assam residents.', accent: '#448e93', kind: 'state' },
+  { id: 'chhattisgarh', route: '/state/chhattisgarh', name: 'Chhattisgarh', abbreviation: 'CG', region: 'Central India', description: 'Explore public support and scheme guidance for people across Chhattisgarh.', accent: '#7c8b4f', kind: 'state' },
+  { id: 'goa', route: '/state/goa', name: 'Goa', abbreviation: 'GA', region: 'West India', description: 'Find state and central support relevant to residents of Goa.', accent: '#de8060', kind: 'state' },
+  { id: 'gujarat', route: '/state/gujarat', name: 'Gujarat', abbreviation: 'GJ', region: 'West India', description: 'Explore public benefit schemes and guidance for people across Gujarat.', accent: '#bf7d42', kind: 'state' },
+  { id: 'haryana', route: '/state/haryana', name: 'Haryana', abbreviation: 'HR', region: 'North India', description: 'Browse state programmes and central benefits available to Haryana residents.', accent: '#5f8b76', kind: 'state' },
+  { id: 'himachal-pradesh', route: '/state/himachal-pradesh', name: 'Himachal Pradesh', abbreviation: 'HP', region: 'North India', description: 'Find scheme guidance and public support for people across Himachal Pradesh.', accent: '#6887ac', kind: 'state' },
+  { id: 'jharkhand', route: '/state/jharkhand', name: 'Jharkhand', abbreviation: 'JH', region: 'East India', description: 'Explore state support and central schemes for residents of Jharkhand.', accent: '#9a704a', kind: 'state' },
+  { id: 'karnataka', route: '/state/karnataka', name: 'Karnataka', abbreviation: 'KA', region: 'South India', description: 'Browse public benefit schemes and guidance for people across Karnataka.', accent: '#4a807a', kind: 'state' },
+  { id: 'kerala', route: '/state/kerala', name: 'Kerala', abbreviation: 'KL', region: 'South India', description: 'Find state programmes and central benefits available to Kerala residents.', accent: '#367a6d', kind: 'state' },
+  { id: 'manipur', route: '/state/manipur', name: 'Manipur', abbreviation: 'MN', region: 'North-east India', description: 'Explore public support and scheme guidance for people across Manipur.', accent: '#9b6e8c', kind: 'state' },
+  { id: 'meghalaya', route: '/state/meghalaya', name: 'Meghalaya', abbreviation: 'ML', region: 'North-east India', description: 'Find public benefit schemes and guidance for Meghalaya residents.', accent: '#5b8b69', kind: 'state' },
+  { id: 'mizoram', route: '/state/mizoram', name: 'Mizoram', abbreviation: 'MZ', region: 'North-east India', description: 'Browse state support and central schemes for people across Mizoram.', accent: '#8b6d9e', kind: 'state' },
+  { id: 'nagaland', route: '/state/nagaland', name: 'Nagaland', abbreviation: 'NL', region: 'North-east India', description: 'Explore scheme guidance and public benefits available to Nagaland residents.', accent: '#ba7650', kind: 'state' },
+  { id: 'odisha', route: '/state/odisha', name: 'Odisha', abbreviation: 'OD', region: 'East India', description: 'Find state programmes and central benefits for people across Odisha.', accent: '#417f99', kind: 'state' },
+  { id: 'punjab', route: '/state/punjab', name: 'Punjab', abbreviation: 'PB', region: 'North India', description: 'Browse public support and scheme guidance for residents of Punjab.', accent: '#c19a40', kind: 'state' },
+  { id: 'sikkim', route: '/state/sikkim', name: 'Sikkim', abbreviation: 'SK', region: 'North-east India', description: 'Explore state support and central schemes for people across Sikkim.', accent: '#789d5a', kind: 'state' },
+  { id: 'tamil-nadu', route: '/state/tamil-nadu', name: 'Tamil Nadu', abbreviation: 'TN', region: 'South India', description: 'Find public benefit schemes and guidance for residents of Tamil Nadu.', accent: '#b95962', kind: 'state' },
+  { id: 'telangana', route: '/state/telangana', name: 'Telangana', abbreviation: 'TS', region: 'South India', description: 'Browse state programmes and central benefits available across Telangana.', accent: '#9a7056', kind: 'state' },
+  { id: 'tripura', route: '/state/tripura', name: 'Tripura', abbreviation: 'TR', region: 'North-east India', description: 'Explore scheme guidance and public support for people across Tripura.', accent: '#7f8761', kind: 'state' },
+  { id: 'uttarakhand', route: '/state/uttarakhand', name: 'Uttarakhand', abbreviation: 'UK', region: 'North India', description: 'Find state support and central schemes for residents of Uttarakhand.', accent: '#5a877b', kind: 'state' },
+  { id: 'west-bengal', route: '/state/west-bengal', name: 'West Bengal', abbreviation: 'WB', region: 'East India', description: 'Browse public benefit programmes and guidance for people across West Bengal.', accent: '#91678c', kind: 'state' },
+  { id: 'andaman-and-nicobar-islands', route: '/state/andaman-and-nicobar-islands', name: 'Andaman and Nicobar Islands', abbreviation: 'AN', region: 'Island Territories', description: 'Explore local support and central schemes for Andaman and Nicobar Islands residents.', accent: '#39828a', kind: 'ut' },
+  { id: 'chandigarh', route: '/state/chandigarh', name: 'Chandigarh', abbreviation: 'CH', region: 'North India', description: 'Find public benefits and local guidance for people living in Chandigarh.', accent: '#8b7756', kind: 'ut' },
+  { id: 'dadra-and-nagar-haveli-and-daman-and-diu', route: '/state/dadra-and-nagar-haveli-and-daman-and-diu', name: 'Dadra and Nagar Haveli and Daman and Diu', abbreviation: 'DN', region: 'West India', description: 'Browse public support for residents of Dadra and Nagar Haveli and Daman and Diu.', accent: '#a16a59', kind: 'ut' },
+  { id: 'delhi', route: '/state/delhi', name: 'Delhi', abbreviation: 'DL', region: 'North India', description: 'Explore local programmes and central schemes available to Delhi residents.', accent: '#5d7d9d', kind: 'ut' },
+  { id: 'jammu-and-kashmir', route: '/state/jammu-and-kashmir', name: 'Jammu and Kashmir', abbreviation: 'JK', region: 'North India', description: 'Find public benefit schemes and guidance for people across Jammu and Kashmir.', accent: '#65856b', kind: 'ut' },
+  { id: 'ladakh', route: '/state/ladakh', name: 'Ladakh', abbreviation: 'LA', region: 'North India', description: 'Browse central and local support relevant to Ladakh residents.', accent: '#aa7950', kind: 'ut' },
+  { id: 'lakshadweep', route: '/state/lakshadweep', name: 'Lakshadweep', abbreviation: 'LD', region: 'Island Territories', description: 'Explore public schemes and local guidance for people across Lakshadweep.', accent: '#3c8b91', kind: 'ut' },
+  { id: 'puducherry', route: '/state/puducherry', name: 'Puducherry', abbreviation: 'PY', region: 'South India', description: 'Find local support and central schemes available to Puducherry residents.', accent: '#9a6d82', kind: 'ut' },
 ];
+
+const STATE_IDS: ReadonlySet<string> = new Set(STATES.map(({ id }) => id));
+
+export function isStateId(value: unknown): value is StateId {
+  return typeof value === 'string' && STATE_IDS.has(value);
+}
+
+export const STATE_GROUPS = {
+  states: STATES.filter((state) => state.kind === 'state'),
+  uts: STATES.filter((state) => state.kind === 'ut'),
+};
 
 export const TARGET_GROUPS: TargetGroupInfo[] = [
   { id: 'farmers', label: 'Farmers', description: 'Cultivation, crops and rural livelihoods' },
@@ -216,13 +218,9 @@ export function getStateInfo(value: string | undefined): StateInfo | undefined {
 export function normalizeStateCode(value: string | undefined): StateCode | undefined {
   if (!value) return undefined;
   const token = normalizeToken(value);
-  if (['national', 'india', 'all', 'nationwide', 'central'].includes(token)) return 'national';
-  if (['up', 'uttarpradesh'].includes(token)) return 'up';
-  if (['bihar', 'br'].includes(token)) return 'bihar';
-  if (['maharashtra', 'mh'].includes(token)) return 'maharashtra';
-  if (['rajasthan', 'rj'].includes(token)) return 'rajasthan';
-  if (['mp', 'madhyapradesh'].includes(token)) return 'mp';
-  return undefined;
+  if (['national', 'india', 'all', 'nationwide', 'central', 'acrossindia'].includes(token)) return 'national';
+  return STATES.find((state) => [state.id, state.name, state.abbreviation]
+    .some((candidate) => normalizeToken(candidate) === token))?.id;
 }
 
 export function stateLabel(value: string | undefined): string {

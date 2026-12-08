@@ -1,6 +1,14 @@
 // Mirrors shared/types.ts (source of truth). Keep in sync manually — Vite client cannot import outside client/.
 
-export type StateCode = 'national' | 'up' | 'bihar' | 'maharashtra' | 'rajasthan' | 'mp';
+export type StateCode =
+  | 'national'
+  | 'up' | 'bihar' | 'mp' | 'maharashtra' | 'rajasthan'
+  | 'andhra-pradesh' | 'arunachal-pradesh' | 'assam' | 'chhattisgarh' | 'goa' | 'gujarat' | 'haryana'
+  | 'himachal-pradesh' | 'jharkhand' | 'karnataka' | 'kerala' | 'manipur' | 'meghalaya' | 'mizoram'
+  | 'nagaland' | 'odisha' | 'punjab' | 'sikkim' | 'tamil-nadu' | 'telangana' | 'tripura'
+  | 'uttarakhand' | 'west-bengal'
+  | 'andaman-and-nicobar-islands' | 'chandigarh' | 'dadra-and-nagar-haveli-and-daman-and-diu'
+  | 'delhi' | 'jammu-and-kashmir' | 'ladakh' | 'lakshadweep' | 'puducherry';
 export type TargetGroup = 'farmers' | 'families' | 'students' | 'women' | 'seniors';
 export type Occupation = 'farmer' | 'student' | 'salaried' | 'self-employed' | 'homemaker' | 'retired' | 'other';
 export type Gender = 'male' | 'female' | 'other';
@@ -98,6 +106,7 @@ export interface StateInfo {
   region: string;
   description: string;
   accent: string;
+  kind: 'state' | 'ut';
 }
 
 export interface TargetGroupInfo {

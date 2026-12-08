@@ -1,3 +1,4 @@
+import { isStateId } from '../data/catalog';
 import type { Gender, Occupation, StateCode } from '../types';
 
 export type Profile = {
@@ -9,7 +10,6 @@ export type Profile = {
 };
 
 const PROFILE_KEY = 'yojanasetu-profile';
-const STATE_CODES: StateCode[] = ['national', 'up', 'bihar', 'maharashtra', 'rajasthan', 'mp'];
 const OCCUPATIONS: Occupation[] = ['farmer', 'student', 'salaried', 'self-employed', 'homemaker', 'retired', 'other'];
 const GENDERS: Gender[] = ['male', 'female', 'other'];
 
@@ -18,7 +18,7 @@ export function readProfile(): Profile | null {
     const stored = window.localStorage.getItem(PROFILE_KEY);
     if (!stored) return null;
     const value: unknown = JSON.parse(stored);
-    if (!isRecord(value) || !STATE_CODES.includes(value.stateCode as StateCode)) return null;
+    if (!isRecord(value) || (value.stateCode !== 'national' && !isStateId(value.stateCode))) return null;
     if (typeof value.age !== 'number' || !Number.isInteger(value.age) || value.age < 0 || value.age > 150) return null;
     if (typeof value.annualIncomeInr !== 'number' || !Number.isFinite(value.annualIncomeInr) || value.annualIncomeInr < 0) return null;
 
@@ -38,7 +38,7 @@ export function readProfile(): Profile | null {
 export function saveProfile(profile: Profile): boolean {
   try {
     if (typeof window === 'undefined') return false;
-    if (!STATE_CODES.includes(profile.stateCode)
+    if ((profile.stateCode !== 'national' && !isStateId(profile.stateCode))
       || !Number.isInteger(profile.age) || profile.age < 0 || profile.age > 150
       || !Number.isFinite(profile.annualIncomeInr) || profile.annualIncomeInr < 0) return false;
 
