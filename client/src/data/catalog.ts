@@ -85,6 +85,7 @@ export const SAMPLE_SCHEMES: Scheme[] = [
   previewScheme({
     id: 'pm-kisan',
     name: 'PM-KISAN Samman Nidhi',
+    nameHi: 'प्रधानमंत्री किसान सम्मान निधि',
     description: 'Income support for eligible farmer families, delivered through direct benefit transfer.',
     stateCode: 'national',
     targetGroup: 'farmers',
@@ -94,6 +95,7 @@ export const SAMPLE_SCHEMES: Scheme[] = [
   previewScheme({
     id: 'pm-fasal-bima',
     name: 'Pradhan Mantri Fasal Bima Yojana',
+    nameHi: 'प्रधानमंत्री फसल बीमा योजना',
     description: 'Crop insurance support designed to help eligible farmers manage notified crop risks.',
     stateCode: 'national',
     targetGroup: 'farmers',
@@ -103,6 +105,7 @@ export const SAMPLE_SCHEMES: Scheme[] = [
   previewScheme({
     id: 'up-kanya-sumangala',
     name: 'Mukhyamantri Kanya Sumangala Yojana',
+    nameHi: 'मुख्यमंत्री कन्या सुमंगला योजना (उत्तर प्रदेश)',
     description: 'A state programme supporting the wellbeing and education journey of girls.',
     stateCode: 'up',
     targetGroup: 'women',
@@ -112,6 +115,7 @@ export const SAMPLE_SCHEMES: Scheme[] = [
   previewScheme({
     id: 'up-scholarship',
     name: 'UP Scholarship & Fee Reimbursement',
+    nameHi: 'उत्तर प्रदेश छात्रवृत्ति और शुल्क प्रतिपूर्ति',
     description: 'Scholarship and fee support pathways for eligible students studying in Uttar Pradesh.',
     stateCode: 'up',
     targetGroup: 'students',
@@ -120,6 +124,7 @@ export const SAMPLE_SCHEMES: Scheme[] = [
   previewScheme({
     id: 'bihar-student-credit-card',
     name: 'Bihar Student Credit Card Scheme',
+    nameHi: 'बिहार विद्यार्थी क्रेडिट कार्ड योजना',
     description: 'A higher-education finance pathway for eligible students from Bihar.',
     stateCode: 'bihar',
     targetGroup: 'students',
@@ -128,6 +133,7 @@ export const SAMPLE_SCHEMES: Scheme[] = [
   previewScheme({
     id: 'bihar-kanya-utthan',
     name: 'Mukhyamantri Kanya Utthan Yojana',
+    nameHi: 'मुख्यमंत्री कन्या उत्थान योजना (बिहार)',
     description: 'Support for girls and young women at key stages of education and development.',
     stateCode: 'bihar',
     targetGroup: 'women',
@@ -137,6 +143,7 @@ export const SAMPLE_SCHEMES: Scheme[] = [
   previewScheme({
     id: 'maha-ladki-bahin',
     name: 'Mukhyamantri Majhi Ladki Bahin Yojana',
+    nameHi: 'मुख्यमंत्री माझी लाडकी बहीण योजना',
     description: 'A Maharashtra programme focused on the financial wellbeing of eligible women.',
     stateCode: 'maharashtra',
     targetGroup: 'women',
@@ -146,6 +153,7 @@ export const SAMPLE_SCHEMES: Scheme[] = [
   previewScheme({
     id: 'rajasthan-palanhar',
     name: 'Palanhar Yojana',
+    nameHi: 'पालनहार योजना',
     description: 'Care and education assistance for eligible children and the families who support them.',
     stateCode: 'rajasthan',
     targetGroup: 'families',
@@ -154,6 +162,7 @@ export const SAMPLE_SCHEMES: Scheme[] = [
   previewScheme({
     id: 'mp-ladli-behna',
     name: 'Mukhyamantri Ladli Behna Yojana',
+    nameHi: 'मुख्यमंत्री लाड़ली बहना योजना (मध्य प्रदेश)',
     description: 'A Madhya Pradesh initiative supporting the financial independence of eligible women.',
     stateCode: 'mp',
     targetGroup: 'women',
@@ -163,6 +172,7 @@ export const SAMPLE_SCHEMES: Scheme[] = [
   previewScheme({
     id: 'karnataka-gruha-lakshmi',
     name: 'Gruha Lakshmi Scheme',
+    nameHi: 'गृह लक्ष्मी योजना (कर्नाटक)',
     description: 'A monthly payment to the woman head of an eligible household in Karnataka.',
     stateCode: 'karnataka',
     targetGroup: 'women',
@@ -264,6 +274,7 @@ function previewScheme(
   return {
     id: scheme.id,
     name: scheme.name,
+    nameHi: scheme.nameHi ?? null,
     description: scheme.description,
     stateCode: scheme.stateCode,
     targetGroup: scheme.targetGroup,

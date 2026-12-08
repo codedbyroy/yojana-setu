@@ -30,13 +30,40 @@ export function usePathname(): string {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
+function scrollToHash(hash: string): boolean {
+  if (!hash || hash === '#') return false;
+  const id = decodeURIComponent(hash.slice(1));
+  const target = document.getElementById(id);
+  if (!target) return false;
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  return true;
+}
+
 export function navigate(path: string): void {
   const full = withBase(path);
-  if (window.location.pathname !== full) {
+  const hashIndex = full.indexOf('#');
+  const hash = hashIndex >= 0 ? full.slice(hashIndex) : '';
+  const withoutHash = hashIndex >= 0 ? full.slice(0, hashIndex) : full;
+
+  if (window.location.pathname + window.location.hash !== full) {
     window.history.pushState({}, '', full);
     window.dispatchEvent(new PopStateEvent('popstate'));
   }
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (hash) {
+    // The target section lives on the home route, so give React a frame to render it.
+    const nextFrame = typeof window.requestAnimationFrame === 'function'
+      ? window.requestAnimationFrame.bind(window)
+      : (callback: FrameRequestCallback) => window.setTimeout(() => callback(Date.now()), 0);
+    nextFrame(() => {
+      if (!scrollToHash(hash)) window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    return;
+  }
+
+  if (withoutHash !== window.location.pathname) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 }
 
 interface AppLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {

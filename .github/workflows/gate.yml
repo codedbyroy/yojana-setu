@@ -31,7 +31,7 @@ jobs:
         run: npm run build
 
       - name: Data and build-artefact tests
-        run: node --test tests/*.test.mjs
+        run: node --experimental-strip-types --test tests/*.test.mjs
 
       - name: Verify committed site is in sync with the built client
         run: |

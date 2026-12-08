@@ -18,6 +18,7 @@ import {
 import { STATES, TARGET_GROUPS, stateLabel } from '../data/catalog';
 import { GENDER_LOCAL_NAME, GROUP_LOCAL_NAME, OCCUPATION_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
 import { postEligibility } from '../lib/api';
+import { applyAction, hindiSummary } from '../lib/schemeText';
 import type {
   EligibilityInput,
   EligibilityLaunch,
@@ -340,7 +341,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
 
               <p className="privacy-note">
                 <BadgeCheck size={22} aria-hidden="true" />
-                We never ask for Aadhaar, bank details or ID numbers.
+                We never ask for Aadhaar, bank details or ID numbers. Occupation and gender are optional.
               </p>
 
               {!stepTwoValid && (age.trim() !== '' || income.trim() !== '') && (
@@ -373,14 +374,20 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
                   <p className="matches-intro">
                     <BadgeCheck size={26} aria-hidden="true" />
                     <span>
-                      <strong>{result.eligible.length} schemes may fit you</strong>
+                      <strong>{result.eligible.length} possible matches</strong>
                       <small>आपके लिए {result.eligible.length} योजनाएँ हो सकती हैं</small>
                     </span>
                   </p>
 
+                  <p className="matches-note">
+                    We checked your state, who the scheme is for, your age and income. Every card lists
+                    the remaining conditions — please read them before applying.
+                    <small>बाकी शर्तें हर कार्ड पर लिखी हैं, आवेदन से पहले पढ़ें।</small>
+                  </p>
+
                   {result.eligible.length > 0 && (
                     <section className="eligibility-result-section" aria-labelledby="eligible-title">
-                      <h3 id="eligible-title">Good news</h3>
+                      <h3 id="eligible-title">Possible matches</h3>
                       <div className="match-list">
                         {result.eligible.map((match) => <MatchCard match={match} key={match.id} />)}
                       </div>
@@ -388,14 +395,17 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
                   )}
 
                   {result.ineligible.length > 0 && (
-                    <section className="eligibility-result-section" aria-labelledby="ineligible-title">
-                      <h3 id="ineligible-title">Why some schemes did not match</h3>
+                    <details className="ineligible-details">
+                      <summary>
+                        <strong>Why {result.ineligible.length} other schemes did not match</strong>
+                        <small>बाकी {result.ineligible.length} योजनाएँ क्यों नहीं मिलीं</small>
+                      </summary>
                       <div className="match-list">
                         {result.ineligible.map(({ scheme, reasons }) => (
                           <IneligibleCard scheme={scheme} reasons={reasons} key={scheme.id} />
                         ))}
                       </div>
-                    </section>
+                    </details>
                   )}
                 </>
               ) : (
@@ -456,21 +466,50 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
 
 function MatchCard({ match }: { match: Scheme }) {
   const Icon = groupIcon(match.targetGroup);
+  const action = applyAction(match);
+  const conditions = match.eligibility.slice(0, 4);
+  const hindi = hindiSummary(match, GROUP_LOCAL_NAME[match.targetGroup], STATE_LOCAL_NAME[match.stateCode] ?? '');
+
   return (
     <article className="match-card">
       <span className="match-card__icon" aria-hidden="true"><Icon size={26} strokeWidth={2} /></span>
       <div className="match-card__main">
-        <span className="match-card__status"><Check size={16} /> May qualify</span>
+        <span className="match-card__status"><Check size={16} /> Possible match</span>
         <h3>{match.name}</h3>
+        {match.nameHi && <p className="match-card__hindi" lang="hi">{match.nameHi}</p>}
         <p className="match-card__benefit">{match.benefit}</p>
         <p className="match-card__meta">
           <MapPin size={18} aria-hidden="true" />
           {stateLabel(match.stateCode)}
+          <span className="match-card__hindi-inline" lang="hi">{hindi}</span>
         </p>
+
+        {conditions.length > 0 && (
+          <div className="match-card__conditions">
+            <strong>Check these before you apply<small>आवेदन से पहले ये शर्तें जाँचें</small></strong>
+            <ul>
+              {conditions.map((condition) => <li key={condition}>{condition}</li>)}
+            </ul>
+          </div>
+        )}
+
+        <p className="match-card__howto">
+          <strong>How to apply:</strong> {match.howToApply}
+        </p>
+
+        {match.documents.length > 0 && (
+          <details className="match-card__docs">
+            <summary>Documents you will need ({match.documents.length})</summary>
+            <ul>
+              {match.documents.map((document) => <li key={document}>{document}</li>)}
+            </ul>
+          </details>
+        )}
       </div>
-      {match.officialUrl && (
-        <a href={match.officialUrl} target="_blank" rel="noreferrer" className="button button-outline match-card__link">
-          Apply on official site
+      {action.href && (
+        <a href={action.href} target="_blank" rel="noreferrer" className="button button-outline match-card__link">
+          {action.label}
+          <small>{action.hindi}</small>
           <ArrowRight size={20} aria-hidden="true" />
         </a>
       )}

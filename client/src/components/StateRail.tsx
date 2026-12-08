@@ -50,7 +50,7 @@ export function StateRail({ activeState, compact = false }: StateRailProps) {
 
         {compact ? (
           <p className="state-section__note">
-            <AppLink to="/#states">See all 28 states and 8 union territories<ArrowRight size={18} aria-hidden="true" /></AppLink>
+            <AppLink to="/#states">See all 28 states and 8 union territories<small>सभी राज्य और केंद्र शासित प्रदेश</small><ArrowRight size={18} aria-hidden="true" /></AppLink>
           </p>
         ) : (
           <p className="state-section__note">

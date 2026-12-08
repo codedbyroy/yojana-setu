@@ -22,7 +22,7 @@ export function NationalHub({ onCheckEligibility }: { onCheckEligibility: OpenEl
           <p className="hero__hindi">आपके हक़ की सरकारी योजनाएँ — आसान भाषा में।</p>
 
           <p className="hero__sub">
-            Answer three easy questions and see which schemes may fit you. No account, nothing to pay.
+            Answer four quick questions — state, who it is for, age and income — and see which schemes may fit you. No account, nothing to pay.
           </p>
 
           <div className="hero__actions">
@@ -39,7 +39,7 @@ export function NationalHub({ onCheckEligibility }: { onCheckEligibility: OpenEl
 
           <ul className="hero__facts">
             <li><CheckCircle2 size={22} aria-hidden="true" /> No account needed</li>
-            <li><CheckCircle2 size={22} aria-hidden="true" /> Takes one minute</li>
+            <li><CheckCircle2 size={22} aria-hidden="true" /> Takes about a minute</li>
             <li><CheckCircle2 size={22} aria-hidden="true" /> Works on a phone</li>
             <li><CheckCircle2 size={22} aria-hidden="true" /> 28 states &amp; 8 UTs</li>
           </ul>

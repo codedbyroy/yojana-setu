@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Info, Search } from 'lucide-react';
+import { ArrowRight, Info, RotateCcw, Search } from 'lucide-react';
 import { REGIONS, TARGET_GROUPS, statesInRegion } from '../data/catalog';
 import { GROUP_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
 import { filterRules, filterSchemes } from '../lib/api';
@@ -46,7 +46,11 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
     setState(initialState ?? 'all');
     setTargetGroup('all');
     setSearch('');
+    setIncludeNational(true);
   }
+
+  const showNationalToggle = state !== 'all' && state !== 'national';
+  const degraded = feed.schemes.degraded || feed.rules.degraded;
 
   return (
     <section className="explore-section" id="explore" aria-labelledby="explore-title">
@@ -85,7 +89,7 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search by name, e.g. kisan, pension"
+              placeholder="Search: kisan, pension, किसान"
             />
             {search && <button className="search-clear" type="button" onClick={() => setSearch('')} aria-label="Clear search">×</button>}
           </label>
@@ -132,7 +136,7 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
               <span className="select-chevron" aria-hidden="true">⌄</span>
             </label>
 
-            {state !== 'all' && (
+            {showNationalToggle && (
               <label className="national-toggle">
                 <input
                   type="checkbox"
@@ -159,7 +163,24 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
           {activeFeed.loading ? ' · loading…' : ''}
         </p>
 
-        {activeFeed.source === 'preview' && !activeFeed.loading && (
+        {degraded && !activeFeed.loading && (
+          <div className="degraded-notice" role="alert">
+            <Info size={22} aria-hidden="true" />
+            <div>
+              <strong>Showing only {activeFeed.items.length} example schemes</strong>
+              <p>
+                The full catalogue could not be loaded, so this is a small sample, not the complete
+                list. Check your connection and try again.
+              </p>
+              <p className="degraded-notice__hindi">पूरी सूची लोड नहीं हो सकी — कुछ उदाहरण ही दिख रहे हैं।</p>
+              <button className="button button-outline" type="button" onClick={feed.reload}>
+                <RotateCcw size={20} aria-hidden="true" /> Try again
+              </button>
+            </div>
+          </div>
+        )}
+
+        {!degraded && (
           <p className="preview-notice" role="note">
             <Info size={20} aria-hidden="true" />
             Always confirm the final details on the official government website before applying.

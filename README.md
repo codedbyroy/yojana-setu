@@ -50,7 +50,8 @@ behaviour for the public static site, not an error state.
 | Government rules/updates | 45 (`data/rules.json`) — at least one per state or UT |
 | State picker | Grouped by region, searchable in English and Hindi |
 | Theme | Light and dark, saved per device, system preference by default |
-| Languages | English (primary) with Hindi sub-labels on every primary action |
+| Search | English and Hindi (Unicode-aware, with a Hindi↔English synonym map) |
+| Languages | Every scheme name in English and Hindi, plus Hindi sub-labels on every primary action |
 | Eligibility inputs | state or UT, target group, age, annual income, occupation (optional), gender (optional) |
 | Result states | eligible matches, ineligible schemes **with reasons**, empty state, error state |
 
@@ -99,8 +100,9 @@ DEPLOY.md          Pages setup, rebuild steps, Cloudflare Worker/D1 path
 ## Tests
 
 ```bash
-node --test tests/*.test.mjs   # 50 checks: data integrity, jurisdictions, build artefacts,
-                               # and WCAG-AA contrast for both themes; no dependencies
+node --experimental-strip-types --test tests/*.test.mjs
+# 71 checks: data integrity, jurisdictions, build artefacts, WCAG-AA contrast for both themes,
+# Hindi names/search/apply-label behaviour, and mobile-layout regressions; no dependencies
 ```
 
 The theme tests parse `client/src/styles.css` and fail if a colour token is missing from the dark

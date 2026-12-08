@@ -2,6 +2,7 @@
   {
     "id": "an-fishermen-welfare",
     "name": "Andaman and Nicobar Fishermen Welfare Scheme",
+    "nameHi": "अंडमान और निकोबार मछुआरा कल्याण योजना",
     "description": "Support for registered fishing families in the islands, including assistance during the fishing ban period and help with boats and gear.",
     "stateCode": "andaman-and-nicobar-islands",
     "targetGroup": "families",
@@ -31,6 +32,7 @@
   {
     "id": "an-old-age-pension",
     "name": "Andaman and Nicobar Old Age Pension",
+    "nameHi": "अंडमान और निकोबार वृद्धावस्था पेंशन",
     "description": "Monthly pension for senior citizens in the Andaman and Nicobar Islands, paid by the social welfare department.",
     "stateCode": "andaman-and-nicobar-islands",
     "targetGroup": "seniors",
@@ -61,6 +63,7 @@
   {
     "id": "ch-old-age-pension",
     "name": "Chandigarh Old Age Pension",
+    "nameHi": "चंडीगढ़ वृद्धावस्था पेंशन",
     "description": "Monthly pension for senior citizens in Chandigarh under the social welfare department’s scheme.",
     "stateCode": "chandigarh",
     "targetGroup": "seniors",
@@ -91,6 +94,7 @@
   {
     "id": "ch-scholarship",
     "name": "Chandigarh Post-Matric Scholarship",
+    "nameHi": "चंडीगढ़ पोस्ट-मैट्रिक छात्रवृत्ति",
     "description": "Scholarship support for students from Chandigarh studying after class 10 in recognised institutions.",
     "stateCode": "chandigarh",
     "targetGroup": "students",
@@ -120,6 +124,7 @@
   {
     "id": "dl-lakshmi",
     "name": "Delhi Lakshmi Yojana (Delhi)",
+    "nameHi": "दिल्ली लक्ष्मी योजना",
     "description": "A monthly payment to the eldest eligible woman in a family in Delhi, credited to a bank account or CBDC wallet, with part of it routed to a recurring deposit.",
     "stateCode": "delhi",
     "targetGroup": "women",
@@ -150,6 +155,7 @@
   {
     "id": "dl-pension",
     "name": "Delhi Old Age, Widow and Disability Pension",
+    "nameHi": "दिल्ली वृद्धावस्था, विधवा और दिव्यांग पेंशन",
     "description": "Monthly pension for senior citizens, widows and persons with disabilities in Delhi who meet the residence and income conditions.",
     "stateCode": "delhi",
     "targetGroup": "seniors",
@@ -180,6 +186,7 @@
   {
     "id": "up-vidhwa-pension",
     "name": "Destitute Widow Pension Yojana (UP)",
+    "nameHi": "निराश्रित विधवा पेंशन योजना (उत्तर प्रदेश)",
     "description": "Monthly pension for destitute widows with no regular means of support.",
     "stateCode": "up",
     "targetGroup": "women",
@@ -208,6 +215,7 @@
   {
     "id": "dn-old-age-pension",
     "name": "DNH and Daman & Diu Old Age Pension",
+    "nameHi": "दादरा और नगर हवेली तथा दमन-दीव वृद्धावस्था पेंशन",
     "description": "Monthly pension for senior citizens across the merged union territory of Dadra and Nagar Haveli and Daman and Diu.",
     "stateCode": "dadra-and-nagar-haveli-and-daman-and-diu",
     "targetGroup": "seniors",
@@ -238,6 +246,7 @@
   {
     "id": "dn-post-matric",
     "name": "DNH and Daman & Diu Post-Matric Scholarship",
+    "nameHi": "दादरा और नगर हवेली तथा दमन-दीव पोस्ट-मैट्रिक छात्रवृत्ति",
     "description": "Scholarship support for students of the union territory studying after class 10 in recognised institutions.",
     "stateCode": "dadra-and-nagar-haveli-and-daman-and-diu",
     "targetGroup": "students",
@@ -267,6 +276,7 @@
   {
     "id": "jk-isss",
     "name": "Integrated Social Security Scheme (Jammu and Kashmir)",
+    "nameHi": "एकीकृत सामाजिक सुरक्षा योजना (जम्मू-कश्मीर)",
     "description": "Monthly pension for old age, widowhood and disability in Jammu and Kashmir, for households without another government pension.",
     "stateCode": "jammu-and-kashmir",
     "targetGroup": "seniors",
@@ -297,6 +307,7 @@
   {
     "id": "la-old-age-pension",
     "name": "Ladakh Old Age Pension",
+    "nameHi": "लद्दाख वृद्धावस्था पेंशन",
     "description": "Monthly pension for senior citizens in Ladakh, paid by the social welfare department of the union territory.",
     "stateCode": "ladakh",
     "targetGroup": "seniors",
@@ -327,6 +338,7 @@
   {
     "id": "la-scholarship",
     "name": "Ladakh Post-Matric Scholarship",
+    "nameHi": "लद्दाख पोस्ट-मैट्रिक छात्रवृत्ति",
     "description": "Scholarship support for students from Ladakh studying after class 10, including those studying outside the union territory.",
     "stateCode": "ladakh",
     "targetGroup": "students",
@@ -356,6 +368,7 @@
   {
     "id": "mp-ladli-laxmi",
     "name": "Ladli Laxmi Yojana (MP)",
+    "nameHi": "लाड़ली लक्ष्मी योजना (मध्य प्रदेश)",
     "description": "Assistance for the girl child from birth to higher education, to improve enrolment and delay early marriage.",
     "stateCode": "mp",
     "targetGroup": "women",
@@ -384,6 +397,7 @@
   {
     "id": "ld-old-age-pension",
     "name": "Lakshadweep Old Age Pension",
+    "nameHi": "लक्षद्वीप वृद्धावस्था पेंशन",
     "description": "Monthly pension for senior citizens in Lakshadweep, paid by the social welfare department of the union territory.",
     "stateCode": "lakshadweep",
     "targetGroup": "seniors",
@@ -414,6 +428,7 @@
   {
     "id": "ld-scholarship",
     "name": "Lakshadweep Post-Matric Scholarship",
+    "nameHi": "लक्षद्वीप पोस्ट-मैट्रिक छात्रवृत्ति",
     "description": "Scholarship support for students from Lakshadweep studying after class 10, including those studying on the mainland.",
     "stateCode": "lakshadweep",
     "targetGroup": "students",
@@ -443,6 +458,7 @@
   {
     "id": "py-women-bpl",
     "name": "Monthly Assistance to Women Heads of BPL Families (Puducherry)",
+    "nameHi": "बीपीएल परिवारों की महिला मुखिया को मासिक सहायता (पुदुचेरी)",
     "description": "Monthly financial assistance for women heads of BPL families in Puducherry who are not covered by another welfare scheme.",
     "stateCode": "puducherry",
     "targetGroup": "women",
@@ -472,6 +488,7 @@
   {
     "id": "up-kanya-sumangala",
     "name": "Mukhyamantri Kanya Sumangala Yojana (UP)",
+    "nameHi": "मुख्यमंत्री कन्या सुमंगला योजना (उत्तर प्रदेश)",
     "description": "Financial assistance for the girl child from birth through higher education, paid in instalments at key life stages.",
     "stateCode": "up",
     "targetGroup": "women",
@@ -500,6 +517,7 @@
   {
     "id": "mp-kisan-kalyan",
     "name": "Mukhyamantri Kisan Kalyan Yojana (MP)",
+    "nameHi": "मुख्यमंत्री किसान कल्याण योजना (मध्य प्रदेश)",
     "description": "State income support for farmers, paid in addition to PM-KISAN.",
     "stateCode": "mp",
     "targetGroup": "farmers",
@@ -527,6 +545,7 @@
   {
     "id": "up-kisan-durghatna",
     "name": "Mukhyamantri Krishak Durghatna Kalyan Yojana (UP)",
+    "nameHi": "मुख्यमंत्री कृषक दुर्घटना कल्याण योजना (उत्तर प्रदेश)",
     "description": "Financial assistance to farmer families in case of death or disability caused by an accident during farming and related work.",
     "stateCode": "up",
     "targetGroup": "farmers",
@@ -554,6 +573,7 @@
   {
     "id": "mp-ladli-behna",
     "name": "Mukhyamantri Ladli Behna Yojana (MP)",
+    "nameHi": "मुख्यमंत्री लाड़ली बहना योजना (मध्य प्रदेश)",
     "description": "Monthly assistance to married women for nutrition, health and financial independence.",
     "stateCode": "mp",
     "targetGroup": "women",
@@ -583,6 +603,7 @@
   {
     "id": "mp-medhavi-vidyarthi",
     "name": "Mukhyamantri Medhavi Vidyarthi Yojana (MP)",
+    "nameHi": "मुख्यमंत्री मेधावी विद्यार्थी योजना (मध्य प्रदेश)",
     "description": "Free higher and professional education for meritorious students of Madhya Pradesh.",
     "stateCode": "mp",
     "targetGroup": "students",
@@ -611,6 +632,7 @@
   {
     "id": "jk-mumkin",
     "name": "Mumkin Scheme (Jammu and Kashmir)",
+    "nameHi": "मुमकिन योजना (जम्मू-कश्मीर)",
     "description": "Livelihood support for unemployed youth in Jammu and Kashmir who want to start a small transport, trade or service business, with loan and subsidy support.",
     "stateCode": "jammu-and-kashmir",
     "targetGroup": "families",
@@ -640,6 +662,7 @@
   {
     "id": "py-oaps",
     "name": "Old Age and Destitute Pension Scheme (Puducherry)",
+    "nameHi": "वृद्धावस्था और निराश्रित पेंशन योजना (पुदुचेरी)",
     "description": "Monthly pension for the elderly, widows, deserted and unmarried women, and transgender persons in Puducherry, paid by age slab.",
     "stateCode": "puducherry",
     "targetGroup": "seniors",
@@ -670,6 +693,7 @@
   {
     "id": "jk-tejaswini",
     "name": "Tejaswini Scheme (Jammu and Kashmir)",
+    "nameHi": "तेजस्विनी योजना (जम्मू-कश्मीर)",
     "description": "Loan-linked support for young women in Jammu and Kashmir starting a business, with a state subsidy and interest support on the loan.",
     "stateCode": "jammu-and-kashmir",
     "targetGroup": "women",
@@ -701,6 +725,7 @@
   {
     "id": "up-post-matric-scholarship",
     "name": "UP Post-Matric Scholarship",
+    "nameHi": "उत्तर प्रदेश पोस्ट-मैट्रिक छात्रवृत्ति",
     "description": "Scholarship and fee reimbursement for students studying after Class 10 in recognised institutions in Uttar Pradesh.",
     "stateCode": "up",
     "targetGroup": "students",
@@ -729,6 +754,7 @@
   {
     "id": "pm-jay-ayushman",
     "name": "Ayushman Bharat PM-JAY",
+    "nameHi": "आयुष्मान भारत प्रधानमंत्री जन आरोग्य योजना",
     "description": "Cashless health cover for hospitalisation at empanelled public and private hospitals.",
     "stateCode": "national",
     "targetGroup": "families",
@@ -755,6 +781,7 @@
   {
     "id": "central-sector-scholarship",
     "name": "Central Sector Scholarship for College and University Students",
+    "nameHi": "केंद्रीय क्षेत्र छात्रवृत्ति (कॉलेज और विश्वविद्यालय के विद्यार्थी)",
     "description": "Scholarship for meritorious students from lower-income families pursuing regular college or university education.",
     "stateCode": "national",
     "targetGroup": "students",
@@ -783,6 +810,7 @@
   {
     "id": "national-mgnrega",
     "name": "Mahatma Gandhi NREGA",
+    "nameHi": "महात्मा गांधी राष्ट्रीय ग्रामीण रोज़गार गारंटी योजना (मनरेगा)",
     "description": "A legal guarantee of 100 days of wage employment a year to every rural household that asks for work, with wages paid into the worker’s bank account.",
     "stateCode": "national",
     "targetGroup": "families",
@@ -812,6 +840,7 @@
   {
     "id": "pmay-gramin",
     "name": "PM Awas Yojana – Gramin (PMAY-G)",
+    "nameHi": "प्रधानमंत्री आवास योजना – ग्रामीण",
     "description": "Assistance to build a pucca house for rural households living in kutcha or dilapidated houses.",
     "stateCode": "national",
     "targetGroup": "families",
@@ -840,6 +869,7 @@
   {
     "id": "national-vishwakarma",
     "name": "PM Vishwakarma",
+    "nameHi": "प्रधानमंत्री विश्वकर्मा योजना",
     "description": "Support for traditional artisans and craftspeople — toolkits, skill training, a daily stipend during training and collateral-free loans at a concessional rate.",
     "stateCode": "national",
     "targetGroup": "families",
@@ -869,6 +899,7 @@
   {
     "id": "pm-kisan",
     "name": "PM-KISAN Samman Nidhi",
+    "nameHi": "प्रधानमंत्री किसान सम्मान निधि",
     "description": "Income support for landholding farmer families, paid directly into bank accounts in three instalments every year.",
     "stateCode": "national",
     "targetGroup": "farmers",
@@ -895,6 +926,7 @@
   {
     "id": "national-matru-vandana",
     "name": "Pradhan Mantri Matru Vandana Yojana",
+    "nameHi": "प्रधानमंत्री मातृ वंदना योजना",
     "description": "A maternity benefit paid in instalments to pregnant and lactating mothers for their first living child, to part-compensate for wage loss and support nutrition.",
     "stateCode": "national",
     "targetGroup": "women",
@@ -924,6 +956,7 @@
   {
     "id": "national-ujjwala",
     "name": "Pradhan Mantri Ujjwala Yojana",
+    "nameHi": "प्रधानमंत्री उज्ज्वला योजना",
     "description": "A free LPG connection and first refill for women from poor households, so that cooking does not depend on firewood or coal.",
     "stateCode": "national",
     "targetGroup": "women",
@@ -952,6 +985,7 @@
   {
     "id": "rashtriya-vayoshri-yojana",
     "name": "Rashtriya Vayoshri Yojana",
+    "nameHi": "राष्ट्रीय वयोश्री योजना",
     "description": "Free assistive living devices for senior citizens from BPL families who have age-related disabilities.",
     "stateCode": "national",
     "targetGroup": "seniors",
@@ -979,6 +1013,7 @@
   {
     "id": "sukanya-samriddhi-yojana",
     "name": "Sukanya Samriddhi Yojana",
+    "nameHi": "सुकन्या समृद्धि योजना",
     "description": "Small-deposit savings scheme for the girl child, with attractive interest and tax benefits.",
     "stateCode": "national",
     "targetGroup": "women",
@@ -1005,6 +1040,7 @@
   {
     "id": "ap-aarogyasri",
     "name": "Dr. YSR Aarogyasri Health Scheme (Andhra Pradesh)",
+    "nameHi": "डॉ. वाई.एस.आर. आरोग्यश्री स्वास्थ्य योजना (आंध्र प्रदेश)",
     "description": "Cashless hospital treatment for listed procedures at network hospitals, for families identified through the state health card.",
     "stateCode": "andhra-pradesh",
     "targetGroup": "families",
@@ -1032,6 +1068,7 @@
   {
     "id": "ap-vidya-deevena",
     "name": "Jagananna Vidya Deevena (Andhra Pradesh)",
+    "nameHi": "जगनन्ना विद्या दीवेना (आंध्र प्रदेश)",
     "description": "Full tuition-fee reimbursement for students from low-income families studying in recognised colleges and universities in Andhra Pradesh.",
     "stateCode": "andhra-pradesh",
     "targetGroup": "students",
@@ -1060,6 +1097,7 @@
   {
     "id": "ap-rythu-bharosa",
     "name": "YSR Rythu Bharosa – PM Kisan Yojana (Andhra Pradesh)",
+    "nameHi": "वाई.एस.आर. रायथु भरोसा – पीएम किसान योजना (आंध्र प्रदेश)",
     "description": "Investment support for farming families, combining the central PM-KISAN transfer with an Andhra Pradesh top-up paid ahead of the kharif season.",
     "stateCode": "andhra-pradesh",
     "targetGroup": "farmers",
@@ -1088,6 +1126,7 @@
   {
     "id": "ar-cmaay",
     "name": "Chief Minister Arogya Arunachal Yojana (CMAAY)",
+    "nameHi": "मुख्यमंत्री आरोग्य अरुणाचल योजना (सीएमएएवाई)",
     "description": "State health assurance for families in Arunachal Pradesh, giving cashless treatment at empanelled hospitals inside and outside the state.",
     "stateCode": "arunachal-pradesh",
     "targetGroup": "families",
@@ -1116,6 +1155,7 @@
   {
     "id": "ar-ddu-swavalamban",
     "name": "Deen Dayal Upadhyaya Swavalamban Yojana",
+    "nameHi": "दीन दयाल उपाध्याय स्वावलंबन योजना",
     "description": "Subsidised loans and margin money for unemployed youth and small entrepreneurs in Arunachal Pradesh who want to start a business.",
     "stateCode": "arunachal-pradesh",
     "targetGroup": "families",
@@ -1145,6 +1185,7 @@
   {
     "id": "ar-dulari-kanya",
     "name": "Dulari Kanya Yojana (Arunachal Pradesh)",
+    "nameHi": "दुलारी कन्या योजना (अरुणाचल प्रदेश)",
     "description": "A fixed deposit opened for every girl child born in Arunachal Pradesh, released to her when she turns 18 to support education or starting a livelihood.",
     "stateCode": "arunachal-pradesh",
     "targetGroup": "women",
@@ -1173,6 +1214,7 @@
   {
     "id": "as-atal-amrit",
     "name": "Atal Amrit Abhiyan (Assam)",
+    "nameHi": "अटल अमृत अभियान (असम)",
     "description": "Cashless treatment for listed critical illnesses at government and empanelled private hospitals for families living below the state income line.",
     "stateCode": "assam",
     "targetGroup": "families",
@@ -1201,6 +1243,7 @@
   {
     "id": "as-nijut-moina",
     "name": "Nijut Moina Scheme (Assam)",
+    "nameHi": "निजुत मोइना योजना (असम)",
     "description": "A monthly stipend for girl students in higher secondary, degree and postgraduate courses in Assam, paid to discourage early marriage and keep girls in education.",
     "stateCode": "assam",
     "targetGroup": "students",
@@ -1229,6 +1272,7 @@
   {
     "id": "as-orunodoi",
     "name": "Orunodoi 3.0 (Assam)",
+    "nameHi": "ओरुनोदोई 3.0 (असम)",
     "description": "Monthly income support transferred to the woman of the household in eligible families across Assam.",
     "stateCode": "assam",
     "targetGroup": "women",
@@ -1257,6 +1301,7 @@
   {
     "id": "bihar-fasal-sahayata",
     "name": "Bihar Rajya Fasal Sahayata Yojana",
+    "nameHi": "बिहार राज्य फसल सहायता योजना",
     "description": "Assistance to farmers for crop loss due to drought, flood and other natural calamities, without premium payment.",
     "stateCode": "bihar",
     "targetGroup": "farmers",
@@ -1283,6 +1328,7 @@
   {
     "id": "bihar-student-credit-card",
     "name": "Bihar Student Credit Card Yojana",
+    "nameHi": "बिहार विद्यार्थी क्रेडिट कार्ड योजना",
     "description": "Education loan for students who have passed Class 12 to pursue higher or technical education.",
     "stateCode": "bihar",
     "targetGroup": "students",
@@ -1310,6 +1356,7 @@
   {
     "id": "bihar-kanya-utthan",
     "name": "Mukhyamantri Kanya Utthan Yojana (Bihar)",
+    "nameHi": "मुख्यमंत्री कन्या उत्थान योजना (बिहार)",
     "description": "Incentive for unmarried girls on passing graduation, to encourage higher education and delay marriage.",
     "stateCode": "bihar",
     "targetGroup": "women",
@@ -1336,6 +1383,7 @@
   {
     "id": "bihar-vridhjan-pension",
     "name": "Mukhyamantri Vridhjan Pension Yojana (Bihar)",
+    "nameHi": "मुख्यमंत्री वृद्धजन पेंशन योजना (बिहार)",
     "description": "Monthly old-age pension for senior citizens of Bihar.",
     "stateCode": "bihar",
     "targetGroup": "seniors",
@@ -1363,6 +1411,7 @@
   {
     "id": "cg-khubchand-baghel",
     "name": "Dr. Khubchand Baghel Swasthya Sahayata Yojana",
+    "nameHi": "डॉ. खूबचंद बघेल स्वास्थ्य सहायता योजना",
     "description": "Health cover for Chhattisgarh families above the national scheme’s income line, giving cashless treatment at empanelled hospitals.",
     "stateCode": "chhattisgarh",
     "targetGroup": "families",
@@ -1392,6 +1441,7 @@
   {
     "id": "cg-mahtari-vandana",
     "name": "Mahtari Vandana Yojana (Chhattisgarh)",
+    "nameHi": "महतारी वंदन योजना (छत्तीसगढ़)",
     "description": "Monthly financial assistance for married, widowed, divorced and abandoned women in Chhattisgarh, paid straight into the woman’s own bank account.",
     "stateCode": "chhattisgarh",
     "targetGroup": "women",
@@ -1421,6 +1471,7 @@
   {
     "id": "cg-kisan-nyay",
     "name": "Rajiv Gandhi Kisan Nyay Yojana (Chhattisgarh)",
+    "nameHi": "राजीव गांधी किसान न्याय योजना (छत्तीसगढ़)",
     "description": "Income support for paddy and other notified crop farmers in Chhattisgarh, paid in instalments each season in addition to the support price.",
     "stateCode": "chhattisgarh",
     "targetGroup": "farmers",
@@ -1450,6 +1501,7 @@
   {
     "id": "ga-dayanand-social-security",
     "name": "Dayanand Social Security Scheme (Goa)",
+    "nameHi": "दयानंद सामाजिक सुरक्षा योजना (गोवा)",
     "description": "A monthly social security pension for senior citizens, widows and persons with disabilities in Goa who have no other source of income.",
     "stateCode": "goa",
     "targetGroup": "seniors",
@@ -1479,6 +1531,7 @@
   {
     "id": "ga-griha-aadhar",
     "name": "Griha Aadhar Scheme (Goa)",
+    "nameHi": "गृह आधार योजना (गोवा)",
     "description": "A monthly payment to homemakers in Goa who are not in paid employment, recognising unpaid care work. The rate has been revised over time — check the current amount on Goa Online.",
     "stateCode": "goa",
     "targetGroup": "women",
@@ -1509,6 +1562,7 @@
   {
     "id": "ga-ladli-laxmi",
     "name": "Laadli Laxmi Scheme (Goa)",
+    "nameHi": "लाडली लक्ष्मी योजना (गोवा)",
     "description": "Financial assistance for a girl’s higher education and marriage, paid in stages after the girl turns 18, for families registered in Goa.",
     "stateCode": "goa",
     "targetGroup": "women",
@@ -1538,6 +1592,7 @@
   {
     "id": "gj-ma-amrutam",
     "name": "Mukhyamantri Amrutam (MA Vatsalya) Yojana",
+    "nameHi": "मुख्यमंत्री अमृतम (एमए वात्सल्य) योजना",
     "description": "Cashless hospital treatment for low-income and middle-income families in Gujarat at empanelled public and private hospitals.",
     "stateCode": "gujarat",
     "targetGroup": "families",
@@ -1567,6 +1622,7 @@
   {
     "id": "gj-mysy",
     "name": "Mukhyamantri Yuva Swavalamban Yojana (Gujarat)",
+    "nameHi": "मुख्यमंत्री युवा स्वावलंबन योजना (गुजरात)",
     "description": "Tuition-fee assistance and scholarships for Gujarat students entering diploma, degree and professional courses, so that fees do not end their education.",
     "stateCode": "gujarat",
     "targetGroup": "students",
@@ -1596,6 +1652,7 @@
   {
     "id": "gj-namo-laxmi",
     "name": "Namo Laxmi Yojana (Gujarat)",
+    "nameHi": "नमो लक्ष्मी योजना (गुजरात)",
     "description": "A monthly scholarship for girls in classes 9 to 12 in Gujarat, paid through the mother’s account, with a larger bonus on passing the Class 10 and Class 12 board examinations.",
     "stateCode": "gujarat",
     "targetGroup": "students",
@@ -1625,6 +1682,7 @@
   {
     "id": "hr-chirayu",
     "name": "Chirayu Haryana Yojana",
+    "nameHi": "चिरायु हरियाणा योजना",
     "description": "Free diagnostic tests, medicines and treatment for a long list of conditions at government health facilities across Haryana.",
     "stateCode": "haryana",
     "targetGroup": "families",
@@ -1653,6 +1711,7 @@
   {
     "id": "hr-kanya-kosh",
     "name": "Haryana Kanya Kosh",
+    "nameHi": "हरियाणा कन्या कोष",
     "description": "One-time financial assistance for families on the birth of a girl child, with a higher amount for a second girl or a family with only daughters.",
     "stateCode": "haryana",
     "targetGroup": "women",
@@ -1682,6 +1741,7 @@
   {
     "id": "hr-old-age-samman",
     "name": "Old Age Samman Allowance (Haryana)",
+    "nameHi": "वृद्धावस्था सम्मान भत्ता (हरियाणा)",
     "description": "One of the highest old-age pensions in India, paid every month to Haryana residents aged 60 and above whose family income is within the limit.",
     "stateCode": "haryana",
     "targetGroup": "seniors",
@@ -1713,6 +1773,7 @@
   {
     "id": "hp-grihini-suvidha",
     "name": "Grihini Suvidha Yojana (Himachal Pradesh)",
+    "nameHi": "गृहिणी सुविधा योजना (हिमाचल प्रदेश)",
     "description": "Free LPG connections for women in Himachal Pradesh who do not already have one, so that cooking does not depend on firewood.",
     "stateCode": "himachal-pradesh",
     "targetGroup": "families",
@@ -1742,6 +1803,7 @@
   {
     "id": "hp-pyari-behna",
     "name": "Indira Gandhi Pyari Behna Sukh Samman Nidhi",
+    "nameHi": "इंदिरा गांधी प्यारी बहना सुख सम्मान निधि",
     "description": "Monthly financial assistance for women in Himachal Pradesh aged 18 to 59 who are not income-tax payers and do not hold a government job.",
     "stateCode": "himachal-pradesh",
     "targetGroup": "women",
@@ -1771,6 +1833,7 @@
   {
     "id": "hp-sahara",
     "name": "Mukhyamantri Sahara Yojana (Himachal Pradesh)",
+    "nameHi": "मुख्यमंत्री सहारा योजना (हिमाचल प्रदेश)",
     "description": "A monthly pension for people in Himachal Pradesh suffering from a chronic or terminal illness, to help with medicines, follow-up treatment and care.",
     "stateCode": "himachal-pradesh",
     "targetGroup": "seniors",
@@ -1800,6 +1863,7 @@
   {
     "id": "jh-abua-awas",
     "name": "Abua Awas Yojana (Jharkhand)",
+    "nameHi": "आबुआ आवास योजना (झारखंड)",
     "description": "Housing assistance for families in Jharkhand without a pucca house, building a three-room home in instalments as construction progresses.",
     "stateCode": "jharkhand",
     "targetGroup": "families",
@@ -1830,6 +1894,7 @@
   {
     "id": "jh-maiya-samman",
     "name": "Mukhyamantri Maiya Samman Yojana (Jharkhand)",
+    "nameHi": "मुख्यमंत्री मइया सम्मान योजना (झारखंड)",
     "description": "Monthly financial assistance for women in Jharkhand aged 18 to 50, paid to the woman’s own Aadhaar-linked bank account.",
     "stateCode": "jharkhand",
     "targetGroup": "women",
@@ -1859,6 +1924,7 @@
   {
     "id": "jh-kishori-samriddhi",
     "name": "Savitribai Phule Kishori Samriddhi Yojana",
+    "nameHi": "सावित्रीबाई फुले किशोरी समृद्धि योजना",
     "description": "Annual support for girl students in Jharkhand from class 8 onwards, paid in stages to keep girls in school and delay marriage.",
     "stateCode": "jharkhand",
     "targetGroup": "students",
@@ -1887,6 +1953,7 @@
   {
     "id": "ka-gruha-jyothi",
     "name": "Gruha Jyothi Scheme (Karnataka)",
+    "nameHi": "गृह ज्योति योजना (कर्नाटक)",
     "description": "Free electricity for households in Karnataka, covering usage up to a monthly limit on the domestic connection.",
     "stateCode": "karnataka",
     "targetGroup": "families",
@@ -1915,6 +1982,7 @@
   {
     "id": "ka-gruha-lakshmi",
     "name": "Gruha Lakshmi Scheme (Karnataka)",
+    "nameHi": "गृह लक्ष्मी योजना (कर्नाटक)",
     "description": "A monthly payment to the woman head of an eligible household in Karnataka, one of the state’s guarantee schemes.",
     "stateCode": "karnataka",
     "targetGroup": "women",
@@ -1943,6 +2011,7 @@
   {
     "id": "ka-shakti",
     "name": "Shakti Scheme (Karnataka)",
+    "nameHi": "शक्ति योजना (कर्नाटक)",
     "description": "Free travel for women and transgender persons on ordinary state-run buses across Karnataka, so that work, school and hospital trips cost nothing.",
     "stateCode": "karnataka",
     "targetGroup": "women",
@@ -1969,6 +2038,7 @@
   {
     "id": "kl-kaarunya",
     "name": "Karunya Arogya Suraksha Padhathi (Kerala)",
+    "nameHi": "कारुण्य आरोग्य सुरक्षा पद्धति (केरल)",
     "description": "Health cover for families in Kerala for secondary and tertiary treatment at empanelled hospitals, run through the State Health Agency.",
     "stateCode": "kerala",
     "targetGroup": "families",
@@ -1998,6 +2068,7 @@
   {
     "id": "kl-life-mission",
     "name": "Life Mission (Kerala)",
+    "nameHi": "लाइफ मिशन (केरल)",
     "description": "Housing support for landless and homeless families in Kerala, built through local bodies with a combination of state funds and local participation.",
     "stateCode": "kerala",
     "targetGroup": "families",
@@ -2027,6 +2098,7 @@
   {
     "id": "kl-snehapoorvam",
     "name": "Snehapoorvam Scheme (Kerala)",
+    "nameHi": "स्नेहपूर्वम योजना (केरल)",
     "description": "Monthly assistance for children in Kerala who have lost one or both parents, paid to the guardian for education and care.",
     "stateCode": "kerala",
     "targetGroup": "families",
@@ -2056,6 +2128,7 @@
   {
     "id": "maharashtra-baliraja-vij",
     "name": "Mukhyamantri Baliraja Mofat Veej Yojana (Maharashtra)",
+    "nameHi": "मुख्यमंत्री बलिराजा मोफत विज योजना (महाराष्ट्र)",
     "description": "Free electricity for agricultural pump connections, reducing the cost of irrigation for farmers.",
     "stateCode": "maharashtra",
     "targetGroup": "farmers",
@@ -2082,6 +2155,7 @@
   {
     "id": "maharashtra-ladki-bahin",
     "name": "Mukhyamantri Ladki Bahin Yojana (Maharashtra)",
+    "nameHi": "मुख्यमंत्री लाडकी बहीण योजना (महाराष्ट्र)",
     "description": "Monthly financial assistance to eligible women for their nutritional and health needs and household expenses.",
     "stateCode": "maharashtra",
     "targetGroup": "women",
@@ -2111,6 +2185,7 @@
   {
     "id": "maharashtra-vayoshri",
     "name": "Mukhyamantri Vayoshri Yojana (Maharashtra)",
+    "nameHi": "मुख्यमंत्री वयोश्री योजना (महाराष्ट्र)",
     "description": "Annual financial assistance to senior citizens for health and daily needs.",
     "stateCode": "maharashtra",
     "targetGroup": "seniors",
@@ -2139,6 +2214,7 @@
   {
     "id": "maharashtra-post-matric-scholarship",
     "name": "Post-Matric Scholarship (Maharashtra)",
+    "nameHi": "पोस्ट-मैट्रिक छात्रवृत्ति (महाराष्ट्र)",
     "description": "Scholarship and fee support for students from eligible categories studying after Class 12 through MahaDBT.",
     "stateCode": "maharashtra",
     "targetGroup": "students",
@@ -2167,6 +2243,7 @@
   {
     "id": "mn-cmht",
     "name": "Chief Ministergi Hakshelgi Tengbang (CMHT)",
+    "nameHi": "मुख्यमंत्री हक्शेलगी तेंगबांग (मणिपुर)",
     "description": "Health assurance for families in Manipur, giving cashless treatment at empanelled hospitals for listed procedures.",
     "stateCode": "manipur",
     "targetGroup": "families",
@@ -2196,6 +2273,7 @@
   {
     "id": "mn-old-age-pension",
     "name": "Manipur Old Age Pension Scheme",
+    "nameHi": "मणिपुर वृद्धावस्था पेंशन योजना",
     "description": "A monthly pension for senior citizens in Manipur, paid through the social welfare department in addition to any central pension.",
     "stateCode": "manipur",
     "targetGroup": "seniors",
@@ -2225,6 +2303,7 @@
   {
     "id": "ml-cm-elevate",
     "name": "CM Elevate (Meghalaya)",
+    "nameHi": "मुख्यमंत्री एलिवेट कार्यक्रम (मेघालय)",
     "description": "Grants and hand-holding for young entrepreneurs in Meghalaya starting or scaling a small enterprise, with a focus on tourism, farming and services.",
     "stateCode": "meghalaya",
     "targetGroup": "families",
@@ -2254,6 +2333,7 @@
   {
     "id": "ml-focus",
     "name": "FOCUS Programme (Meghalaya)",
+    "nameHi": "फोकस कार्यक्रम (मेघालय)",
     "description": "Support for farming households in Meghalaya who join producer groups, with a yearly payment and help to sell produce at better prices.",
     "stateCode": "meghalaya",
     "targetGroup": "farmers",
@@ -2283,6 +2363,7 @@
   {
     "id": "mz-post-matric",
     "name": "Mizoram Post-Matric Scholarship",
+    "nameHi": "मिज़ोरम पोस्ट-मैट्रिक छात्रवृत्ति",
     "description": "Scholarship support for students from Mizoram studying after class 10, covering maintenance and, for some courses, fees.",
     "stateCode": "mizoram",
     "targetGroup": "students",
@@ -2312,6 +2393,7 @@
   {
     "id": "mz-old-age-pension",
     "name": "Mizoram State Old Age Pension",
+    "nameHi": "मिज़ोरम राज्य वृद्धावस्था पेंशन",
     "description": "Monthly pension for senior citizens in Mizoram, paid by the social welfare department on top of the central pension where applicable.",
     "stateCode": "mizoram",
     "targetGroup": "seniors",
@@ -2341,6 +2423,7 @@
   {
     "id": "nl-cmhis",
     "name": "Chief Minister’s Health Insurance Scheme (Nagaland)",
+    "nameHi": "मुख्यमंत्री स्वास्थ्य बीमा योजना (नागालैंड)",
     "description": "Health cover for households in Nagaland not covered by the national scheme, with cashless treatment at empanelled hospitals.",
     "stateCode": "nagaland",
     "targetGroup": "families",
@@ -2370,6 +2453,7 @@
   {
     "id": "nl-old-age-pension",
     "name": "Nagaland State Old Age Pension",
+    "nameHi": "नागालैंड राज्य वृद्धावस्था पेंशन",
     "description": "A monthly pension for senior citizens in Nagaland, paid by the social welfare department.",
     "stateCode": "nagaland",
     "targetGroup": "seniors",
@@ -2399,6 +2483,7 @@
   {
     "id": "od-bsky",
     "name": "Biju Swasthya Kalyan Yojana (Odisha)",
+    "nameHi": "बीजू स्वास्थ्य कल्याण योजना (ओडिशा)",
     "description": "Cashless treatment for families in Odisha at empanelled private hospitals, with a higher cover for women.",
     "stateCode": "odisha",
     "targetGroup": "families",
@@ -2428,6 +2513,7 @@
   {
     "id": "od-kalia",
     "name": "KALIA Scheme (Odisha)",
+    "nameHi": "कालिया योजना (ओडिशा)",
     "description": "Support for small farmers and landless agricultural households in Odisha, with cultivation assistance and livelihood support each season.",
     "stateCode": "odisha",
     "targetGroup": "farmers",
@@ -2457,6 +2543,7 @@
   {
     "id": "od-subhadra",
     "name": "Subhadra Yojana (Odisha)",
+    "nameHi": "सुभद्रा योजना (ओडिशा)",
     "description": "Financial assistance for women in Odisha aged 21 to 60, paid in two instalments each year on Rakhi Purnima and International Women’s Day.",
     "stateCode": "odisha",
     "targetGroup": "women",
@@ -2486,6 +2573,7 @@
   {
     "id": "pb-aashirwad",
     "name": "Aashirwad Scheme (Punjab)",
+    "nameHi": "आशीर्वाद योजना (पंजाब)",
     "description": "Financial assistance for the marriage of daughters in SC, BC and economically weaker families in Punjab, paid to the family.",
     "stateCode": "punjab",
     "targetGroup": "women",
@@ -2516,6 +2604,7 @@
   {
     "id": "pb-post-matric",
     "name": "Punjab Post-Matric Scholarship",
+    "nameHi": "पंजाब पोस्ट-मैट्रिक छात्रवृत्ति",
     "description": "Scholarship support for SC and BC students from Punjab studying after class 10, covering maintenance and non-refundable fees.",
     "stateCode": "punjab",
     "targetGroup": "students",
@@ -2547,6 +2636,7 @@
   {
     "id": "pb-old-age-pension",
     "name": "Punjab State Old Age Pension",
+    "nameHi": "पंजाब राज्य वृद्धावस्था पेंशन",
     "description": "Monthly pension for senior citizens in Punjab under the state social security scheme, for families that do not receive another government pension.",
     "stateCode": "punjab",
     "targetGroup": "seniors",
@@ -2577,6 +2667,7 @@
   {
     "id": "rajasthan-anuprati-coaching",
     "name": "Mukhyamantri Anuprati Coaching Yojana (Rajasthan)",
+    "nameHi": "मुख्यमंत्री अनुप्रति कोचिंग योजना (राजस्थान)",
     "description": "Free coaching for competitive examinations for meritorious students from weaker sections.",
     "stateCode": "rajasthan",
     "targetGroup": "students",
@@ -2604,6 +2695,7 @@
   {
     "id": "rajasthan-chiranjeevi-bima",
     "name": "Mukhyamantri Chiranjeevi Swasthya Bima Yojana (Rajasthan)",
+    "nameHi": "मुख्यमंत्री चिरंजीवी स्वास्थ्य बीमा योजना (राजस्थान)",
     "description": "Cashless health insurance for families of Rajasthan at empanelled hospitals.",
     "stateCode": "rajasthan",
     "targetGroup": "families",
@@ -2630,6 +2722,7 @@
   {
     "id": "rajasthan-kisan-samman",
     "name": "Mukhyamantri Kisan Samman Nidhi (Rajasthan)",
+    "nameHi": "मुख्यमंत्री किसान सम्मान निधि (राजस्थान)",
     "description": "State income support for farmer families, paid in addition to PM-KISAN.",
     "stateCode": "rajasthan",
     "targetGroup": "farmers",
@@ -2657,6 +2750,7 @@
   {
     "id": "rajasthan-vridhjan-pension",
     "name": "Mukhyamantri Vridhjan Samman Pension Yojana (Rajasthan)",
+    "nameHi": "मुख्यमंत्री वृद्धजन सम्मान पेंशन योजना (राजस्थान)",
     "description": "Monthly social security pension for elderly citizens of Rajasthan.",
     "stateCode": "rajasthan",
     "targetGroup": "seniors",
@@ -2685,6 +2779,7 @@
   {
     "id": "sk-post-matric",
     "name": "Sikkim Post-Matric Scholarship",
+    "nameHi": "सिक्किम पोस्ट-मैट्रिक छात्रवृत्ति",
     "description": "Scholarship support for students from Sikkim studying after class 10, covering maintenance and tuition where eligible.",
     "stateCode": "sikkim",
     "targetGroup": "students",
@@ -2714,6 +2809,7 @@
   {
     "id": "sk-old-age-pension",
     "name": "Sikkim State Old Age Pension",
+    "nameHi": "सिक्किम राज्य वृद्धावस्था पेंशन",
     "description": "A monthly pension for senior citizens in Sikkim, paid by the social welfare department to families without another government pension.",
     "stateCode": "sikkim",
     "targetGroup": "seniors",
@@ -2743,6 +2839,7 @@
   {
     "id": "tn-kmut",
     "name": "Kalaignar Magalir Urimai Thogai (Tamil Nadu)",
+    "nameHi": "कलैग्नर मगलिर उरिमै थोगई (तमिलनाडु)",
     "description": "A monthly rights-based payment to women heads of families in Tamil Nadu, credited on the 15th of each month.",
     "stateCode": "tamil-nadu",
     "targetGroup": "women",
@@ -2773,6 +2870,7 @@
   {
     "id": "tn-makkalai-thedi-maruthuvam",
     "name": "Makkalai Thedi Maruthuvam (Tamil Nadu)",
+    "nameHi": "मक्कलै थेडी मरुथुवम (तमिलनाडु)",
     "description": "Doorstep screening and medicine delivery for people with hypertension, diabetes and other non-communicable diseases, brought to the home by health workers.",
     "stateCode": "tamil-nadu",
     "targetGroup": "families",
@@ -2799,6 +2897,7 @@
   {
     "id": "tn-pudhumai-penn",
     "name": "Pudhumai Penn Scheme (Tamil Nadu)",
+    "nameHi": "पुधुमै पेण्ण योजना (तमिलनाडु)",
     "description": "A monthly payment for girl students from government schools in Tamil Nadu who continue to higher education, until they finish their course.",
     "stateCode": "tamil-nadu",
     "targetGroup": "students",
@@ -2828,6 +2927,7 @@
   {
     "id": "tg-aarogyasri",
     "name": "Aarogyasri Health Scheme (Telangana)",
+    "nameHi": "आरोग्यश्री स्वास्थ्य योजना (तेलंगाना)",
     "description": "Cashless treatment for listed procedures at network hospitals for families holding a white ration card in Telangana.",
     "stateCode": "telangana",
     "targetGroup": "families",
@@ -2857,6 +2957,7 @@
   {
     "id": "tg-kalyana-lakshmi",
     "name": "Kalyana Lakshmi / Shaadi Mubarak (Telangana)",
+    "nameHi": "कल्याण लक्ष्मी / शादी मुबारक (तेलंगाना)",
     "description": "One-time financial assistance for the marriage of daughters in eligible families in Telangana, paid to the bride’s bank account.",
     "stateCode": "telangana",
     "targetGroup": "women",
@@ -2887,6 +2988,7 @@
   {
     "id": "tg-rythu-bharosa",
     "name": "Rythu Bharosa (Telangana)",
+    "nameHi": "रायथु भरोसा (तेलंगाना)",
     "description": "Investment support for farmers in Telangana, calculated on the cultivable land recorded against the farmer’s name and paid in two seasonal credits.",
     "stateCode": "telangana",
     "targetGroup": "farmers",
@@ -2916,6 +3018,7 @@
   {
     "id": "tr-post-matric",
     "name": "Tripura Post-Matric Scholarship",
+    "nameHi": "त्रिपुरा पोस्ट-मैट्रिक छात्रवृत्ति",
     "description": "Scholarship support for students from Tripura studying after class 10, covering maintenance and fees where eligible.",
     "stateCode": "tripura",
     "targetGroup": "students",
@@ -2945,6 +3048,7 @@
   {
     "id": "tr-social-pension",
     "name": "Tripura Social Pension Scheme",
+    "nameHi": "त्रिपुरा सामाजिक पेंशन योजना",
     "description": "A monthly pension for senior citizens, widows and persons with disabilities in Tripura, paid by the social welfare department.",
     "stateCode": "tripura",
     "targetGroup": "seniors",
@@ -2974,6 +3078,7 @@
   {
     "id": "uk-mahalakshmi-kit",
     "name": "Mukhyamantri Mahalakshmi Kit Yojana (Uttarakhand)",
+    "nameHi": "मुख्यमंत्री महालक्ष्मी किट योजना (उत्तराखंड)",
     "description": "A free kit of maternal and newborn essentials given to mothers after an institutional delivery of their first two girl children.",
     "stateCode": "uttarakhand",
     "targetGroup": "women",
@@ -3003,6 +3108,7 @@
   {
     "id": "uk-nanda-gaura",
     "name": "Nanda Gaura Yojana (Uttarakhand)",
+    "nameHi": "नंदा गौरा योजना (उत्तराखंड)",
     "description": "A state scheme supporting the health, nutrition and economic empowerment of women in Uttarakhand, delivered through self-help groups and anganwadi centres.",
     "stateCode": "uttarakhand",
     "targetGroup": "women",
@@ -3031,6 +3137,7 @@
   {
     "id": "uk-old-age-pension",
     "name": "Uttarakhand Old Age Pension",
+    "nameHi": "उत्तराखंड वृद्धावस्था पेंशन",
     "description": "A monthly pension for senior citizens in Uttarakhand under the state social security scheme.",
     "stateCode": "uttarakhand",
     "targetGroup": "seniors",
@@ -3060,6 +3167,7 @@
   {
     "id": "wb-kanyashree",
     "name": "Kanyashree Prakalpa (West Bengal)",
+    "nameHi": "कन्याश्री प्रकल्प (पश्चिम बंगाल)",
     "description": "Annual scholarship for girl students in West Bengal aged 13 to 18, and a one-time grant at 18, designed to keep girls in school and delay marriage.",
     "stateCode": "west-bengal",
     "targetGroup": "students",
@@ -3089,6 +3197,7 @@
   {
     "id": "wb-lakshmir-bhandar",
     "name": "Lakshmir Bhandar (West Bengal)",
+    "nameHi": "लक्ष्मीर भंडार (पश्चिम बंगाल)",
     "description": "A monthly basic income for women in West Bengal aged 25 to 60, with a higher rate for SC and ST households.",
     "stateCode": "west-bengal",
     "targetGroup": "women",
@@ -3118,6 +3227,7 @@
   {
     "id": "wb-swasthya-sathi",
     "name": "Swasthya Sathi (West Bengal)",
+    "nameHi": "स्वास्थ्य साथी (पश्चिम बंगाल)",
     "description": "Cashless treatment for families in West Bengal at empanelled hospitals, with the smart card issued to the woman of the household.",
     "stateCode": "west-bengal",
     "targetGroup": "families",

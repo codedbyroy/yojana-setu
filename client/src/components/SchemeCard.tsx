@@ -9,7 +9,8 @@ import {
   Users,
 } from 'lucide-react';
 import { getStateDisplay } from '../lib/api';
-import { GROUP_LOCAL_NAME } from '../data/labels';
+import { applyAction } from '../lib/schemeText';
+import { GROUP_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
 import type { OpenEligibility, Scheme, TargetGroup } from '../types';
 
 interface SchemeCardProps {
@@ -19,6 +20,8 @@ interface SchemeCardProps {
 
 export function SchemeCard({ scheme, onCheckEligibility }: SchemeCardProps) {
   const Icon = iconFor(scheme.targetGroup);
+  const action = applyAction(scheme);
+  const stateHindi = STATE_LOCAL_NAME[scheme.stateCode] ?? '';
 
   return (
     <article className="scheme-card">
@@ -28,13 +31,21 @@ export function SchemeCard({ scheme, onCheckEligibility }: SchemeCardProps) {
       </div>
 
       <h3>{scheme.name}</h3>
+      {scheme.nameHi && <p className="scheme-card__hindi" lang="hi">{scheme.nameHi}</p>}
 
       <p className="scheme-card__benefit">
         <HandCoins size={20} aria-hidden="true" />
         <span>{scheme.benefit}</span>
       </p>
 
-      <p className="scheme-card__who">For {GROUP_LOCAL_NAME[scheme.targetGroup]} · {scheme.targetGroup}</p>
+      <p className="scheme-card__who">
+        For {GROUP_LOCAL_NAME[scheme.targetGroup]} · {scheme.targetGroup}
+        <small lang="hi">{GROUP_LOCAL_NAME[scheme.targetGroup]} के लिए · {stateHindi}</small>
+      </p>
+
+      <p className="scheme-card__howto">
+        <strong>How to apply:</strong> {scheme.howToApply}
+      </p>
 
       <div className="scheme-card__actions">
         <button
@@ -48,9 +59,9 @@ export function SchemeCard({ scheme, onCheckEligibility }: SchemeCardProps) {
           Am I eligible?
           <ArrowRight size={20} aria-hidden="true" />
         </button>
-        {scheme.officialUrl && (
-          <a className="scheme-card__external" href={scheme.officialUrl} target="_blank" rel="noreferrer">
-            Official website
+        {action.href && (
+          <a className="scheme-card__external" href={action.href} target="_blank" rel="noreferrer">
+            {action.label}
             <ExternalLink size={16} aria-hidden="true" />
           </a>
         )}

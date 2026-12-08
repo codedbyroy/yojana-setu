@@ -46,6 +46,8 @@ export type Gender = 'male' | 'female' | 'other';
 export interface Scheme {
   id: string;
   name: string;
+  /** Hindi title where the data provides one; the UI falls back to `name`. */
+  nameHi?: string | null;
   description: string;
   stateCode: StateCode;
   targetGroup: TargetGroup;

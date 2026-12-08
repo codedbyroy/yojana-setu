@@ -1,4 +1,5 @@
 import { normalizeStateCode, stateLabel } from '../data/catalog';
+import { matchesQuery, normalizeText } from './schemeText';
 import type {
   EligibilityInput,
   EligibilityResult,
@@ -213,6 +214,7 @@ export function normalizeScheme(value: unknown, index = 0): Scheme {
   return {
     id: canonicalOrFallbackString(record, 'id', ['schemeId', 'scheme_id', 'slug']) || `scheme-${index + 1}`,
     name: canonicalOrFallbackString(record, 'name', ['title', 'schemeName', 'scheme_name']) || 'Government scheme',
+    nameHi: recordString(record, ['nameHi', 'name_hi', 'nameHindi']) || null,
     description: canonicalOrFallbackString(record, 'description', ['summary', 'details', 'shortDescription']) || 'Review the official scheme guidance for details and eligibility requirements.',
     stateCode,
     targetGroup,
@@ -271,11 +273,11 @@ export function filterSchemes(
   targetGroup: TargetGroupFilter,
   search: string,
 ): Scheme[] {
-  const needle = normalizeText(search);
   return items.filter((item) => {
     const stateMatches = state === 'all' || item.stateCode === state;
     const groupMatches = targetGroup === 'all' || item.targetGroup === targetGroup;
-    const searchMatches = !needle || normalizeText([
+    const searchMatches = matchesQuery(normalizeText([
+      item.nameHi,
       item.name,
       item.description,
       item.benefit,
@@ -284,7 +286,7 @@ export function filterSchemes(
       ...item.eligibility,
       ...item.documents,
       item.howToApply,
-    ].filter(Boolean).join(' ')).includes(needle);
+    ].filter(Boolean).join(' ')), search);
     return stateMatches && groupMatches && searchMatches;
   });
 }
@@ -295,17 +297,16 @@ export function filterRules(
   targetGroup: TargetGroupFilter,
   search: string,
 ): GovtRule[] {
-  const needle = normalizeText(search);
   return items.filter((item) => {
     const stateMatches = state === 'all' || item.stateCode === state;
     const groupMatches = targetGroup === 'all' || isRuleGroupMatch(item, targetGroup);
-    const searchMatches = !needle || normalizeText([
+    const searchMatches = matchesQuery(normalizeText([
       item.title,
       item.summary,
       item.details,
       item.category,
       item.stateCode,
-    ].join(' ')).includes(needle);
+    ].join(' ')), search);
     return stateMatches && groupMatches && searchMatches;
   });
 }
@@ -399,10 +400,6 @@ function normalizeTargetGroup(value: string): TargetGroup | undefined {
 
 function normalizeGender(value: unknown): Gender | null {
   return value === 'male' || value === 'female' || value === 'other' ? value : null;
-}
-
-function normalizeText(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

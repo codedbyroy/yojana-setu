@@ -90,6 +90,22 @@ test('every scheme carries the fields the UI renders', () => {
   }
 });
 
+test('every scheme carries a Hindi name for the bilingual cards', () => {
+  for (const scheme of schemes) {
+    assert.ok(scheme.nameHi?.trim(), `${scheme.id}: missing Hindi name`);
+    assert.match(scheme.nameHi, /[\u0900-\u097F]/, `${scheme.id}: Hindi name has no Devanagari`);
+    assert.notEqual(scheme.nameHi, scheme.name, `${scheme.id}: Hindi name is a copy of the English one`);
+  }
+});
+
+test('the client preview catalogue is Hindi-labelled too', () => {
+  const catalog = read('client/src/data/catalog.ts');
+  const previewCount = (catalog.match(/previewScheme\(\{/g) || []).length;
+  const hindiCount = (catalog.match(/nameHi: '/g) || []).length;
+  assert.ok(previewCount > 0, 'no preview schemes found');
+  assert.equal(hindiCount, previewCount, 'preview schemes without a Hindi name');
+});
+
 test('official links are https and point at government hosts', () => {
   for (const scheme of schemes) {
     if (scheme.officialUrl === null || scheme.officialUrl === undefined) continue;
