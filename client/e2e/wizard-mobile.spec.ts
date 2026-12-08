@@ -7,6 +7,43 @@ const scales = [
   { id: 'xlarge', title: 'Largest text size' },
 ] as const;
 
+for (const theme of ['light', 'dark'] as const) {
+  test(`State selector shows a visible keyboard focus ring in ${theme} mode`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.addInitScript((storedTheme) => {
+      localStorage.setItem('yojanasetu.theme', storedTheme);
+    }, theme);
+    await page.goto('./#explore');
+
+    const lastAudienceOption = page.locator('.audience-filter button').last();
+    const select = page.locator('.state-select select');
+    const wrapper = page.locator('.state-select');
+    await lastAudienceOption.focus();
+    await page.keyboard.press('Tab');
+    await expect(select).toBeFocused();
+
+    const focus = await wrapper.evaluate((node) => {
+      const style = getComputedStyle(node);
+      const probe = document.createElement('span');
+      probe.style.color = getComputedStyle(document.documentElement).getPropertyValue('--focus').trim();
+      document.body.append(probe);
+      const expectedFocusColor = getComputedStyle(probe).color;
+      probe.remove();
+      return {
+        borderColor: style.borderTopColor,
+        outlineColor: style.outlineColor,
+        outlineStyle: style.outlineStyle,
+        outlineWidth: style.outlineWidth,
+        expectedFocusColor,
+      };
+    });
+    expect(focus.outlineStyle).toBe('solid');
+    expect(Number.parseFloat(focus.outlineWidth)).toBeGreaterThanOrEqual(3);
+    expect(focus.outlineColor).toBe(focus.expectedFocusColor);
+    expect(focus.borderColor).toBe(focus.expectedFocusColor);
+  });
+}
+
 for (const width of widths) {
   for (const scale of scales) {
     test(`wizard footer is readable at ${width}px / ${scale.id} text`, async ({ page }) => {

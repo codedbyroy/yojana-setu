@@ -87,6 +87,16 @@ for (const [themeName, theme] of [['light', light], ['dark', dark]]) {
 }
 
 for (const [themeName, theme] of [['light', light], ['dark', dark]]) {
+  test(`${themeName}: control boundaries meet WCAG 1.4.11 (3:1)`, () => {
+    for (const surface of ['paper', 'white']) {
+      const ratio = contrast(theme.line, theme[surface]);
+      assert.ok(
+        ratio >= 3,
+        `--line is ${ratio.toFixed(2)}:1 against --${surface} (${theme.line} on ${theme[surface]})`,
+      );
+    }
+  });
+
   for (const surface of ['paper', 'white']) {
     test(`${themeName}: focus ring is visible on --${surface}`, () => {
       const ratio = contrast(theme.focus, theme[surface]);

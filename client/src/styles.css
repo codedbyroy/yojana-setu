@@ -14,7 +14,7 @@
   --amber-wash: #fff2e6;
   --paper: #fafaf6;
   --white: #ffffff;
-  --line: #b6c5bb;
+  --line: #718278;
   --line-soft: #e2e9e3;
   --on-green: #ffffff;
   --on-green-soft: #e3efe6;
@@ -51,7 +51,7 @@ html[data-theme='dark'] {
   --amber-ink: #ffd9ba;
   --paper: #0d1512;
   --white: #16201b;
-  --line: #566a5e;
+  --line: #647a6b;
   --line-soft: #26332c;
   --on-green: #06140d;
   --on-green-soft: #0b2a1a;
@@ -386,6 +386,11 @@ button { color: inherit; cursor: pointer; }
 .state-select__label { font-size: 1rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .state-select select { flex: 1 1 0; width: 100%; min-width: 0; max-width: 100%; text-overflow: ellipsis; min-height: 3.4rem; border: 0; background: transparent; font-size: 1.05rem; font-weight: 600; color: var(--ink); appearance: none; }
 .state-select select:focus { outline: none; }
+.state-select:focus-within {
+  border-color: var(--focus);
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
 .select-chevron { font-size: 1.2rem; color: var(--muted); pointer-events: none; }
 .reset-filters { min-height: 3.4rem; padding: 0 1.2rem; border: 3px solid var(--line); border-radius: 14px; background: var(--white); font-size: 1.05rem; font-weight: 700; }
 

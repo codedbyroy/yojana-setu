@@ -102,13 +102,14 @@ DEPLOY.md          Pages setup, rebuild steps, Cloudflare Worker/D1 path
 
 ```bash
 node --experimental-strip-types --test tests/*.test.mjs
-# 80 checks: data integrity, jurisdictions, build artefacts, WCAG-AA contrast for both themes,
-# Hindi names/search/apply-label behaviour, per-feed failure notices, sticky-header offsets,
-# narrow-screen layout guards, deep-link behavior and wizard error handling; no dependencies
+# 83 checks: data integrity, jurisdictions, build artefacts, WCAG-AA text and control-boundary
+# contrast for both themes, Hindi names/search/apply-label behaviour, per-feed failure notices,
+# sticky-header offsets, narrow-screen layout guards, deep links and wizard error handling; no dependencies
 
 # Browser-level responsive checks (after `npm run build`):
 cd client && npx playwright install chromium && npm run test:browser
-# 18 Chromium checks: wizard footer and cold #states links at 320/360/390px × three text sizes.
+# 20 Chromium checks: wizard footer and cold #states links at 320/360/390px × three text sizes,
+# plus keyboard focus visibility on the State selector in both themes.
 ```
 
 The theme tests parse `client/src/styles.css` and fail if a colour token is missing from the dark

@@ -173,6 +173,11 @@ test('long state names cannot widen the page at 320px or largest text', () => {
   assert.match(chipGrid, /minmax\(min\(100%, 8\.5rem\), 1fr\)/);
 });
 
+test('the state selector exposes a visible focus-within ring', () => {
+  assert.match(css, /\.state-select:focus-within \{[^}]*border-color: var\(--focus\);[^}]*outline: 3px solid var\(--focus\);[^}]*outline-offset: 3px;/s);
+  assert.match(css, /\.state-select select:focus \{ outline: none; \}/);
+});
+
 test('the wizard primary action gets a full-width, no-wrap footer on phones', () => {
   const phoneCss = css.slice(css.indexOf('@media (max-width: 520px)'));
   assert.match(phoneCss, /\.wizard-footer \{[\s\S]{0,180}flex-direction: column;/);
