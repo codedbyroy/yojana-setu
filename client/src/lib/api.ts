@@ -10,6 +10,91 @@ import type {
   TargetGroupFilter,
 } from '../types';
 
+const BASE = (import.meta.env.BASE_URL ?? '/').replace(/\/+$/, '');
+
+const TARGET_GROUP_LABELS: Record<TargetGroup, string> = {
+  farmers: 'farmer families',
+  families: 'families',
+  students: 'students',
+  women: 'women',
+  seniors: 'senior citizens',
+};
+
+const staticCache: Partial<Record<'schemes' | 'rules', Promise<unknown[]>>> = {};
+
+function loadStatic(name: 'schemes' | 'rules'): Promise<unknown[]> {
+  if (!staticCache[name]) {
+    staticCache[name] = fetch(`${BASE}/data/${name}.json`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error(`Static dataset unavailable (${response.status})`);
+        return response.json() as Promise<unknown>;
+      })
+      .then((payload) => (Array.isArray(payload) ? payload : []))
+      .catch((error: unknown) => {
+        delete staticCache[name];
+        throw error;
+      });
+  }
+  return staticCache[name] as Promise<unknown[]>;
+}
+
+function formatIndianNumber(value: number): string {
+  const digits = String(Math.trunc(Math.abs(value)));
+  if (digits.length <= 3) return digits;
+  const lastThree = digits.slice(-3);
+  let rest = digits.slice(0, -3);
+  const groups: string[] = [];
+  while (rest.length > 2) {
+    groups.unshift(rest.slice(-2));
+    rest = rest.slice(0, -2);
+  }
+  groups.unshift(rest);
+  return `${groups.join(',')},${lastThree}`;
+}
+
+/** Client-side mirror of the Worker's evaluateEligibility, used when the API is unreachable. */
+function evaluateEligibilityLocally(schemes: Scheme[], input: EligibilityInput): EligibilityResult {
+  const eligible: Scheme[] = [];
+  const ineligible: EligibilityResult['ineligible'] = [];
+
+  for (const scheme of schemes) {
+    const reasons: string[] = [];
+    if (scheme.stateCode !== 'national' && scheme.stateCode !== input.stateCode) {
+      reasons.push(`Only available in ${stateLabel(scheme.stateCode)}`);
+    }
+    if (input.targetGroup !== undefined && scheme.targetGroup !== input.targetGroup) {
+      reasons.push(`For ${TARGET_GROUP_LABELS[scheme.targetGroup]} only`);
+    }
+    if (input.age !== undefined && scheme.minAge !== null && input.age < scheme.minAge) {
+      reasons.push(`Age must be ${scheme.minAge} years or above`);
+    }
+    if (input.age !== undefined && scheme.maxAge !== null && input.age > scheme.maxAge) {
+      reasons.push(`Age must be ${scheme.maxAge} years or below`);
+    }
+    if (
+      input.annualIncomeInr !== undefined
+      && scheme.maxAnnualIncomeInr !== null
+      && input.annualIncomeInr > scheme.maxAnnualIncomeInr
+    ) {
+      reasons.push(`Annual family income must be up to ₹${formatIndianNumber(scheme.maxAnnualIncomeInr)}`);
+    }
+    if (scheme.requiresFarmer && input.occupation !== undefined && input.occupation !== 'farmer') {
+      reasons.push('Only for farmer families');
+    }
+    if (scheme.gender !== null && input.gender !== undefined && scheme.gender !== input.gender) {
+      reasons.push(`Only for ${scheme.gender} applicants`);
+    }
+
+    if (reasons.length === 0) eligible.push(scheme);
+    else ineligible.push({ scheme, reasons });
+  }
+
+  return { eligible, ineligible };
+}
+
 export interface FeedQuery {
   state: StateFilter;
   targetGroup: TargetGroupFilter;
@@ -30,15 +115,43 @@ export async function fetchCollection<T>(
   }
   if (query.search.trim()) params.set('q', query.search.trim());
   const suffix = params.size ? `?${params.toString()}` : '';
-  const response = await fetch(`${endpoint}${suffix}`, {
-    method: 'GET',
-    headers: { Accept: 'application/json' },
-    signal,
-  });
+  let records: unknown[] | null = null;
+  try {
+    const response = await fetch(`${endpoint}${suffix}`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal,
+    });
+    if (response.ok) {
+      const payload: unknown = await response.json();
+      records = findRecords(payload, listKeys);
+    }
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') throw error;
+  }
 
-  if (!response.ok) throw new Error(`Request failed (${response.status})`);
-  const payload: unknown = await response.json();
-  return findRecords(payload, listKeys).map(normalize);
+  if (records === null) {
+    // Static deployment (e.g. GitHub Pages) has no API: read the bundled snapshot
+    // and apply the same filters in the browser.
+    const snapshot = await loadStatic(endpoint === '/api/schemes' ? 'schemes' : 'rules');
+    const items = snapshot.map(normalize);
+    if (endpoint === '/api/schemes') {
+      return filterSchemes(
+        items as unknown as Scheme[],
+        query.state,
+        query.targetGroup,
+        query.search,
+      ) as unknown as T[];
+    }
+    return filterRules(
+      items as unknown as GovtRule[],
+      query.state,
+      query.targetGroup,
+      query.search,
+    ) as unknown as T[];
+  }
+
+  return records.map(normalize);
 }
 
 export async function postEligibility(
@@ -58,7 +171,8 @@ export async function postEligibility(
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
-    throw new Error('The eligibility service is temporarily unavailable. Please try again later.');
+    const snapshot = await loadStatic('schemes');
+    return evaluateEligibilityLocally(snapshot.map(normalizeScheme), input);
   }
 
   let payload: unknown;
@@ -68,19 +182,10 @@ export async function postEligibility(
     payload = null;
   }
 
-  if (!response.ok) {
-    const message = recordString(payload, ['message', 'error']);
-    throw new Error(message || 'The eligibility service could not complete this request.');
-  }
-  if (isRecord(payload) && payload.success === false) {
-    throw new Error(recordString(payload, ['message', 'error']) || 'The eligibility service could not complete this request.');
-  }
-  if (
-    !isRecord(payload)
-    || !Array.isArray(payload.eligible)
-    || !Array.isArray(payload.ineligible)
-  ) {
-    throw new Error('The eligibility service returned an unreadable response. Please try again later.');
+  if (!response.ok || !isEligibilityPayload(payload)) {
+    // No API available (static hosting) — evaluate the bundled snapshot locally.
+    const snapshot = await loadStatic('schemes');
+    return evaluateEligibilityLocally(snapshot.map(normalizeScheme), input);
   }
 
   return {
@@ -302,4 +407,13 @@ function normalizeText(value: string): string {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isEligibilityPayload(
+  value: unknown,
+): value is { eligible: unknown[]; ineligible: unknown[] } {
+  return isRecord(value)
+    && Array.isArray(value.eligible)
+    && Array.isArray(value.ineligible)
+    && value.success !== false;
 }

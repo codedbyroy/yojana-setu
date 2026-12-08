@@ -1,5 +1,5 @@
-import { lazy, Suspense, useCallback, useState, type ComponentType, type LazyExoticComponent } from 'react';
-import { ArrowUpRight, LoaderCircle } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType, type LazyExoticComponent } from 'react';
+import { ArrowRight, LoaderCircle } from 'lucide-react';
 import { AppHeader } from './components/AppHeader';
 import { EligibilityWizard } from './components/EligibilityWizard';
 import { NationalHub } from './pages/NationalHub';
@@ -36,6 +36,21 @@ export default function App() {
   }, []);
   const closeEligibility = useCallback(() => setWizardOpen(false), []);
 
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (!hash) return;
+    let targetId = hash;
+    try {
+      targetId = decodeURIComponent(hash);
+    } catch {
+      /* Keep the literal hash if the URL contains malformed escaping. */
+    }
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'auto' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [routePath]);
+
   const StatePage = stateRoutes[routePath];
   return (
     <div className="app-shell">
@@ -60,8 +75,8 @@ export default function App() {
 function RouteLoading() {
   return (
     <div className="route-loading" role="status">
-      <LoaderCircle size={24} />
-      <span>Opening your state hub…</span>
+      <LoaderCircle size={34} className="spin" aria-hidden="true" />
+      <span>Opening your state…<small>राज्य की जानकारी खोली जा रही है…</small></span>
     </div>
   );
 }
@@ -69,10 +84,12 @@ function RouteLoading() {
 function NotFound() {
   return (
     <section className="not-found">
-      <span className="section-kicker"><span className="kicker-dot" />PAGE NOT FOUND</span>
-      <h1>Let’s find your way<br />back to <em>what matters.</em></h1>
-      <p>That page is not part of the YojanaSetu hub yet.</p>
-      <AppLink className="button button-primary" to="/">Return to the National Hub <ArrowUpRight size={16} /></AppLink>
+      <h1>This page is not here</h1>
+      <p>यह पेज मौजूद नहीं है।</p>
+      <AppLink className="button button-primary button-xl" to="/">
+        <span className="button__label">Go to the home page<small>मुखपृष्ठ पर जाएँ</small></span>
+        <ArrowRight size={22} aria-hidden="true" />
+      </AppLink>
     </section>
   );
 }
@@ -80,18 +97,26 @@ function NotFound() {
 function SiteFooter() {
   return (
     <footer className="site-footer">
-      <div className="container site-footer__top">
-        <AppLink className="brand brand--footer" to="/" aria-label="YojanaSetu home">
-          <span className="brand__mark" aria-hidden="true"><span>Y</span><i /></span>
-          <span className="brand__wordmark"><strong>yojana<span>setu</span></strong><small>BENEFITS, CONNECTED</small></span>
-        </AppLink>
-        <p>Making public support easier to discover,<br />one clear step at a time.</p>
-        <a className="footer-top-link" href="#top" onClick={(event) => { event.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Back to top <ArrowUpRight size={15} /></a>
-      </div>
-      <div className="container site-footer__bottom">
-        <span>© {new Date().getFullYear()} YojanaSetu</span>
-        <span className="footer-disclaimer">An independent discovery hub. Always confirm details with the issuing department.</span>
-        <span className="footer-locale"><span />Built for India</span>
+      <div className="container site-footer__inner">
+        <div>
+          <strong className="site-footer__brand">YojanaSetu</strong>
+          <p className="site-footer__hindi">आपके हक़ की योजनाएँ, आसान भाषा में।</p>
+        </div>
+        <p className="site-footer__disclaimer">
+          This is an independent guide, not a government website. Always confirm the final details on the
+          official scheme website before you apply.
+          <small>यह सरकारी वेबसाइट नहीं, एक स्वतंत्र मार्गदर्शिका है। आवेदन से पहले सरकारी वेबसाइट पर पूरी जानकारी जाँचें।</small>
+        </p>
+        <a
+          className="button button-outline"
+          href="#top"
+          onClick={(event) => {
+            event.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        >
+          <span className="button__label">Back to top<small>ऊपर जाएँ</small></span>
+        </a>
       </div>
     </footer>
   );

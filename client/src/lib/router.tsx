@@ -1,21 +1,29 @@
 import { useSyncExternalStore } from 'react';
 
-// Hash routes keep direct links and refreshes working on static GitHub Pages.
-function routeFromHash(): string {
-  const route = window.location.hash.slice(1);
-  return route.startsWith('/') ? route.split('?')[0] || '/' : '/';
+// GitHub Pages project-site base (e.g. /yojana-setu/). Vite injects BASE_URL at build time.
+// Local dev uses base '/', so stripping is a no-op there.
+const BASE = (import.meta.env.BASE_URL ?? '/').replace(/\/+$/, '');
+
+function stripBase(pathname: string): string {
+  if (BASE && pathname.startsWith(BASE)) {
+    const stripped = pathname.slice(BASE.length);
+    return stripped === '' ? '/' : stripped;
+  }
+  return pathname;
+}
+
+function withBase(path: string): string {
+  if (!BASE || !path.startsWith('/')) return path;
+  if (path === BASE || path.startsWith(BASE + '/')) return path;
+  return BASE + path;
 }
 
 const subscribe = (onChange: () => void): (() => void) => {
-  window.addEventListener('hashchange', onChange);
   window.addEventListener('popstate', onChange);
-  return () => {
-    window.removeEventListener('hashchange', onChange);
-    window.removeEventListener('popstate', onChange);
-  };
+  return () => window.removeEventListener('popstate', onChange);
 };
 
-const getSnapshot = (): string => routeFromHash();
+const getSnapshot = (): string => stripBase(window.location.pathname);
 const getServerSnapshot = (): string => '/';
 
 export function usePathname(): string {
@@ -23,13 +31,12 @@ export function usePathname(): string {
 }
 
 export function navigate(path: string): void {
-  const nextPath = path.startsWith('/') ? path : '/';
-  if (routeFromHash() !== nextPath) window.location.hash = nextPath;
+  const full = withBase(path);
+  if (window.location.pathname !== full) {
+    window.history.pushState({}, '', full);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-export function scrollToSection(sectionId: string): void {
-  document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 interface AppLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
@@ -37,10 +44,9 @@ interface AppLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
 }
 
 export function AppLink({ to, onClick, ...props }: AppLinkProps) {
-  const href = to.startsWith('/') ? `#${to}` : to;
   return (
     <a
-      href={href}
+      href={withBase(to)}
       {...props}
       onClick={(event) => {
         onClick?.(event);

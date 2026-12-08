@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Info, MapPin, Search, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight, Info, Search } from 'lucide-react';
 import { STATES, TARGET_GROUPS } from '../data/catalog';
+import { GROUP_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
 import { filterRules, filterSchemes } from '../lib/api';
 import { useGovernmentFeed } from '../hooks/useGovernmentFeed';
 import type { OpenEligibility, StateFilter, StateId, TargetGroupFilter } from '../types';
@@ -41,73 +42,55 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
   return (
     <section className="explore-section" id="explore" aria-labelledby="explore-title">
       <div className="container">
-        <div className="explore-heading">
-          <div>
-            <div className="section-kicker"><span className="kicker-dot" />YOUR NEXT STEP STARTS HERE</div>
-            <h2 id="explore-title">Find what matters <span>to you.</span></h2>
-            <p>Explore support and public updates, made easier to understand.</p>
-          </div>
-          <div className="explore-heading__note">
-            <span className="explore-heading__note-icon"><SlidersHorizontal size={16} aria-hidden="true" /></span>
-            <span>Search across<br /><strong>schemes & guidance</strong></span>
-          </div>
-        </div>
+        <h2 id="explore-title" className="section-title">All schemes and updates</h2>
+        <p className="section-sub">सभी योजनाएँ और सरकारी जानकारी।</p>
 
         <div className="feed-toolbar">
-          <div className="feed-toolbar__top">
-            <div className="feed-tabs" role="tablist" aria-label="Explore schemes and rules">
-              <button
-                className={`feed-tab${tab === 'schemes' ? ' feed-tab--active' : ''}`}
-                type="button"
-                role="tab"
-                aria-selected={tab === 'schemes'}
-                onClick={() => setTab('schemes')}
-              >
-                Schemes <span className="feed-tab__count">01</span>
-              </button>
-              <button
-                className={`feed-tab${tab === 'rules' ? ' feed-tab--active' : ''}`}
-                type="button"
-                role="tab"
-                aria-selected={tab === 'rules'}
-                onClick={() => setTab('rules')}
-              >
-                Govt. rules <span className="feed-tab__count">02</span>
-              </button>
-            </div>
-            <div className={`feed-source${activeFeed.loading ? ' feed-source--loading' : ''}`} aria-live="polite">
-              <span className="feed-source__dot" />
-              {activeFeed.loading ? 'Checking live data' : activeFeed.source === 'live' ? 'Live feed' : 'Preview data'}
-            </div>
+          <div className="feed-tabs" role="tablist" aria-label="Schemes or government updates">
+            <button
+              className={`feed-tab${tab === 'schemes' ? ' feed-tab--active' : ''}`}
+              type="button"
+              role="tab"
+              aria-selected={tab === 'schemes'}
+              onClick={() => setTab('schemes')}
+            >
+              <strong>Schemes</strong>
+              <small>योजनाएँ · {visibleSchemes.length}</small>
+            </button>
+            <button
+              className={`feed-tab${tab === 'rules' ? ' feed-tab--active' : ''}`}
+              type="button"
+              role="tab"
+              aria-selected={tab === 'rules'}
+              onClick={() => setTab('rules')}
+            >
+              <strong>Rules &amp; updates</strong>
+              <small>नियम · {visibleRules.length}</small>
+            </button>
           </div>
 
-          <div className="filter-row">
-            <label className="search-field">
-              <Search size={18} aria-hidden="true" />
-              <span className="sr-only">Search schemes and rules</span>
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search schemes, benefits or updates"
-              />
-              {search && <button className="search-clear" type="button" onClick={() => setSearch('')} aria-label="Clear search">×</button>}
-            </label>
-            <label className="state-select">
-              <MapPin size={16} aria-hidden="true" />
-              <span className="sr-only">Filter by state</span>
-              <select value={state} onChange={(event) => setState(event.target.value as StateFilter)}>
-                <option value="all">All states</option>
-                <option value="national">National schemes</option>
-                {STATES.map((option) => <option value={option.id} key={option.id}>{option.name}</option>)}
-              </select>
-              <span className="select-chevron" aria-hidden="true">⌄</span>
-            </label>
-          </div>
+          <label className="search-field">
+            <Search size={24} aria-hidden="true" />
+            <span className="sr-only">Search schemes and updates · योजनाएँ और अपडेट खोजें</span>
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search by name · नाम से खोजें"
+            />
+            {search && <button className="search-clear" type="button" onClick={() => setSearch('')} aria-label="Clear search · खोज मिटाएँ">×</button>}
+          </label>
 
-          <div className="audience-filter" role="group" aria-label="Filter by target group">
-            <span className="audience-filter__label">For</span>
-            <button className={`audience-chip${targetGroup === 'all' ? ' audience-chip--active' : ''}`} type="button" aria-pressed={targetGroup === 'all'} onClick={() => setTargetGroup('all')}>Everyone</button>
+          <div className="audience-filter" role="group" aria-label="Filter by who the scheme is for">
+            <span className="audience-filter__label">Who is it for?<small>यह किसके लिए है?</small></span>
+            <button
+              className={`audience-chip${targetGroup === 'all' ? ' audience-chip--active' : ''}`}
+              type="button"
+              aria-pressed={targetGroup === 'all'}
+              onClick={() => setTargetGroup('all')}
+            >
+              Everyone<small>सबके लिए</small>
+            </button>
             {TARGET_GROUPS.map((group) => (
               <button
                 className={`audience-chip${targetGroup === group.id ? ' audience-chip--active' : ''}`}
@@ -116,24 +99,45 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
                 aria-pressed={targetGroup === group.id}
                 onClick={() => setTargetGroup(group.id)}
               >
-                {group.label}
+                {group.label}<small>{GROUP_LOCAL_NAME[group.id]}</small>
               </button>
             ))}
           </div>
+
+          <div className="filter-row">
+            <label className="state-select">
+              <span className="state-select__label">State<small>राज्य</small></span>
+              <select value={state} onChange={(event) => setState(event.target.value as StateFilter)}>
+                <option value="all">All states · सभी राज्य</option>
+                <option value="national">All India schemes · पूरा भारत</option>
+                {STATES.map((option) => (
+                  <option value={option.id} key={option.id}>
+                    {option.name} · {STATE_LOCAL_NAME[option.id]}
+                  </option>
+                ))}
+              </select>
+              <span className="select-chevron" aria-hidden="true">⌄</span>
+            </label>
+
+            {(state !== 'all' || targetGroup !== 'all' || search) && (
+              <button className="reset-filters" type="button" onClick={clearFilters}>
+                <span>Clear filters<small>फ़िल्टर हटाएँ</small></span>
+              </button>
+            )}
+          </div>
         </div>
 
-        <div className="feed-results-bar">
-          <span><strong>{visibleCount}</strong> {tab === 'schemes' ? (visibleCount === 1 ? 'scheme' : 'schemes') : (visibleCount === 1 ? 'update' : 'updates')} to explore</span>
-          {(state !== 'all' || targetGroup !== 'all' || search) && (
-            <button className="reset-filters" type="button" onClick={clearFilters}>Clear filters <ArrowRight size={13} /></button>
-          )}
-        </div>
+        <p className="feed-results-bar" aria-live="polite">
+          <strong>{visibleCount}</strong> {tab === 'schemes' ? 'schemes' : 'updates'} found
+          <small>{tab === 'schemes' ? 'योजनाएँ मिलीं' : 'जानकारी मिली'}</small>
+          {activeFeed.loading ? <small>Loading · लोड हो रहा है</small> : null}
+        </p>
 
         {activeFeed.source === 'preview' && !activeFeed.loading && (
-          <div className="preview-notice" role="note">
-            <Info size={15} aria-hidden="true" />
-            <span>Showing illustrative preview entries. Confirm current eligibility and rules with the official department before applying.</span>
-          </div>
+          <p className="preview-notice" role="note">
+            <Info size={20} aria-hidden="true" />
+            <span>Always confirm the final details on the official government website before applying.<small>आवेदन से पहले सरकारी वेबसाइट पर पूरी जानकारी जाँचें।</small></span>
+          </p>
         )}
 
         {tab === 'schemes' ? (
@@ -151,9 +155,18 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
         )}
 
         <div className="feed-bottom-note">
-          <span className="feed-bottom-note__icon"><Info size={15} aria-hidden="true" /></span>
-          <span>YojanaSetu helps you discover a starting point. Always verify final eligibility on the official scheme portal.</span>
-          {tab === 'schemes' && <button type="button" onClick={() => onCheckEligibility({ stateCode: state === 'all' ? undefined : state, targetGroup: targetGroup === 'all' ? undefined : targetGroup })}>Check eligibility <ArrowRight size={14} /></button>}
+          <p>Not sure which of these fit you?<small>कौन सी योजना सही है, समझ नहीं आ रहा?</small></p>
+          <button
+            className="button button-primary"
+            type="button"
+            onClick={() => onCheckEligibility({
+              stateCode: state === 'all' ? undefined : state,
+              targetGroup: targetGroup === 'all' ? undefined : targetGroup,
+            })}
+          >
+            <span>Check my eligibility<small>मेरी पात्रता जाँचें</small></span>
+            <ArrowRight size={22} aria-hidden="true" />
+          </button>
         </div>
       </div>
     </section>
@@ -163,10 +176,9 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
 function EmptyResults({ onReset }: { onReset: () => void }) {
   return (
     <div className="empty-state">
-      <div className="empty-state__icon"><Search size={21} aria-hidden="true" /></div>
-      <h3>No matches just yet</h3>
-      <p>Try another keyword or clear a filter to see more options.</p>
-      <button className="button button-outline" type="button" onClick={onReset}>Reset filters <ArrowRight size={15} /></button>
+      <h3>Nothing matched<small>कुछ नहीं मिला</small></h3>
+      <p>Try a shorter word, or choose “Everyone”.<small>छोटा शब्द लिखें या “सबके लिए” चुनें।</small></p>
+      <button className="button button-outline" type="button" onClick={onReset}>Show everything<small>सभी योजनाएँ दिखाएँ</small></button>
     </div>
   );
 }

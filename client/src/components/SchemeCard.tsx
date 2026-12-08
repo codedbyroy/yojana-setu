@@ -1,14 +1,16 @@
 import {
-  ArrowUpRight,
+  ArrowRight,
   BookOpen,
   ExternalLink,
   GraduationCap,
+  HandCoins,
   Heart,
   Leaf,
   Users,
 } from 'lucide-react';
-import { getStateDisplay } from '../lib/api';
 import { TARGET_GROUPS } from '../data/catalog';
+import { GROUP_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
+import { getStateDisplay } from '../lib/api';
 import type { OpenEligibility, Scheme, TargetGroup } from '../types';
 
 interface SchemeCardProps {
@@ -23,32 +25,41 @@ export function SchemeCard({ scheme, onCheckEligibility }: SchemeCardProps) {
   return (
     <article className="scheme-card">
       <div className="scheme-card__top">
-        <span className="scheme-card__icon" aria-hidden="true"><Icon size={19} strokeWidth={1.8} /></span>
-        <span className="scheme-card__badge">{getStateDisplay(scheme.stateCode)}</span>
+        <span className="scheme-card__icon" aria-hidden="true"><Icon size={26} strokeWidth={2} /></span>
+        <span className="scheme-card__badge">
+          <span>{getStateDisplay(scheme.stateCode)}</span>
+          <small>{STATE_LOCAL_NAME[scheme.stateCode]}</small>
+        </span>
       </div>
-      <div className="scheme-card__content">
-        <div className="scheme-card__eyebrow"><span>{groupLabel}</span></div>
-        <h3>{scheme.name}</h3>
-        <p>{scheme.description}</p>
-      </div>
-      <div className="scheme-card__meta">
-        <BookOpen size={15} strokeWidth={1.8} aria-hidden="true" />
+
+      <p className="scheme-card__benefit">
+        <HandCoins size={20} aria-hidden="true" />
         <span>{scheme.benefit}</span>
-      </div>
-      <div className="scheme-card__footer">
+      </p>
+
+      <h3>{scheme.name}</h3>
+
+      <p className="scheme-card__who">
+        For {groupLabel}
+        <small>{GROUP_LOCAL_NAME[scheme.targetGroup]} के लिए</small>
+      </p>
+
+      <div className="scheme-card__actions">
         <button
-          className="text-action"
+          className="button button-primary"
           type="button"
           onClick={() => onCheckEligibility({
             stateCode: scheme.stateCode,
             targetGroup: scheme.targetGroup,
           })}
         >
-          Check my fit <ArrowUpRight size={15} aria-hidden="true" />
+          <span className="button__label">Am I eligible?<small>क्या मैं पात्र हूँ?</small></span>
+          <ArrowRight size={20} aria-hidden="true" />
         </button>
         {scheme.officialUrl && (
           <a className="scheme-card__external" href={scheme.officialUrl} target="_blank" rel="noreferrer">
-            Official site <ExternalLink size={13} aria-hidden="true" />
+            <span>Official website<small>सरकारी वेबसाइट</small></span>
+            <ExternalLink size={16} aria-hidden="true" />
           </a>
         )}
       </div>
