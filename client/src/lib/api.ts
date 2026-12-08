@@ -241,7 +241,7 @@ export function normalizeScheme(value: unknown, index = 0): Scheme {
     applySteps: applySteps.length > 0 ? applySteps : [howToApply],
     prefillSchema,
     linkCheckedAt: nullableString(record.linkCheckedAt ?? record.link_checked_at),
-    officialUrl,
+    officialUrl: applyUrl ?? schemeUrl,
     minAge: nullableNumber(record, 'minAge', ['min_age']),
     maxAge: nullableNumber(record, 'maxAge', ['max_age']),
     maxAnnualIncomeInr: nullableNumber(record, 'maxAnnualIncomeInr', ['max_annual_income_inr']),
