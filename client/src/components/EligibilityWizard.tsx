@@ -17,7 +17,10 @@ import {
 } from 'lucide-react';
 import { STATES, TARGET_GROUPS, stateLabel } from '../data/catalog';
 import { GENDER_LOCAL_NAME, GROUP_LOCAL_NAME, OCCUPATION_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
-import { postEligibility } from '../lib/api';
+import { useLocalProfile, readLocalProfile } from '../context/LocalProfileContext';
+import { saveProfile as saveStoredProfile } from '../lib/profile';
+import { checkEligibilityLocally } from '../lib/api';
+import { SchemeApplyActions } from './SchemeApplyActions';
 import type {
   EligibilityInput,
   EligibilityLaunch,
@@ -56,6 +59,7 @@ const GENDERS: { id: Gender; label: string }[] = [
 const EMPTY_RESULT: EligibilityResult = { eligible: [], ineligible: [] };
 
 export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardProps) {
+  const { profile, saveProfile, clearProfile } = useLocalProfile();
   const [step, setStep] = useState<Step>(1);
   const [stateCode, setStateCode] = useState<StateCode | ''>('');
   const [targetGroup, setTargetGroup] = useState<TargetGroup | ''>('');
@@ -63,6 +67,8 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
   const [income, setIncome] = useState('');
   const [occupation, setOccupation] = useState<Occupation | ''>('');
   const [gender, setGender] = useState<Gender | ''>('');
+  const [rememberDetails, setRememberDetails] = useState(true);
+  const [profileNotice, setProfileNotice] = useState('');
   const [result, setResult] = useState<EligibilityResult>(EMPTY_RESULT);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -76,13 +82,16 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
       requestController.current = null;
       return;
     }
+    const savedProfile = readLocalProfile();
     setStep(1);
-    setStateCode(initial?.stateCode ?? '');
+    setStateCode(initial?.stateCode ?? savedProfile?.stateCode ?? '');
     setTargetGroup(initial?.targetGroup ?? '');
-    setAge('');
-    setIncome('');
-    setOccupation('');
-    setGender('');
+    setAge(savedProfile ? String(savedProfile.age) : '');
+    setIncome(savedProfile ? String(savedProfile.annualIncomeInr) : '');
+    setOccupation(savedProfile?.occupation ?? '');
+    setGender(savedProfile?.gender ?? '');
+    setRememberDetails(true);
+    setProfileNotice('');
     setResult(EMPTY_RESULT);
     setError('');
     setLoading(false);
@@ -155,12 +164,35 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
     if (occupation) input.occupation = occupation;
     if (gender) input.gender = gender;
 
+    if (rememberDetails) {
+      const saved = saveStoredProfile({
+        stateCode,
+        age: ageNumber,
+        annualIncomeInr: incomeNumber,
+        ...(occupation ? { occupation } : {}),
+        ...(gender ? { gender } : {}),
+      });
+      const contextSaved = saveProfile({
+        stateCode,
+        age: ageNumber,
+        annualIncomeInr: incomeNumber,
+        occupation: occupation || null,
+        gender: gender || null,
+      });
+      setProfileNotice(saved && contextSaved
+        ? 'Saved on this phone only · इस फोन पर ही सेव किया'
+        : 'Could not save on this phone · इस फोन पर सेव नहीं हो सका');
+    } else {
+      clearProfile();
+      setProfileNotice('Not saved on this phone · इस फोन पर सेव नहीं किया');
+    }
+
     setStep(3);
     setLoading(true);
     setError('');
     setResult(EMPTY_RESULT);
     try {
-      const response = await postEligibility(input, controller.signal);
+      const response = await checkEligibilityLocally(input, controller.signal);
       if (!controller.signal.aborted) setResult(response);
     } catch (requestError) {
       if (!controller.signal.aborted) {
@@ -175,6 +207,17 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
   function tryAgain() {
     setStep(2);
     setError('');
+  }
+
+  function clearRememberedDetails() {
+    clearProfile();
+    setStateCode('');
+    setAge('');
+    setIncome('');
+    setOccupation('');
+    setGender('');
+    setRememberDetails(true);
+    setProfileNotice('Your details have been cleared · आपकी जानकारी मिटा दी गई');
   }
 
   return (
@@ -343,10 +386,26 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
                 </div>
               </fieldset>
 
+              <label className="remember-profile">
+                <input
+                  type="checkbox"
+                  checked={rememberDetails}
+                  onChange={(event) => setRememberDetails(event.target.checked)}
+                />
+                <span>Remember my details on this phone<small>इस फोन पर मेरी जानकारी याद रखें</small></span>
+              </label>
+
               <p className="privacy-note">
                 <BadgeCheck size={22} aria-hidden="true" />
-                <span>We never ask for Aadhaar, bank details or ID numbers.<small>हम आधार, बैंक की जानकारी या पहचान संख्या नहीं माँगते।</small></span>
+                <span>Your answers stay on this phone and are never sent to a government portal. We never ask for Aadhaar or bank-account details.<small>आपके जवाब इसी फोन पर रहते हैं, किसी सरकारी पोर्टल पर नहीं भेजे जाते। हम आधार या बैंक खाते की जानकारी नहीं माँगते।</small></span>
               </p>
+
+              {profile && (
+                <button className="clear-profile" type="button" onClick={clearRememberedDetails}>
+                  Clear my details<small>मेरा विवरण मिटाएँ</small>
+                </button>
+              )}
+              {profileNotice && <p className="profile-storage-status" role="status">{profileNotice}</p>}
 
               {!stepTwoValid && (age.trim() !== '' || income.trim() !== '') && (
                 <p className="field-validation" role="status">
@@ -358,6 +417,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
 
           {step === 3 && (
             <div className="wizard-step">
+              {profileNotice && <p className="profile-storage-status" role="status">{profileNotice}</p>}
               {loading ? (
                 <div className="eligibility-loading" role="status" aria-live="polite">
                   <LoaderCircle size={40} className="spin" aria-hidden="true" />
@@ -516,11 +576,7 @@ function IneligibleCard({ scheme, reasons }: { scheme: Scheme; reasons: string[]
           </ul>
         )}
       </div>
-      {scheme.officialUrl && (
-        <a href={scheme.officialUrl} target="_blank" rel="noreferrer" className="match-card__external">
-          <span>Official site<small>सरकारी वेबसाइट</small></span>
-        </a>
-      )}
+      <SchemeApplyActions scheme={scheme} />
     </article>
   );
 }

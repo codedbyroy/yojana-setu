@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -10,6 +11,8 @@ import {
 import { TARGET_GROUPS } from '../data/catalog';
 import { GROUP_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
 import { getStateDisplay } from '../lib/api';
+import { readProfile, type Profile } from '../lib/profile';
+import { ApplySheet } from './ApplySheet';
 import type { OpenEligibility, Scheme, TargetGroup } from '../types';
 
 interface SchemeCardProps {
@@ -20,6 +23,13 @@ interface SchemeCardProps {
 export function SchemeCard({ scheme, onCheckEligibility }: SchemeCardProps) {
   const Icon = iconFor(scheme.targetGroup);
   const groupLabel = TARGET_GROUPS.find((group) => group.id === scheme.targetGroup)?.label ?? scheme.targetGroup;
+  const [applySheetOpen, setApplySheetOpen] = useState(false);
+  const [profile, setProfile] = useState<Profile | null>(null);
+
+  function openApplySheet() {
+    setProfile(readProfile());
+    setApplySheetOpen(true);
+  }
 
   return (
     <article className="scheme-card">
@@ -55,32 +65,18 @@ export function SchemeCard({ scheme, onCheckEligibility }: SchemeCardProps) {
           <span className="button__label">Am I eligible?<small>क्या मैं पात्र हूँ?</small></span>
           <ArrowRight size={20} aria-hidden="true" />
         </button>
-        {scheme.applyUrl || scheme.schemeUrl ? (
-          <a
-            className="button button-primary"
-            href={scheme.applyUrl ?? scheme.schemeUrl ?? undefined}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Apply for ${scheme.name} on the official website`}
-          >
-            {scheme.applyUrl ? 'Apply on official site' : 'Scheme details'}
-            <small>{scheme.applyUrl ? 'आवेदन करें' : 'जानकारी देखें'}</small>
-          </a>
-        ) : (
-          <div className="button button-outline" role="note" aria-disabled={!scheme.helpline}>
-            <span className="button__label">
-              Online application unavailable
-              {scheme.helpline ? (
-                <a href={`tel:${scheme.helpline}`} aria-label={`Call helpline for ${scheme.name}: ${scheme.helpline}`}>
-                  Call helpline · {scheme.helpline}<small>हेल्पलाइन पर कॉल करें</small>
-                </a>
-              ) : (
-                <small>ऑनलाइन आवेदन उपलब्ध नहीं है</small>
-              )}
-            </span>
-          </div>
-        )}
+        <button className="button button-primary" type="button" onClick={openApplySheet}>
+          <span className="button__label">Apply…<small>आवेदन करें</small></span>
+          <ArrowRight size={20} aria-hidden="true" />
+        </button>
       </div>
+      {applySheetOpen && (
+        <ApplySheet
+          scheme={scheme}
+          profile={profile}
+          onClose={() => setApplySheetOpen(false)}
+        />
+      )}
     </article>
   );
 }
