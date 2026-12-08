@@ -21,7 +21,7 @@ import {
   STATE_KIND,
   STATE_NAMES,
 } from "../shared/types.ts";
-import type { Scheme, StateSummary } from "../shared/types.ts";
+import type { Scheme, StateCode, StateSummary } from "../shared/types.ts";
 
 function makeScheme(overrides: Partial<Scheme> = {}): Scheme {
   return {
@@ -743,10 +743,13 @@ const PRIORITY_STATES = [
 test("seed audit: every jurisdiction covered with deep apply links", () => {
   const db = seededDb();
   const rows = db
-    .prepare("SELECT state_code, apply_url FROM schemes")
+    .prepare("SELECT id, state_code, apply_url, apply_mode, helpline FROM schemes")
     .all() as unknown as Array<{
+    id: string;
     state_code: string;
     apply_url: string | null;
+    apply_mode: string;
+    helpline: string | null;
   }>;
   const validCodes = new Set<string>(STATE_CODES);
   const counts = new Map<string, number>();
@@ -760,6 +763,14 @@ test("seed audit: every jurisdiction covered with deep apply links", () => {
       assert.notEqual(url.pathname, "", row.apply_url);
       assert.notEqual(url.pathname, "/", row.apply_url);
     }
+    // Apply-link invariant: deep apply_url, or offline/csc + helpline.
+    const hasOfflineFallback =
+      (row.apply_mode === "offline" || row.apply_mode === "csc") &&
+      row.helpline !== null;
+    assert.ok(
+      row.apply_url !== null || hasOfflineFallback,
+      `${row.id}: no apply_url and no offline/csc helpline fallback`,
+    );
   }
   for (const code of STATE_CODES) {
     if (code === "national") continue;
@@ -789,4 +800,193 @@ test("migration 0003 rebuild preserves all rows and accepts new codes", () => {
       "VALUES ('dl-test', 'T', 'd', 'delhi', 'families', 'b', 'a')",
   ).run();
   assert.equal(count("schemes"), before.schemes + 1);
+});
+
+test("seed hygiene: scheme ids are unique and stable across state codes", () => {
+  const db = seededDb();
+  const rows = db
+    .prepare("SELECT id, state_code FROM schemes")
+    .all() as unknown as Array<{ id: string; state_code: string }>;
+  const ids = rows.map((r) => r.id);
+  assert.equal(new Set(ids).size, ids.length, "duplicate scheme ids in DB");
+  const stateById = new Map<string, Set<string>>();
+  for (const row of rows) {
+    const states = stateById.get(row.id) ?? new Set<string>();
+    states.add(row.state_code);
+    stateById.set(row.id, states);
+  }
+  for (const [id, states] of stateById) {
+    assert.equal(states.size, 1, `${id} spans multiple state codes`);
+  }
+
+  // Text-level: the seed must not define more scheme tuples than rows
+  // in the DB (INSERT OR REPLACE would silently collapse duplicates).
+  const seedText = readRepoFile("db/seed.sql");
+  const tupleRe = /^ {2}\('([a-z0-9-]+)',/gm;
+  const allIds = [...seedText.matchAll(tupleRe)].map((m) => m[1]);
+  const rulesStart = seedText.indexOf("INSERT OR REPLACE INTO govt_rules");
+  const rulesEnd = seedText.indexOf(";", rulesStart);
+  const ruleIds = new Set(
+    [...seedText.slice(rulesStart, rulesEnd).matchAll(new RegExp(tupleRe.source, "gm"))].map(
+      (m) => m[1],
+    ),
+  );
+  const schemeIds = allIds.filter((id) => !ruleIds.has(id));
+  assert.equal(schemeIds.length, rows.length, "seed tuples != DB rows (collapsed duplicates?)");
+  assert.equal(new Set(schemeIds).size, schemeIds.length, "duplicate ids in seed text");
+
+  // Each id is defined under exactly one state code in the seed text.
+  const pairRe =
+    /\('([a-z0-9-]+)',\s*'[^']*',\s*'[^']*',\s*'([a-z0-9-]+)',\s*'(?:farmers|families|students|women|seniors)'/g;
+  const seedStateById = new Map<string, string>();
+  for (const m of seedText.matchAll(pairRe)) {
+    const prev = seedStateById.get(m[1]);
+    assert.ok(prev === undefined || prev === m[2], `${m[1]} defined for ${prev} and ${m[2]}`);
+    seedStateById.set(m[1], m[2]);
+  }
+  assert.equal(seedStateById.size, rows.length);
+});
+
+test("a scraped batch upserted twice does not duplicate rows", () => {
+  const db = seededDb();
+  const countSchemes = (): number =>
+    (
+      db
+        .prepare("SELECT COUNT(*) AS n FROM schemes")
+        .get() as unknown as { n: number }
+    ).n;
+  const before = countSchemes();
+  const insert = db.prepare(
+    "INSERT OR REPLACE INTO schemes " +
+      "(id, name, description, state_code, target_group, benefit, how_to_apply, apply_url) " +
+      "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+  );
+  const batch = (suffix: string): unknown[][] => [
+    [`scrape-batch-1-${suffix}`, "Batch One", "d", "delhi", "families", "b", "a", "https://www.delhi.gov.in/apply/batch-one"],
+    [`scrape-batch-2-${suffix}`, "Batch Two", "d", "ladakh", "students", "b", "a", "https://www.ladakh.gov.in/apply/batch-two"],
+    [`scrape-batch-3-${suffix}`, "Batch Three", "d", "tamil-nadu", "women", "b", "a", "https://www.tn.gov.in/apply/batch-three"],
+  ];
+  for (const row of batch("v1")) insert.run(...(row as never[]));
+  assert.equal(countSchemes(), before + 3);
+
+  // Same ids again (next scrape run): REPLACE updates in place.
+  const renamed = batch("v1").map((row) => {
+    const copy = [...row];
+    copy[1] = `${String(copy[1])} Updated`;
+    return copy;
+  });
+  for (const row of renamed) insert.run(...(row as never[]));
+  assert.equal(countSchemes(), before + 3);
+  const updated = db
+    .prepare("SELECT name FROM schemes WHERE id = 'scrape-batch-1-v1'")
+    .get() as unknown as { name: string };
+  assert.equal(updated.name, "Batch One Updated");
+});
+
+/** Fake D1 that honours the state filter and GROUP BY counts. */
+function makeDatasetEnv(schemeRows: object[], ruleRows: object[]): Env {
+  const db = {
+    prepare(sql: string) {
+      let params: unknown[] = [];
+      const source = (
+        sql.includes("govt_rules") ? ruleRows : schemeRows
+      ) as Array<Record<string, unknown>>;
+      const statement = {
+        bind(...values: unknown[]) {
+          params = values;
+          return statement;
+        },
+        async all<T>() {
+          if (sql.includes("GROUP BY")) {
+            const counts = new Map<string, number>();
+            for (const row of source) {
+              const code = String(row.state_code);
+              counts.set(code, (counts.get(code) ?? 0) + 1);
+            }
+            const results = [...counts.entries()].map(([state_code, count]) => ({
+              state_code,
+              count,
+            }));
+            return { results: results as unknown as T[] };
+          }
+          const stateParam = params.find(
+            (p): p is string =>
+              typeof p === "string" &&
+              (STATE_CODES as readonly string[]).includes(p),
+          );
+          const rows = stateParam
+            ? source.filter((r) => r.state_code === stateParam)
+            : source;
+          return { results: rows as unknown as T[] };
+        },
+      };
+      return statement;
+    },
+  };
+  return { DB: db };
+}
+
+test("/api/states counts match per-state list endpoints", async () => {
+  const mkSchemes = (code: StateCode, n: number): object[] =>
+    Array.from({ length: n }, (_, i) =>
+      schemeRow({ id: `${code}-s${i}`, state_code: code }),
+    );
+  const mkRules = (code: StateCode, n: number): object[] =>
+    Array.from({ length: n }, (_, i) => ({
+      id: `${code}-r${i}`,
+      state_code: code,
+    }));
+  const env = makeDatasetEnv(
+    [
+      ...mkSchemes("delhi", 5),
+      ...mkSchemes("ladakh", 2),
+      ...mkSchemes("tamil-nadu", 5),
+      ...mkSchemes("up", 5),
+      ...mkSchemes("national", 2),
+    ],
+    [...mkRules("delhi", 1), ...mkRules("tamil-nadu", 2), ...mkRules("up", 2)],
+  );
+
+  const statesRes = await handleRequest(
+    new Request("http://localhost/api/states"),
+    env,
+  );
+  assert.equal(statesRes.status, 200);
+  const states = (await statesRes.json()) as StateSummary[];
+  const byCode = new Map(states.map((s) => [s.code, s]));
+
+  const sampled: StateCode[] = ["delhi", "ladakh", "tamil-nadu", "up"];
+  for (const code of sampled) {
+    const entry = byCode.get(code);
+    assert.ok(entry, code);
+    const schemesRes = await handleRequest(
+      new Request(`http://localhost/api/schemes?state=${code}`),
+      env,
+    );
+    assert.equal(schemesRes.status, 200, code);
+    assert.equal(
+      ((await schemesRes.json()) as Scheme[]).length,
+      entry.schemeCount,
+      `${code} schemeCount`,
+    );
+    const rulesRes = await handleRequest(
+      new Request(`http://localhost/api/rules?state=${code}`),
+      env,
+    );
+    assert.equal(rulesRes.status, 200, code);
+    assert.equal(
+      ((await rulesRes.json()) as unknown[]).length,
+      entry.ruleCount,
+      `${code} ruleCount`,
+    );
+  }
+});
+
+test("GET / advertises the states and apply endpoints", async () => {
+  const env = makeFakeEnv([]);
+  const res = await handleRequest(new Request("http://localhost/"), env);
+  assert.equal(res.status, 200);
+  const body = (await res.json()) as { endpoints: string[] };
+  assert.ok(body.endpoints.includes("GET /api/states"));
+  assert.ok(body.endpoints.includes("GET /api/apply/:id"));
 });
