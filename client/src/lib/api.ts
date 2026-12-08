@@ -200,23 +200,25 @@ export function normalizeScheme(value: unknown, index = 0): Scheme {
     ? rawApplyMode
     : 'unknown';
   const rawLinkStatus = nullableStringValue(record.linkStatus ?? record.link_status);
-  const linkStatus = rawLinkStatus === 'ok' || rawLinkStatus === 'redirected' || rawLinkStatus === 'stale' || rawLinkStatus === 'dead' || rawLinkStatus === 'unchecked'
+  const normalizedLinkStatus = normalizeLinkStatus(rawLinkStatus);
+  const linkStatus: Exclude<SchemeLinkStatus, 'current'> = rawLinkStatus === 'ok' || rawLinkStatus === 'redirected' || rawLinkStatus === 'unchecked'
     ? rawLinkStatus
-    : 'unchecked';
+    : rawLinkStatus === 'stale' || rawLinkStatus === 'dead'
+      ? rawLinkStatus
+      : normalizedLinkStatus === 'current'
+        ? 'ok'
+        : 'unchecked';
   const rawApplySteps = parseArrayField(record.applySteps ?? record.apply_steps);
   const applySteps = rawApplySteps
     .filter((step): step is string => typeof step === 'string' && Boolean(step.trim()))
     .map((step) => step.trim())
     .slice(0, 6);
   const rawPrefillSchema = parseArrayField(record.prefillSchema ?? record.prefill_schema);
-  const profileFields: ProfileField[] = ['stateCode', 'age', 'annualIncomeInr', 'occupation', 'gender'];
-  const prefillSchema = rawPrefillSchema.flatMap((entry) => {
+  const prefillSchema = normalizePrefillSchema(rawPrefillSchema.flatMap((entry) => {
     if (!isRecord(entry)) return [];
-    const field = nullableStringValue(entry.field);
     const param = nullableStringValue(entry.param) ?? nullableStringValue(entry.parameter);
-    if (!field || !param || !profileFields.includes(field as ProfileField)) return [];
-    return [{ field: field as ProfileField, param, parameter: param }];
-  });
+    return param ? [{ field: entry.field, parameter: param }] : [];
+  }))?.map((entry) => ({ field: entry.field, param: entry.parameter, parameter: entry.parameter })) ?? [];
   const genderValue = record.gender;
   const howToApply = canonicalOrFallbackString(record, 'howToApply', ['how_to_apply', 'applicationProcess', 'application_process']) || 'See official portal';
 
