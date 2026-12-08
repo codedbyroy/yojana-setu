@@ -37,6 +37,22 @@ export type Occupation =
 /** Gender reported by a user when checking eligibility. */
 export type Gender = "male" | "female" | "other";
 
+/** How an application for a scheme is submitted. */
+export type ApplyMode = "online" | "csc" | "offline" | "unknown";
+
+/** Health of a scheme's outbound links, as last checked. */
+export type LinkStatus = "ok" | "redirected" | "stale" | "dead" | "unchecked";
+
+/**
+ * One officially supported prefill parameter for an application form,
+ * mapping a form field to a query parameter name. Only set when the
+ * official application page supports it.
+ */
+export interface PrefillField {
+  field: string;
+  param: string;
+}
+
 /** Every valid `StateCode`, for runtime validation of API input. */
 export const STATE_CODES: readonly StateCode[] = [
   "national",
@@ -70,6 +86,23 @@ export const OCCUPATIONS: readonly Occupation[] = [
 /** Every valid `Gender`, for runtime validation of API input. */
 export const GENDERS: readonly Gender[] = ["male", "female", "other"];
 
+/** Every valid `ApplyMode`, for runtime validation of stored data. */
+export const APPLY_MODES: readonly ApplyMode[] = [
+  "online",
+  "csc",
+  "offline",
+  "unknown",
+];
+
+/** Every valid `LinkStatus`, for runtime validation of stored data. */
+export const LINK_STATUSES: readonly LinkStatus[] = [
+  "ok",
+  "redirected",
+  "stale",
+  "dead",
+  "unchecked",
+];
+
 export function isStateCode(value: unknown): value is StateCode {
   return (
     typeof value === "string" &&
@@ -98,6 +131,20 @@ export function isGender(value: unknown): value is Gender {
   );
 }
 
+export function isApplyMode(value: unknown): value is ApplyMode {
+  return (
+    typeof value === "string" &&
+    (APPLY_MODES as readonly string[]).includes(value)
+  );
+}
+
+export function isLinkStatus(value: unknown): value is LinkStatus {
+  return (
+    typeof value === "string" &&
+    (LINK_STATUSES as readonly string[]).includes(value)
+  );
+}
+
 /**
  * A government welfare scheme listed on YojanaSetu.
  *
@@ -120,7 +167,32 @@ export interface Scheme {
   documents: string[];
   /** How to apply, in plain language. */
   howToApply: string;
-  /** Official application / information page, if known. */
+  /** Canonical (information) page for this scheme, if known. */
+  schemeUrl: string | null;
+  /** Where the application starts, if known. `null` when absent or dead. */
+  applyUrl: string | null;
+  /** How the application is submitted. */
+  applyMode: ApplyMode;
+  /** Ordered plain-language steps to apply. */
+  applySteps: string[];
+  /** Official helpline number, if known. */
+  helpline: string | null;
+  /** ISO date the outbound links were last checked, if ever. */
+  linkCheckedAt: string | null;
+  /** Health of the outbound links, as last checked. */
+  linkStatus: LinkStatus;
+  /**
+   * True when the links have not been checked within 45 days (or
+   * never). Computed by the API on every response; not stored.
+   */
+  linkStale: boolean;
+  /** Officially supported form prefill parameters, if any. */
+  prefillSchema?: PrefillField[];
+  /**
+   * @deprecated Use `applyUrl ?? schemeUrl`. Kept as a backwards-
+   * compatible alias so existing clients keep working; the API
+   * always sets it to `applyUrl ?? schemeUrl`.
+   */
   officialUrl: string | null;
   minAge: number | null;
   maxAge: number | null;
