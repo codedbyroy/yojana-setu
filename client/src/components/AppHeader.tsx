@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { ArrowRight, Menu, Type, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, Menu, Moon, Sun, Type, X } from 'lucide-react';
 import { AppLink } from '../lib/router';
 import { applyTextScale, readTextScale, type TextScale } from '../lib/textScale';
+import { applyTheme, readTheme, toggleTheme, watchSystemTheme, type Theme } from '../lib/theme';
 import type { OpenEligibility } from '../types';
 
 interface AppHeaderProps {
@@ -18,6 +19,13 @@ const SCALES: { id: TextScale; label: string; title: string }[] = [
 export function AppHeader({ onCheckEligibility, currentPath }: AppHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scale, setScale] = useState<TextScale>(readTextScale);
+  const [theme, setTheme] = useState<Theme>(readTheme);
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
+  useEffect(() => watchSystemTheme(setTheme), []);
   const isStateRoute = currentPath.startsWith('/state/');
 
   function closeMenu() {
@@ -41,6 +49,21 @@ export function AppHeader({ onCheckEligibility, currentPath }: AppHeaderProps) {
         </AppLink>
 
         <div className="header-tools">
+          <button
+            className="theme-toggle"
+            type="button"
+            aria-pressed={theme === 'dark'}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            onClick={() => setTheme(toggleTheme(theme))}
+          >
+            {theme === 'dark' ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
+            <span className="theme-toggle__copy">
+              {theme === 'dark' ? 'Light' : 'Dark'}
+              <small>{theme === 'dark' ? 'हल्का रंग' : 'गहरा रंग'}</small>
+            </span>
+          </button>
+
           <div className="text-size" role="group" aria-label="Text size">
             <Type size={18} aria-hidden="true" />
             {SCALES.map((option, index) => (

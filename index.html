@@ -6,9 +6,23 @@
     <meta name="theme-color" content="#0b5c3b" />
     <meta name="description" content="Find Indian government schemes in plain language, check your eligibility in one minute, and go straight to the official application page." />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script>
+      // Apply the saved (or system) theme before first paint so the page never flashes.
+      (function () {
+        try {
+          var stored = localStorage.getItem('yojanasetu.theme');
+          var theme = stored === 'light' || stored === 'dark'
+            ? stored
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (error) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
     <title>YojanaSetu — Government schemes, explained simply</title>
-    <script type="module" crossorigin src="/yojana-setu/assets/index-BrwC9u1j.js"></script>
-    <link rel="stylesheet" crossorigin href="/yojana-setu/assets/index-Ce-ZibCW.css">
+    <script type="module" crossorigin src="/yojana-setu/assets/index-BOuej5uY.js"></script>
+    <link rel="stylesheet" crossorigin href="/yojana-setu/assets/index-C_oIGksV.css">
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>

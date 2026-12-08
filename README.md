@@ -49,6 +49,7 @@ behaviour for the public static site, not an error state.
 | Schemes | 110 in the bundled snapshot (`data/schemes.json`) — at least 2 state-specific per jurisdiction, 10 central |
 | Government rules/updates | 45 (`data/rules.json`) — at least one per state or UT |
 | State picker | Grouped by region, searchable in English and Hindi |
+| Theme | Light and dark, saved per device, system preference by default |
 | Languages | English (primary) with Hindi sub-labels on every primary action |
 | Eligibility inputs | state or UT, target group, age, annual income, occupation (optional), gender (optional) |
 | Result states | eligible matches, ineligible schemes **with reasons**, empty state, error state |
@@ -68,6 +69,12 @@ app says so on every page.
 These are enforced in `client/src/styles.css`; please keep them when changing the UI.
 
 - Root font size 18px, scalable to 20px / 22px by the **A / A / A** control in the header (persisted in `localStorage`).
+- **Light and dark mode** from one pill in the header. The choice is saved in `localStorage`
+  (`yojanasetu.theme`); with no saved choice the page follows the operating system
+  (`prefers-color-scheme`) and keeps following it live if the OS flips. An inline script in
+  `index.html` sets the theme before first paint, so there is no white flash on a dark phone.
+  Both palettes are token-only — one `html[data-theme='dark']` block re-points every colour, so
+  new components inherit dark mode automatically.
 - Nothing below 0.85rem; body copy ≥ 19px; headings 42–76px.
 - Contrast ≥ 4.5:1 for body text (`#10221A` on `#FAFAF6`), ≥ 3:1 for borders and icons.
 - Tap targets ≥ 56px; inputs 76px tall.
@@ -92,8 +99,12 @@ DEPLOY.md          Pages setup, rebuild steps, Cloudflare Worker/D1 path
 ## Tests
 
 ```bash
-node --test tests/*.test.mjs   # data integrity + build artefact checks, no dependencies
+node --test tests/*.test.mjs   # 50 checks: data integrity, jurisdictions, build artefacts,
+                               # and WCAG-AA contrast for both themes; no dependencies
 ```
+
+The theme tests parse `client/src/styles.css` and fail if a colour token is missing from the dark
+block or if any text pair drops below 4.5:1 (focus rings below 3:1).
 
 CI (`.github/workflows/gate.yml`) runs `cd client && npm ci && npm run build` and these tests
 before deploying. There is no `|| true` anywhere in the gate.
