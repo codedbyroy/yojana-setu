@@ -4,10 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "echo \"Add vitest tests\" && exit 0",
-    "build": "tsc --noEmit"
+    "dev": "wrangler dev",
+    "build": "tsc --noEmit && wrangler deploy --dry-run --outdir dist/worker",
+    "test": "node --experimental-strip-types --test worker/index.test.ts server/scrapers/utils.test.ts",
+    "scrape": "node --experimental-strip-types server/scrapers/run.ts",
+    "scrape:sql": "node --experimental-strip-types server/scrapers/to-sql.ts"
   },
   "devDependencies": {
-    "typescript": "^5.7.3"
+    "@cloudflare/workers-types": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.3",
+    "wrangler": "^4.0.0"
   }
 }

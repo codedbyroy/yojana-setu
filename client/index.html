@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b5c3b" />
+    <meta name="description" content="Find Indian government schemes in plain language, check your eligibility in one minute, and go straight to the official application page." />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script>
+      // Apply the saved (or system) theme before first paint so the page never flashes.
+      (function () {
+        try {
+          var stored = localStorage.getItem('yojanasetu.theme');
+          var theme = stored === 'light' || stored === 'dark'
+            ? stored
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (error) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+    <title>YojanaSetu — Government schemes, explained simply</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div id="root"></div>
+    <noscript>
+      <div class="noscript">
+        <h1>YojanaSetu</h1>
+        <p>This site needs JavaScript to show schemes and check eligibility.</p>
+        <p>कृपया अपने ब्राउज़र में JavaScript चालू करें, फिर पेज दोबारा खोलें।</p>
+        <p>You can also visit <a href="https://www.myscheme.gov.in/">myscheme.gov.in</a> directly.</p>
+      </div>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

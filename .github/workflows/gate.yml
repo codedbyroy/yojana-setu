@@ -1,15 +1,74 @@
 name: CI Gate
+
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+# Both Worker and client suites are required; no failure masking.
 jobs:
   gate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npm ci || true
-      - run: npm test
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Test and build Worker/API
+        run: |
+          npm test
+          npm run build
+
+      - name: Install client dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Type-check and build client
+        working-directory: client
+        run: npm run build
+
+      - name: Data and client regression tests
+        run: node --experimental-strip-types --test tests/*.test.mjs
+
+      - name: Verify committed site is in sync with the built client
+        run: |
+          diff -q client/dist/index.html index.html
+          diff -r client/dist/data data
+          test -f 404.html
+
+  deploy-pages:
+    needs: gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp -r index.html 404.html favicon.svg assets data .nojekyll _site/
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
