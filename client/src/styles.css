@@ -680,7 +680,8 @@ button { color: inherit; cursor: pointer; }
 
 
 @media (max-width: 380px) {
-  /* Keep the wizard CTA label and arrow inside the button at the largest text scale. */
+  /* Preserve comfortable text size while giving the wizard CTA more inner width on tiny phones. */
+  .wizard-footer { padding-inline: 0.7rem; }
   .wizard-footer .button { gap: 0.25rem; }
 
   /* 320–360px phones: keep the monogram and card padding from squeezing the state name. */
