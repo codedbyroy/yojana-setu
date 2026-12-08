@@ -428,3 +428,61 @@ VALUES
    'Madhya Pradesh has linked farmer benefits with Samagra ID seeding and e-KYC. Farmers are advised to ensure their PM-KISAN registration is seeded with their Samagra ID and Aadhaar, and to complete e-KYC at a CSC or through the mobile app to avoid delays in central and state instalments.',
    'mp', 'agriculture', '2025-01-01',
    'https://mp.gov.in', '2026-07-14 09:00:00', '2026-10-26 09:00:00');
+
+-- ---------------------------------------------------------------------
+-- Deep links (migration 0002): backfill scheme_url from official_url,
+-- then give the state flagships (and PM-KISAN) a real deep apply URL
+-- so the client can be built and demoed before the live scrape lands.
+-- link_checked_at is the date these links were last verified.
+-- ---------------------------------------------------------------------
+
+UPDATE schemes SET scheme_url = official_url WHERE scheme_url IS NULL;
+
+UPDATE schemes
+SET apply_url = 'https://pmkisan.gov.in/registrationformnew.aspx',
+    apply_mode = 'online',
+    apply_steps = '["Open the PM-KISAN new farmer registration page", "Enter Aadhaar number and land details", "Submit the form and complete e-KYC"]',
+    helpline = '155261',
+    link_checked_at = '2026-12-01',
+    link_status = 'ok'
+WHERE id = 'pm-kisan';
+
+UPDATE schemes
+SET apply_url = 'https://medhasoft.bih.nic.in/',
+    apply_mode = 'online',
+    apply_steps = '["Open the MedhaSoft student portal", "Register and fill the Student Credit Card form", "Submit documents at the DRCC or bank branch"]',
+    link_checked_at = '2026-12-01',
+    link_status = 'ok'
+WHERE id = 'bihar-student-credit-card';
+
+UPDATE schemes
+SET apply_url = 'https://ladkibahin.maharashtra.gov.in/',
+    apply_mode = 'online',
+    apply_steps = '["Open the Ladki Bahin portal", "Fill the application with Aadhaar-linked bank details", "Submit income proof with the form"]',
+    link_checked_at = '2026-12-01',
+    link_status = 'ok'
+WHERE id = 'maharashtra-ladki-bahin';
+
+UPDATE schemes
+SET apply_url = 'https://cmladlibehna.mp.gov.in/',
+    apply_mode = 'online',
+    apply_steps = '["Open the Ladli Behna portal", "Fill the form with Samagra ID and bank details", "Complete Aadhaar e-KYC to finish"]',
+    link_checked_at = '2026-12-01',
+    link_status = 'ok'
+WHERE id = 'mp-ladli-behna';
+
+UPDATE schemes
+SET apply_url = 'https://scholarship.up.gov.in/',
+    apply_mode = 'online',
+    apply_steps = '["Open the UP Scholarship portal and fill the online form", "Lock the form and take a printout", "Submit the printout with documents to your institution"]',
+    link_checked_at = '2026-12-01',
+    link_status = 'ok'
+WHERE id = 'up-post-matric-scholarship';
+
+UPDATE schemes
+SET apply_url = 'https://sje.rajasthan.gov.in/',
+    apply_mode = 'online',
+    apply_steps = '["Open the Social Justice department portal", "Apply for the Anuprati Coaching Yojana when applications open", "Upload income and marksheet documents"]',
+    link_checked_at = '2026-12-01',
+    link_status = 'ok'
+WHERE id = 'rajasthan-anuprati-coaching';
