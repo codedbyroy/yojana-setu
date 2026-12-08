@@ -69,6 +69,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const requestController = useRef<AbortController | null>(null);
+  const modalRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!open) {
@@ -92,16 +93,54 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
   useEffect(() => {
     if (!open) return;
     const previousOverflow = document.body.style.overflow;
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const modal = modalRef.current;
+    const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
     document.body.style.overflow = 'hidden';
+
+    // Move focus into the dialog as soon as it is mounted. The close button is first in
+    // DOM order and has an accessible name, so keyboard and screen-reader users start in
+    // a predictable place without skipping the questions.
+    modal?.querySelector<HTMLElement>('.wizard-close')?.focus();
+
+    const getFocusable = () => Array.from(modal?.querySelectorAll<HTMLElement>(focusableSelector) ?? [])
+      .filter((element) => element.getClientRects().length > 0 && element.getAttribute('aria-hidden') !== 'true');
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = getFocusable();
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) {
+        event.preventDefault();
+        modal?.focus();
+        return;
+      }
+      const focusOutsideDialog = !modal?.contains(document.activeElement);
+      if (event.shiftKey && (document.activeElement === first || focusOutsideDialog)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || focusOutsideDialog)) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      const visibleFallback = Array.from(document.querySelectorAll<HTMLElement>(
+        '.mobile-menu-button, .header-cta, .hero__actions button',
+      )).find((element) => element.getClientRects().length > 0);
+      const returnFocus = previouslyFocused?.isConnected && previouslyFocused.getClientRects().length > 0
+        ? previouslyFocused
+        : visibleFallback;
+      returnFocus?.focus();
     };
-  }, [open, loading, onClose]);
+  }, [open, onClose]);
 
   const visibleStates = useMemo(() => {
     const needle = stateQuery.trim().toLowerCase();
@@ -167,7 +206,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
 
   return (
     <div className="wizard-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <section className="wizard-modal" role="dialog" aria-modal="true" aria-labelledby="wizard-title">
+      <section className="wizard-modal" ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="wizard-title">
         <div className="wizard-modal__header">
           <div>
             <p className="wizard-kicker">Step {step} of 3</p>

@@ -102,21 +102,23 @@ DEPLOY.md          Pages setup, rebuild steps, Cloudflare Worker/D1 path
 
 ```bash
 node --experimental-strip-types --test tests/*.test.mjs
-# 83 checks: data integrity, jurisdictions, build artefacts, WCAG-AA text and control-boundary
+# 85 checks: data integrity, jurisdictions, build artefacts, WCAG-AA text and control-boundary
 # contrast for both themes, Hindi names/search/apply-label behaviour, per-feed failure notices,
-# sticky-header offsets, narrow-screen layout guards, deep links and wizard error handling; no dependencies
+# sticky-header offsets, narrow-screen layout guards, deep links, root TSX config and wizard focus/error handling; no dependencies
 
 # Browser-level responsive checks (after `npm run build`):
 cd client && npx playwright install chromium && npm run test:browser
-# 20 Chromium checks: wizard footer and cold #states links at 320/360/390px × three text sizes,
-# plus keyboard focus visibility on the State selector in both themes.
+# 21 Chromium checks: wizard focus containment, State selector focus visibility in both themes,
+# plus wizard footer and cold #states links at 320/360/390px × three text sizes.
 ```
 
 The theme tests parse `client/src/styles.css` and fail if a colour token is missing from the dark
 block or if any text pair drops below 4.5:1 (focus rings below 3:1).
 
 CI (`.github/workflows/gate.yml`) runs `cd client && npm ci && npm run build` and these tests
-before deploying. There is no `|| true` anywhere in the gate.
+before deploying. The root `npm run build` is a TypeScript check (React JSX is enabled in the root
+config); the production bundle is built from `client/`. Root `npm test` remains the scaffold
+placeholder. There is no `|| true` anywhere in the gate.
 
 ---
 

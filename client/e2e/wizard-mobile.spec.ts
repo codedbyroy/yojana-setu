@@ -7,6 +7,43 @@ const scales = [
   { id: 'xlarge', title: 'Largest text size' },
 ] as const;
 
+test('eligibility dialog moves, contains, and restores keyboard focus', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('./');
+  const trigger = page.getByRole('button', { name: /Check my eligibility/ });
+  const dialog = page.getByRole('dialog');
+  const close = dialog.getByRole('button', { name: 'Close' });
+
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeVisible();
+  await expect(close).toBeFocused();
+
+  // The last enabled action must wrap forward to the first one, not escape behind the scrim.
+  await dialog.evaluate((node) => {
+    const focusables = Array.from(node.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    )).filter((element) => element.getClientRects().length > 0);
+    focusables.at(-1)?.focus();
+  });
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  // The drawer launcher is hidden when the drawer closes; return to the visible menu toggle.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const menu = page.getByRole('button', { name: 'Open navigation menu' });
+  await menu.click();
+  await page.getByRole('button', { name: 'Check eligibility' }).click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(menu).toBeFocused();
+});
+
 for (const theme of ['light', 'dark'] as const) {
   test(`State selector shows a visible keyboard focus ring in ${theme} mode`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -55,9 +92,10 @@ for (const width of widths) {
 
       await page.getByRole('button', { name: 'Open navigation menu' }).click();
       await page.getByRole('button', { name: 'Check eligibility' }).click();
-      await page.getByRole('button', { name: /Karnataka/ }).click();
-      await page.getByRole('button', { name: /Families/ }).click();
-      await page.getByRole('button', { name: /^Continue/ }).click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByRole('button', { name: /Karnataka/ }).click();
+      await dialog.getByRole('button', { name: /Families/ }).click();
+      await dialog.getByRole('button', { name: /^Continue/ }).click();
       await page.getByLabel(/How old are you/).fill('35');
       await page.getByLabel(/Yearly family income/).fill('300000');
 

@@ -173,6 +173,23 @@ test('long state names cannot widen the page at 320px or largest text', () => {
   assert.match(chipGrid, /minmax\(min\(100%, 8\.5rem\), 1fr\)/);
 });
 
+test('root TypeScript configuration supports the included React TSX sources', () => {
+  const rootTsconfig = JSON.parse(read('tsconfig.json'));
+  assert.equal(rootTsconfig.compilerOptions.jsx, 'react-jsx');
+});
+
+test('the eligibility dialog moves, traps, and restores keyboard focus', () => {
+  assert.match(wizard, /modalRef = useRef<HTMLElement>\(null\)/);
+  assert.match(wizard, /modal\?\.querySelector<HTMLElement>\('\.wizard-close'\)\?\.focus\(\)/);
+  assert.match(wizard, /event\.key !== 'Tab'/);
+  assert.match(wizard, /focusOutsideDialog/);
+  assert.match(wizard, /last\.focus\(\)/);
+  assert.match(wizard, /first\.focus\(\)/);
+  assert.match(wizard, /previouslyFocused\?\.isConnected && previouslyFocused\.getClientRects\(\)\.length > 0/);
+  assert.match(wizard, /visibleFallback/);
+  assert.match(wizard, /returnFocus\?\.focus\(\)/);
+});
+
 test('the state selector exposes a visible focus-within ring', () => {
   assert.match(css, /\.state-select:focus-within \{[^}]*border-color: var\(--focus\);[^}]*outline: 3px solid var\(--focus\);[^}]*outline-offset: 3px;/s);
   assert.match(css, /\.state-select select:focus \{ outline: none; \}/);
