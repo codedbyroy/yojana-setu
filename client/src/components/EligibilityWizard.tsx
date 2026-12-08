@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -58,6 +58,7 @@ const EMPTY_RESULT: EligibilityResult = { eligible: [], ineligible: [] };
 export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardProps) {
   const [step, setStep] = useState<Step>(1);
   const [stateCode, setStateCode] = useState<StateCode | ''>('');
+  const [stateQuery, setStateQuery] = useState('');
   const [targetGroup, setTargetGroup] = useState<TargetGroup | ''>('');
   const [age, setAge] = useState('');
   const [income, setIncome] = useState('');
@@ -100,6 +101,20 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [open, loading, onClose]);
+
+  const visibleStates = useMemo(() => {
+    const needle = stateQuery.trim().toLowerCase();
+    if (!needle) return STATES;
+    return STATES.filter((state) => {
+      const hindi = STATE_LOCAL_NAME[state.id] ?? '';
+      return (
+        state.name.toLowerCase().includes(needle) ||
+        state.abbreviation.toLowerCase().includes(needle) ||
+        state.id.includes(needle) ||
+        hindi.includes(stateQuery.trim())
+      );
+    });
+  }, [stateQuery]);
 
   if (!open) return null;
 
@@ -147,6 +162,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
     setError('');
   }
 
+
   return (
     <div className="wizard-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <section className="wizard-modal" role="dialog" aria-modal="true" aria-labelledby="wizard-title">
@@ -185,7 +201,16 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
             <div className="wizard-step">
               <fieldset className="wizard-question">
                 <legend>1. Choose your state<small>अपना राज्य चुनें</small></legend>
-                <div className="wizard-state-grid">
+                <label className="wizard-state-search">
+                  <span className="sr-only">Search for your state or union territory</span>
+                  <input
+                    type="search"
+                    value={stateQuery}
+                    onChange={(event) => setStateQuery(event.target.value)}
+                    placeholder="Type your state or UT · अपना राज्य लिखें"
+                  />
+                </label>
+                <div className="wizard-state-grid wizard-state-grid--scroll">
                   <button
                     className={`wizard-state-option${stateCode === 'national' ? ' is-selected' : ''}`}
                     type="button"
@@ -196,7 +221,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
                     <span className="wizard-state-option__name">All India<small>पूरा भारत</small></span>
                     {stateCode === 'national' && <span className="wizard-option-check"><Check size={20} /></span>}
                   </button>
-                  {STATES.map((option) => (
+                  {visibleStates.map((option) => (
                     <button
                       className={`wizard-state-option${stateCode === option.id ? ' is-selected' : ''}`}
                       type="button"

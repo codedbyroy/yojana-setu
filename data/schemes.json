@@ -1,1 +1,3147 @@
-[{"id":"mp-ladli-behna","name":"Mukhyamantri Ladli Behna Yojana (MP)","description":"Monthly assistance to married women for nutrition, health and financial independence.","stateCode":"mp","targetGroup":"women","benefit":"₹1,250 per month","eligibility":["Married woman aged 23 to 60 years","Resident of Madhya Pradesh","Annual family income up to ₹2.5 lakh","Not an income-tax payer"],"documents":["Aadhaar card linked with Samagra ID","Samagra ID","Bank account linked with Aadhaar","Income certificate"],"howToApply":"Apply on the Ladli Behna portal or at the nearest camp / panchayat office.","officialUrl":"https://cmladlibehna.mp.gov.in","minAge":23,"maxAge":60,"maxAnnualIncomeInr":250000,"requiresFarmer":false,"gender":"female","createdAt":"2026-06-01 09:00:00","updatedAt":"2026-11-14 09:00:00"},{"id":"maharashtra-ladki-bahin","name":"Mukhyamantri Ladki Bahin Yojana (Maharashtra)","description":"Monthly financial assistance to eligible women for their nutritional and health needs and household expenses.","stateCode":"maharashtra","targetGroup":"women","benefit":"₹1,500 per month","eligibility":["Woman aged 21 to 65 years","Resident of Maharashtra","Annual family income up to ₹2.5 lakh","Not a taxpayer and not receiving a comparable government benefit"],"documents":["Aadhaar card","Income certificate or yellow ration card","Bank account linked with Aadhaar","Domicile proof"],"howToApply":"Apply on the Ladki Bahin portal or through the Anganwadi centre / setu office.","officialUrl":"https://ladkibahin.maharashtra.gov.in","minAge":21,"maxAge":65,"maxAnnualIncomeInr":250000,"requiresFarmer":false,"gender":"female","createdAt":"2026-04-01 09:00:00","updatedAt":"2026-11-12 09:00:00"},{"id":"pm-jay-ayushman","name":"Ayushman Bharat PM-JAY","description":"Cashless health cover for hospitalisation at empanelled public and private hospitals.","stateCode":"national","targetGroup":"families","benefit":"₹5 lakh health cover per family per year on a family floater basis","eligibility":["Families identified under SECC 2011 deprivation and occupational criteria","No cap on family size or age"],"documents":["Aadhaar card","Ration card or family ID","Mobile number linked with Aadhaar"],"howToApply":"Check eligibility on the portal, complete Aadhaar-based e-KYC and download the Ayushman card.","officialUrl":"https://pmjay.gov.in","minAge":null,"maxAge":null,"maxAnnualIncomeInr":null,"requiresFarmer":false,"gender":null,"createdAt":"2026-01-05 09:00:00","updatedAt":"2026-11-10 09:00:00"},{"id":"up-post-matric-scholarship","name":"UP Post-Matric Scholarship","description":"Scholarship and fee reimbursement for students studying after Class 10 in recognised institutions in Uttar Pradesh.","stateCode":"up","targetGroup":"students","benefit":"Tuition fee reimbursement plus maintenance allowance based on course and category","eligibility":["Domicile of Uttar Pradesh","Enrolled in a recognised post-matric course","Annual family income within the category-wise limit (up to ₹2 lakh for general category)"],"documents":["Aadhaar card","Income and caste certificate","Previous year marksheet","Fee receipt and bank details"],"howToApply":"Fill the online form on the UP Scholarship portal, submit the hard copy to the institution and keep the printout.","officialUrl":"https://scholarship.up.gov.in","minAge":15,"maxAge":30,"maxAnnualIncomeInr":200000,"requiresFarmer":false,"gender":null,"createdAt":"2026-02-02 09:00:00","updatedAt":"2026-11-08 09:00:00"},{"id":"rajasthan-chiranjeevi-bima","name":"Mukhyamantri Chiranjeevi Swasthya Bima Yojana (Rajasthan)","description":"Cashless health insurance for families of Rajasthan at empanelled hospitals.","stateCode":"rajasthan","targetGroup":"families","benefit":"₹25 lakh cashless health cover per family per year","eligibility":["All families of Rajasthan can enrol on payment of the prescribed premium","NFSA and SECC families are covered without premium"],"documents":["Aadhaar card","Ration card or Jan Aadhaar","Family details"],"howToApply":"Enrol on the Chiranjeevi portal or at an e-Mitra kiosk and receive the health card.","officialUrl":"https://chiranjeevi.rajasthan.gov.in","minAge":null,"maxAge":null,"maxAnnualIncomeInr":null,"requiresFarmer":false,"gender":null,"createdAt":"2026-05-01 09:00:00","updatedAt":"2026-11-06 09:00:00"},{"id":"bihar-student-credit-card","name":"Bihar Student Credit Card Yojana","description":"Education loan for students who have passed Class 12 to pursue higher or technical education.","stateCode":"bihar","targetGroup":"students","benefit":"Education loan up to ₹4 lakh at 1% simple interest","eligibility":["Resident of Bihar who has passed Class 10+2","Admitted to a recognised higher or technical course"],"documents":["Aadhaar card","Class 12 marksheet","Admission letter","Income certificate"],"howToApply":"Apply online, then visit the designated bank branch or DRCC with documents for loan sanction.","officialUrl":"https://state.bihar.gov.in","minAge":18,"maxAge":30,"maxAnnualIncomeInr":null,"requiresFarmer":false,"gender":null,"createdAt":"2026-03-01 09:00:00","updatedAt":"2026-11-05 09:00:00"},{"id":"pm-kisan","name":"PM-KISAN Samman Nidhi","description":"Income support for landholding farmer families, paid directly into bank accounts in three instalments every year.","stateCode":"national","targetGroup":"farmers","benefit":"₹6,000 per year in three instalments of ₹2,000","eligibility":["Landholding farmer families with cultivable land in their name","Bank account must be linked with Aadhaar and e-KYC completed"],"documents":["Aadhaar card","Land records (khata/khasra)","Bank account passbook"],"howToApply":"Register on the PM-KISAN portal or at a CSC with Aadhaar and land records, then complete e-KYC.","officialUrl":"https://pmkisan.gov.in","minAge":18,"maxAge":null,"maxAnnualIncomeInr":null,"requiresFarmer":true,"gender":null,"createdAt":"2026-01-05 09:00:00","updatedAt":"2026-11-02 09:00:00"},{"id":"maharashtra-post-matric-scholarship","name":"Post-Matric Scholarship (Maharashtra)","description":"Scholarship and fee support for students from eligible categories studying after Class 12 through MahaDBT.","stateCode":"maharashtra","targetGroup":"students","benefit":"Full tuition fee reimbursement plus maintenance allowance as per category norms","eligibility":["Domicile of Maharashtra","Enrolled in a recognised post-matric course","Annual family income up to ₹2.5 lakh"],"documents":["Aadhaar card","Caste and income certificates","Previous year marksheet","Fee receipt"],"howToApply":"Apply online on the MahaDBT portal and submit documents to the institution.","officialUrl":"https://mahadbt.maharashtra.gov.in","minAge":17,"maxAge":30,"maxAnnualIncomeInr":250000,"requiresFarmer":false,"gender":null,"createdAt":"2026-04-02 09:00:00","updatedAt":"2026-11-01 09:00:00"},{"id":"rajasthan-kisan-samman","name":"Mukhyamantri Kisan Samman Nidhi (Rajasthan)","description":"State income support for farmer families, paid in addition to PM-KISAN.","stateCode":"rajasthan","targetGroup":"farmers","benefit":"₹6,000 per year from the state, in addition to PM-KISAN assistance","eligibility":["Farmer family of Rajasthan","Registered under PM-KISAN with completed e-KYC"],"documents":["Aadhaar card","PM-KISAN registration number","Land records","Bank account details"],"howToApply":"State assistance is credited to eligible PM-KISAN beneficiaries; keep PM-KISAN e-KYC and land seeding updated.","officialUrl":"https://rajasthan.gov.in","minAge":18,"maxAge":null,"maxAnnualIncomeInr":null,"requiresFarmer":true,"gender":null,"createdAt":"2026-05-01 09:00:00","updatedAt":"2026-10-30 09:00:00"},{"id":"maharashtra-baliraja-vij","name":"Mukhyamantri Baliraja Mofat Veej Yojana (Maharashtra)","description":"Free electricity for agricultural pump connections, reducing the cost of irrigation for farmers.","stateCode":"maharashtra","targetGroup":"farmers","benefit":"Free electricity for agricultural pumps up to 7.5 HP","eligibility":["Farmer with an agricultural electricity connection in Maharashtra","Pump capacity up to 7.5 HP"],"documents":["Aadhaar card","Electricity bill or consumer number","Land records"],"howToApply":"No separate application is needed for most consumers; benefits are applied to the bill by the distribution company.","officialUrl":"https://www.mahadiscom.in","minAge":18,"maxAge":null,"maxAnnualIncomeInr":null,"requiresFarmer":true,"gender":null,"createdAt":"2026-04-01 09:00:00","updatedAt":"2026-10-28 09:00:00"},{"id":"mp-kisan-kalyan","name":"Mukhyamantri Kisan Kalyan Yojana (MP)","description":"State income support for farmers, paid in addition to PM-KISAN.","stateCode":"mp","targetGroup":"farmers","benefit":"₹2,000 per year from the state, in addition to PM-KISAN assistance","eligibility":["Farmer of Madhya Pradesh","Registered under PM-KISAN with completed e-KYC and Samagra seeding"],"documents":["Aadhaar card","Samagra ID","PM-KISAN registration number","Bank account details"],"howToApply":"State assistance is credited automatically to eligible PM-KISAN beneficiaries; keep Samagra e-KYC updated.","officialUrl":"https://mp.gov.in","minAge":18,"maxAge":null,"maxAnnualIncomeInr":null,"requiresFarmer":true,"gender":null,"createdAt":"2026-06-02 09:00:00","updatedAt":"2026-10-26 09:00:00"},{"id":"central-sector-scholarship","name":"Central Sector Scholarship for College and University Students","description":"Scholarship for meritorious students from lower-income families pursuing regular college or university education.","stateCode":"national","targetGroup":"students","benefit":"₹12,000 per year for graduate studies; higher amounts for postgraduate and professional courses","eligibility":["Passed Class 12 with 80th percentile or above","Annual family income up to ₹4.5 lakh","Regular full-time degree course"],"documents":["Class 12 marksheet","Income certificate","Aadhaar card","Bank account details"],"howToApply":"Apply online on the National Scholarship Portal during the application window.","officialUrl":"https://scholarships.gov.in","minAge":18,"maxAge":25,"maxAnnualIncomeInr":450000,"requiresFarmer":false,"gender":null,"createdAt":"2026-01-06 09:00:00","updatedAt":"2026-10-25 09:00:00"},{"id":"mp-ladli-laxmi","name":"Ladli Laxmi Yojana (MP)","description":"Assistance for the girl child from birth to higher education, to improve enrolment and delay early marriage.","stateCode":"mp","targetGroup":"women","benefit":"Total assistance of about ₹1.43 lakh in stage-wise instalments up to graduation","eligibility":["Girl child born in Madhya Pradesh","Family income within the prescribed limit","Girl must remain unmarried until 18 years for the final instalments"],"documents":["Birth certificate","Samagra ID of the girl child and parents","Aadhaar card","Bank account details"],"howToApply":"Register at the Anganwadi centre or women and child development office after the birth of the girl child.","officialUrl":"https://wcd.mp.gov.in","minAge":null,"maxAge":null,"maxAnnualIncomeInr":null,"requiresFarmer":false,"gender":"female","createdAt":"2026-06-01 09:00:00","updatedAt":"2026-10-22 09:00:00"},{"id":"up-kisan-durghatna","name":"Mukhyamantri Krishak Durghatna Kalyan Yojana (UP)","description":"Financial assistance to farmer families in case of death or disability caused by an accident during farming and related work.","stateCode":"up","targetGroup":"farmers","benefit":"₹5 lakh on accidental death; graded assistance for disability","eligibility":["Farmer family of Uttar Pradesh","Death or disability due to an accident during agricultural work"],"documents":["Aadhaar card","Land records","Post-mortem or disability certificate","FIR or accident report"],"howToApply":"File the claim with the district agriculture office within the prescribed time limit.","officialUrl":"https://up.gov.in","minAge":18,"maxAge":null,"maxAnnualIncomeInr":null,"requiresFarmer":true,"gender":null,"createdAt":"2026-02-01 09:00:00","updatedAt":"2026-10-20 09:00:00"},{"id":"pmay-gramin","name":"PM Awas Yojana – Gramin (PMAY-G)","description":"Assistance to build a pucca house for rural households living in kutcha or dilapidated houses.","stateCode":"national","targetGroup":"families","benefit":"Up to ₹1.20 lakh assistance for house construction (₹1.30 lakh in hilly states)","eligibility":["Rural household without a pucca house","Identified from SECC 2011 deprivation parameters","No adult member earning above the prescribed limits"],"documents":["Aadhaar card","MGNREGA job card","Bank account details","Affidavit of houselessness"],"howToApply":"Names are auto-selected from the permanent waitlist; beneficiaries receive an SMS and must register on the portal to receive instalments.","officialUrl":"https://pmayg.nic.in","minAge":null,"maxAge":null,"maxAnnualIncomeInr":null,"requiresFarmer":false,"gender":null,"createdAt":"2026-01-05 09:00:00","updatedAt":"2026-10-18 09:00:00"},{"id":"bihar-kanya-utthan","name":"Mukhyamantri Kanya Utthan Yojana (Bihar)","description":"Incentive for unmarried girls on passing graduation, to encourage higher education and delay marriage.","stateCode":"bihar","targetGroup":"women","benefit":"₹50,000 on graduation (paid in two instalments of ₹25,000)","eligibility":["Girl student passed graduation from a recognised university in Bihar","Unmarried at the time of application"],"documents":["Graduation certificate and marksheet","Aadhaar card","Bank account details"],"howToApply":"Apply on the education department portal after the graduation result is declared.","officialUrl":"https://state.bihar.gov.in","minAge":18,"maxAge":25,"maxAnnualIncomeInr":null,"requiresFarmer":false,"gender":"female","createdAt":"2026-03-01 09:00:00","updatedAt":"2026-10-15 09:00:00"},{"id":"rajasthan-anuprati-coaching","name":"Mukhyamantri Anuprati Coaching Yojana (Rajasthan)","description":"Free coaching for competitive examinations for meritorious students from weaker sections.","stateCode":"rajasthan","targetGroup":"students","benefit":"Free coaching for civil services, engineering, medical and other entrance examinations","eligibility":["Domicile of Rajasthan","Annual family income up to ₹8 lakh","Meets the merit criteria of the target examination"],"documents":["Aadhaar card","Income and caste certificates","Previous examination marksheet"],"howToApply":"Apply online on the social justice department portal when applications open.","officialUrl":"https://sje.rajasthan.gov.in","minAge":18,"maxAge":35,"maxAnnualIncomeInr":800000,"requiresFarmer":false,"gender":null,"createdAt":"2026-05-02 09:00:00","updatedAt":"2026-10-14 09:00:00"},{"id":"up-kanya-sumangala","name":"Mukhyamantri Kanya Sumangala Yojana (UP)","description":"Financial assistance for the girl child from birth through higher education, paid in instalments at key life stages.","stateCode":"up","targetGroup":"women","benefit":"₹15,000 total assistance in instalments from birth to graduation","eligibility":["Girl child born in Uttar Pradesh","Family annual income up to ₹3 lakh","Maximum two girl children per family"],"documents":["Birth certificate","Aadhaar card of the girl child and parents","Income certificate","Bank account details"],"howToApply":"Apply online on the Kanya Sumangala portal or through the block development office.","officialUrl":"https://mksy.up.gov.in","minAge":null,"maxAge":18,"maxAnnualIncomeInr":300000,"requiresFarmer":false,"gender":"female","createdAt":"2026-02-01 09:00:00","updatedAt":"2026-10-12 09:00:00"},{"id":"bihar-vridhjan-pension","name":"Mukhyamantri Vridhjan Pension Yojana (Bihar)","description":"Monthly old-age pension for senior citizens of Bihar.","stateCode":"bihar","targetGroup":"seniors","benefit":"₹400 per month for ages 60–79 and ₹500 per month for ages 80 and above","eligibility":["Age 60 years or above","Resident of Bihar","Not receiving any other government pension"],"documents":["Aadhaar card","Age proof","Bank account details"],"howToApply":"Apply online on the social security pension portal or at the panchayat/block office.","officialUrl":"https://www.sspmis.bihar.gov.in","minAge":60,"maxAge":null,"maxAnnualIncomeInr":null,"requiresFarmer":false,"gender":null,"createdAt":"2026-03-02 09:00:00","updatedAt":"2026-10-08 09:00:00"},{"id":"sukanya-samriddhi-yojana","name":"Sukanya Samriddhi Yojana","description":"Small-deposit savings scheme for the girl child, with attractive interest and tax benefits.","stateCode":"national","targetGroup":"women","benefit":"Deposits up to ₹1.5 lakh per year earn a high notified interest rate (currently 8.2% p.a.) until maturity","eligibility":["Girl child below 10 years of age at account opening","Only one account per girl child; maximum two accounts per family"],"documents":["Birth certificate of the girl child","Aadhaar and PAN of the parent or guardian","Address proof"],"howToApply":"Open the account at a post office or authorised bank branch with the birth certificate and parent KYC.","officialUrl":"https://www.indiapost.gov.in","minAge":null,"maxAge":10,"maxAnnualIncomeInr":null,"requiresFarmer":false,"gender":"female","createdAt":"2026-01-06 09:00:00","updatedAt":"2026-09-30 09:00:00"},{"id":"mp-medhavi-vidyarthi","name":"Mukhyamantri Medhavi Vidyarthi Yojana (MP)","description":"Free higher and professional education for meritorious students of Madhya Pradesh.","stateCode":"mp","targetGroup":"students","benefit":"Full tuition fee paid by the state for eligible courses in government and private institutions","eligibility":["Domicile of Madhya Pradesh","Secured the prescribed marks in Class 12 board examination","Family income within the prescribed limit"],"documents":["Class 12 marksheet","Income and domicile certificates","Admission letter","Aadhaar card"],"howToApply":"Apply on the state scholarship portal after Class 12 results and admission.","officialUrl":"https://mp.gov.in","minAge":17,"maxAge":25,"maxAnnualIncomeInr":null,"requiresFarmer":false,"gender":null,"createdAt":"2026-06-02 09:00:00","updatedAt":"2026-09-29 09:00:00"},{"id":"up-vidhwa-pension","name":"Destitute Widow Pension Yojana (UP)","description":"Monthly pension for destitute widows with no regular means of support.","stateCode":"up","targetGroup":"women","benefit":"₹1,000 per month pension paid quarterly through bank or post office","eligibility":["Widow aged 18 years or above","Resident of Uttar Pradesh","Not receiving another government pension"],"documents":["Aadhaar card","Death certificate of spouse","Income certificate","Bank account details"],"howToApply":"Apply online through the social welfare department portal or at the block office.","officialUrl":"https://up.gov.in","minAge":18,"maxAge":null,"maxAnnualIncomeInr":null,"requiresFarmer":false,"gender":"female","createdAt":"2026-02-02 09:00:00","updatedAt":"2026-09-28 09:00:00"},{"id":"rajasthan-vridhjan-pension","name":"Mukhyamantri Vridhjan Samman Pension Yojana (Rajasthan)","description":"Monthly social security pension for elderly citizens of Rajasthan.","stateCode":"rajasthan","targetGroup":"seniors","benefit":"Monthly pension of ₹750–₹1,000 depending on age, paid quarterly","eligibility":["Age 60 years or above","Resident of Rajasthan","Income within the limits prescribed by the state"],"documents":["Aadhaar card","Age proof","Income certificate","Bank account details"],"howToApply":"Apply on the state pension portal or through the nearest e-Mitra kiosk.","officialUrl":"https://sje.rajasthan.gov.in","minAge":60,"maxAge":null,"maxAnnualIncomeInr":null,"requiresFarmer":false,"gender":null,"createdAt":"2026-05-02 09:00:00","updatedAt":"2026-09-25 09:00:00"},{"id":"bihar-fasal-sahayata","name":"Bihar Rajya Fasal Sahayata Yojana","description":"Assistance to farmers for crop loss due to drought, flood and other natural calamities, without premium payment.","stateCode":"bihar","targetGroup":"farmers","benefit":"Up to ₹7,500 per hectare for crop loss, subject to the notified ceiling per farmer","eligibility":["Farmer with crop loss due to a notified natural calamity","Crop and land details recorded for the season"],"documents":["Aadhaar card","Land records","Bank account details"],"howToApply":"Register crop details on the agriculture portal before sowing and report damage after the calamity.","officialUrl":"https://agriculture.bihar.gov.in","minAge":18,"maxAge":null,"maxAnnualIncomeInr":null,"requiresFarmer":true,"gender":null,"createdAt":"2026-03-02 09:00:00","updatedAt":"2026-09-22 09:00:00"},{"id":"maharashtra-vayoshri","name":"Mukhyamantri Vayoshri Yojana (Maharashtra)","description":"Annual financial assistance to senior citizens for health and daily needs.","stateCode":"maharashtra","targetGroup":"seniors","benefit":"₹3,000 per year assistance","eligibility":["Age 65 years or above","Resident of Maharashtra","Beneficiary of the national food security or identified as eligible"],"documents":["Aadhaar card","Age proof","Ration card","Bank account details"],"howToApply":"Apply through the social welfare office or the designated camps in your district.","officialUrl":"https://maharashtra.gov.in","minAge":65,"maxAge":null,"maxAnnualIncomeInr":null,"requiresFarmer":false,"gender":null,"createdAt":"2026-04-02 09:00:00","updatedAt":"2026-09-18 09:00:00"},{"id":"rashtriya-vayoshri-yojana","name":"Rashtriya Vayoshri Yojana","description":"Free assistive living devices for senior citizens from BPL families who have age-related disabilities.","stateCode":"national","targetGroup":"seniors","benefit":"Free assistive devices such as walking sticks, hearing aids and spectacles based on assessed need","eligibility":["Age 60 years or above","Belongs to a BPL family","Age-related physical disability or weakness"],"documents":["Aadhaar card","BPL or income certificate","Disability assessment certificate"],"howToApply":"Apply through the implementing agency camps or the district social welfare office with the required certificates.","officialUrl":"https://socialjustice.gov.in","minAge":60,"maxAge":null,"maxAnnualIncomeInr":null,"requiresFarmer":false,"gender":null,"createdAt":"2026-01-06 09:00:00","updatedAt":"2026-09-15 09:00:00"}]
+[
+  {
+    "id": "an-fishermen-welfare",
+    "name": "Andaman and Nicobar Fishermen Welfare Scheme",
+    "description": "Support for registered fishing families in the islands, including assistance during the fishing ban period and help with boats and gear.",
+    "stateCode": "andaman-and-nicobar-islands",
+    "targetGroup": "families",
+    "benefit": "Seasonal assistance and gear support for fishing families",
+    "eligibility": [
+      "Registered fisherman or fishing family in the islands",
+      "Valid fishing licence",
+      "Resident of the Andaman and Nicobar Islands"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "Fishing licence",
+      "Boat or gear registration",
+      "Bank passbook"
+    ],
+    "howToApply": "Apply through the fisheries department office in Port Blair or your district.",
+    "officialUrl": "https://www.andaman.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "an-old-age-pension",
+    "name": "Andaman and Nicobar Old Age Pension",
+    "description": "Monthly pension for senior citizens in the Andaman and Nicobar Islands, paid by the social welfare department.",
+    "stateCode": "andaman-and-nicobar-islands",
+    "targetGroup": "seniors",
+    "benefit": "Monthly pension for senior citizens",
+    "eligibility": [
+      "Resident of the Andaman and Nicobar Islands",
+      "Aged 60 years or above",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "Age proof",
+      "Residence proof",
+      "Income certificate",
+      "Bank passbook"
+    ],
+    "howToApply": "Apply at the social welfare office in Port Blair or your island’s tehsil office.",
+    "officialUrl": "https://www.andaman.gov.in",
+    "minAge": 60,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "ch-old-age-pension",
+    "name": "Chandigarh Old Age Pension",
+    "description": "Monthly pension for senior citizens in Chandigarh under the social welfare department’s scheme.",
+    "stateCode": "chandigarh",
+    "targetGroup": "seniors",
+    "benefit": "Monthly pension for senior citizens",
+    "eligibility": [
+      "Resident of Chandigarh",
+      "Aged 60 years or above",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "Age proof",
+      "Residence proof",
+      "Income certificate",
+      "Bank passbook"
+    ],
+    "howToApply": "Apply at the Social Welfare Department office or through the Chandigarh e-governance portal.",
+    "officialUrl": "https://chandigarh.gov.in",
+    "minAge": 60,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "ch-scholarship",
+    "name": "Chandigarh Post-Matric Scholarship",
+    "description": "Scholarship support for students from Chandigarh studying after class 10 in recognised institutions.",
+    "stateCode": "chandigarh",
+    "targetGroup": "students",
+    "benefit": "Post-matric scholarship for eligible students",
+    "eligibility": [
+      "Student resident of Chandigarh",
+      "Studying after class 10",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "Admission receipt",
+      "Income certificate",
+      "Bank passbook in the student’s name"
+    ],
+    "howToApply": "Apply on the national scholarship portal; the education department verifies the application.",
+    "officialUrl": "https://chandigarh.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "dl-lakshmi",
+    "name": "Delhi Lakshmi Yojana (Delhi)",
+    "description": "A monthly payment to the eldest eligible woman in a family in Delhi, credited to a bank account or CBDC wallet, with part of it routed to a recurring deposit.",
+    "stateCode": "delhi",
+    "targetGroup": "women",
+    "benefit": "₹2,500 per month",
+    "eligibility": [
+      "Woman resident of Delhi for at least 10 years",
+      "Aged 21 to 60 years",
+      "Annual family income up to ₹2.5 lakh",
+      "Eldest eligible woman in the family; registered voter in Delhi"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "Voter ID or Aadhaar card",
+      "Income declaration",
+      "Bank passbook or CBDC wallet details"
+    ],
+    "howToApply": "Register on the Delhi Lakshmi Yojana portal; the process is fully online and free.",
+    "officialUrl": "https://dly.delhi.gov.in",
+    "minAge": 21,
+    "maxAge": 60,
+    "maxAnnualIncomeInr": 250000,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "dl-pension",
+    "name": "Delhi Old Age, Widow and Disability Pension",
+    "description": "Monthly pension for senior citizens, widows and persons with disabilities in Delhi who meet the residence and income conditions.",
+    "stateCode": "delhi",
+    "targetGroup": "seniors",
+    "benefit": "Monthly pension, paid by DBT",
+    "eligibility": [
+      "Resident of Delhi for the required period",
+      "Aged 60 or above, or a widow, or a person with disability",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "Age or widowhood proof",
+      "Residence proof",
+      "Income certificate",
+      "Bank passbook"
+    ],
+    "howToApply": "Apply at the district social welfare office or through the Delhi e-district portal.",
+    "officialUrl": "https://edistrict.delhigovt.nic.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "up-vidhwa-pension",
+    "name": "Destitute Widow Pension Yojana (UP)",
+    "description": "Monthly pension for destitute widows with no regular means of support.",
+    "stateCode": "up",
+    "targetGroup": "women",
+    "benefit": "₹1,000 per month pension paid quarterly through bank or post office",
+    "eligibility": [
+      "Widow aged 18 years or above",
+      "Resident of Uttar Pradesh",
+      "Not receiving another government pension"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "Death certificate of spouse",
+      "Income certificate",
+      "Bank account details"
+    ],
+    "howToApply": "Apply online through the social welfare department portal or at the block office.",
+    "officialUrl": "https://up.gov.in",
+    "minAge": 18,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-02-02 09:00:00",
+    "updatedAt": "2026-09-28 09:00:00"
+  },
+  {
+    "id": "dn-old-age-pension",
+    "name": "DNH and Daman & Diu Old Age Pension",
+    "description": "Monthly pension for senior citizens across the merged union territory of Dadra and Nagar Haveli and Daman and Diu.",
+    "stateCode": "dadra-and-nagar-haveli-and-daman-and-diu",
+    "targetGroup": "seniors",
+    "benefit": "Monthly pension for senior citizens",
+    "eligibility": [
+      "Resident of the union territory",
+      "Aged 60 years or above",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "Age proof",
+      "Residence proof",
+      "Income certificate",
+      "Bank passbook"
+    ],
+    "howToApply": "Apply at the social welfare office in Silvassa, Daman or Diu.",
+    "officialUrl": "https://ddd.gov.in",
+    "minAge": 60,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "dn-post-matric",
+    "name": "DNH and Daman & Diu Post-Matric Scholarship",
+    "description": "Scholarship support for students of the union territory studying after class 10 in recognised institutions.",
+    "stateCode": "dadra-and-nagar-haveli-and-daman-and-diu",
+    "targetGroup": "students",
+    "benefit": "Post-matric scholarship for eligible students",
+    "eligibility": [
+      "Student resident of the union territory",
+      "Studying after class 10",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "Admission receipt",
+      "Income certificate",
+      "Bank passbook in the student’s name"
+    ],
+    "howToApply": "Apply on the national scholarship portal through your institution.",
+    "officialUrl": "https://ddd.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "jk-isss",
+    "name": "Integrated Social Security Scheme (Jammu and Kashmir)",
+    "description": "Monthly pension for old age, widowhood and disability in Jammu and Kashmir, for households without another government pension.",
+    "stateCode": "jammu-and-kashmir",
+    "targetGroup": "seniors",
+    "benefit": "Monthly pension under the integrated scheme",
+    "eligibility": [
+      "Resident of Jammu and Kashmir",
+      "Aged 60 or above, or a widow, or a person with disability",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "Age or widowhood proof",
+      "Residence proof",
+      "Income certificate",
+      "Bank passbook"
+    ],
+    "howToApply": "Apply at the tehsil social welfare office or through the JK e-Services portal.",
+    "officialUrl": "https://jk.gov.in",
+    "minAge": 60,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "la-old-age-pension",
+    "name": "Ladakh Old Age Pension",
+    "description": "Monthly pension for senior citizens in Ladakh, paid by the social welfare department of the union territory.",
+    "stateCode": "ladakh",
+    "targetGroup": "seniors",
+    "benefit": "Monthly pension for senior citizens",
+    "eligibility": [
+      "Resident of Ladakh",
+      "Aged 60 years or above",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "Age proof",
+      "Residence certificate",
+      "Income certificate",
+      "Bank passbook"
+    ],
+    "howToApply": "Apply at the social welfare office in Leh or Kargil.",
+    "officialUrl": "https://ladakh.gov.in",
+    "minAge": 60,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "la-scholarship",
+    "name": "Ladakh Post-Matric Scholarship",
+    "description": "Scholarship support for students from Ladakh studying after class 10, including those studying outside the union territory.",
+    "stateCode": "ladakh",
+    "targetGroup": "students",
+    "benefit": "Post-matric scholarship for eligible students",
+    "eligibility": [
+      "Student resident of Ladakh",
+      "Studying after class 10 in a recognised institution",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "Admission receipt",
+      "Income certificate",
+      "Bank passbook in the student’s name"
+    ],
+    "howToApply": "Apply on the national scholarship portal through your institution.",
+    "officialUrl": "https://ladakh.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "mp-ladli-laxmi",
+    "name": "Ladli Laxmi Yojana (MP)",
+    "description": "Assistance for the girl child from birth to higher education, to improve enrolment and delay early marriage.",
+    "stateCode": "mp",
+    "targetGroup": "women",
+    "benefit": "Total assistance of about ₹1.43 lakh in stage-wise instalments up to graduation",
+    "eligibility": [
+      "Girl child born in Madhya Pradesh",
+      "Family income within the prescribed limit",
+      "Girl must remain unmarried until 18 years for the final instalments"
+    ],
+    "documents": [
+      "Birth certificate",
+      "Samagra ID of the girl child and parents",
+      "Aadhaar card",
+      "Bank account details"
+    ],
+    "howToApply": "Register at the Anganwadi centre or women and child development office after the birth of the girl child.",
+    "officialUrl": "https://wcd.mp.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-06-01 09:00:00",
+    "updatedAt": "2026-10-22 09:00:00"
+  },
+  {
+    "id": "ld-old-age-pension",
+    "name": "Lakshadweep Old Age Pension",
+    "description": "Monthly pension for senior citizens in Lakshadweep, paid by the social welfare department of the union territory.",
+    "stateCode": "lakshadweep",
+    "targetGroup": "seniors",
+    "benefit": "Monthly pension for senior citizens",
+    "eligibility": [
+      "Resident of Lakshadweep",
+      "Aged 60 years or above",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "Age proof",
+      "Residence proof",
+      "Income certificate",
+      "Bank passbook"
+    ],
+    "howToApply": "Apply at the social welfare office on your island.",
+    "officialUrl": "https://lakshadweep.gov.in",
+    "minAge": 60,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "ld-scholarship",
+    "name": "Lakshadweep Post-Matric Scholarship",
+    "description": "Scholarship support for students from Lakshadweep studying after class 10, including those studying on the mainland.",
+    "stateCode": "lakshadweep",
+    "targetGroup": "students",
+    "benefit": "Post-matric scholarship for eligible students",
+    "eligibility": [
+      "Student resident of Lakshadweep",
+      "Studying after class 10",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "Admission receipt",
+      "Income certificate",
+      "Bank passbook in the student’s name"
+    ],
+    "howToApply": "Apply on the national scholarship portal through your institution.",
+    "officialUrl": "https://lakshadweep.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "py-women-bpl",
+    "name": "Monthly Assistance to Women Heads of BPL Families (Puducherry)",
+    "description": "Monthly financial assistance for women heads of BPL families in Puducherry who are not covered by another welfare scheme.",
+    "stateCode": "puducherry",
+    "targetGroup": "women",
+    "benefit": "₹2,500 per month",
+    "eligibility": [
+      "Woman head of a BPL family in Puducherry",
+      "Aged 21 to 54 years",
+      "Not covered by another welfare scheme"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "BPL card",
+      "Age proof",
+      "Bank passbook in the woman’s name"
+    ],
+    "howToApply": "Apply through the Women and Child Development department office in your region.",
+    "officialUrl": "https://py.gov.in",
+    "minAge": 21,
+    "maxAge": 54,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "up-kanya-sumangala",
+    "name": "Mukhyamantri Kanya Sumangala Yojana (UP)",
+    "description": "Financial assistance for the girl child from birth through higher education, paid in instalments at key life stages.",
+    "stateCode": "up",
+    "targetGroup": "women",
+    "benefit": "₹15,000 total assistance in instalments from birth to graduation",
+    "eligibility": [
+      "Girl child born in Uttar Pradesh",
+      "Family annual income up to ₹3 lakh",
+      "Maximum two girl children per family"
+    ],
+    "documents": [
+      "Birth certificate",
+      "Aadhaar card of the girl child and parents",
+      "Income certificate",
+      "Bank account details"
+    ],
+    "howToApply": "Apply online on the Kanya Sumangala portal or through the block development office.",
+    "officialUrl": "https://mksy.up.gov.in",
+    "minAge": null,
+    "maxAge": 18,
+    "maxAnnualIncomeInr": 300000,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-02-01 09:00:00",
+    "updatedAt": "2026-10-12 09:00:00"
+  },
+  {
+    "id": "mp-kisan-kalyan",
+    "name": "Mukhyamantri Kisan Kalyan Yojana (MP)",
+    "description": "State income support for farmers, paid in addition to PM-KISAN.",
+    "stateCode": "mp",
+    "targetGroup": "farmers",
+    "benefit": "₹2,000 per year from the state, in addition to PM-KISAN assistance",
+    "eligibility": [
+      "Farmer of Madhya Pradesh",
+      "Registered under PM-KISAN with completed e-KYC and Samagra seeding"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "Samagra ID",
+      "PM-KISAN registration number",
+      "Bank account details"
+    ],
+    "howToApply": "State assistance is credited automatically to eligible PM-KISAN beneficiaries; keep Samagra e-KYC updated.",
+    "officialUrl": "https://mp.gov.in",
+    "minAge": 18,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": true,
+    "gender": null,
+    "createdAt": "2026-06-02 09:00:00",
+    "updatedAt": "2026-10-26 09:00:00"
+  },
+  {
+    "id": "up-kisan-durghatna",
+    "name": "Mukhyamantri Krishak Durghatna Kalyan Yojana (UP)",
+    "description": "Financial assistance to farmer families in case of death or disability caused by an accident during farming and related work.",
+    "stateCode": "up",
+    "targetGroup": "farmers",
+    "benefit": "₹5 lakh on accidental death; graded assistance for disability",
+    "eligibility": [
+      "Farmer family of Uttar Pradesh",
+      "Death or disability due to an accident during agricultural work"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "Land records",
+      "Post-mortem or disability certificate",
+      "FIR or accident report"
+    ],
+    "howToApply": "File the claim with the district agriculture office within the prescribed time limit.",
+    "officialUrl": "https://up.gov.in",
+    "minAge": 18,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": true,
+    "gender": null,
+    "createdAt": "2026-02-01 09:00:00",
+    "updatedAt": "2026-10-20 09:00:00"
+  },
+  {
+    "id": "mp-ladli-behna",
+    "name": "Mukhyamantri Ladli Behna Yojana (MP)",
+    "description": "Monthly assistance to married women for nutrition, health and financial independence.",
+    "stateCode": "mp",
+    "targetGroup": "women",
+    "benefit": "₹1,250 per month",
+    "eligibility": [
+      "Married woman aged 23 to 60 years",
+      "Resident of Madhya Pradesh",
+      "Annual family income up to ₹2.5 lakh",
+      "Not an income-tax payer"
+    ],
+    "documents": [
+      "Aadhaar card linked with Samagra ID",
+      "Samagra ID",
+      "Bank account linked with Aadhaar",
+      "Income certificate"
+    ],
+    "howToApply": "Apply on the Ladli Behna portal or at the nearest camp / panchayat office.",
+    "officialUrl": "https://cmladlibehna.mp.gov.in",
+    "minAge": 23,
+    "maxAge": 60,
+    "maxAnnualIncomeInr": 250000,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-06-01 09:00:00",
+    "updatedAt": "2026-11-14 09:00:00"
+  },
+  {
+    "id": "mp-medhavi-vidyarthi",
+    "name": "Mukhyamantri Medhavi Vidyarthi Yojana (MP)",
+    "description": "Free higher and professional education for meritorious students of Madhya Pradesh.",
+    "stateCode": "mp",
+    "targetGroup": "students",
+    "benefit": "Full tuition fee paid by the state for eligible courses in government and private institutions",
+    "eligibility": [
+      "Domicile of Madhya Pradesh",
+      "Secured the prescribed marks in Class 12 board examination",
+      "Family income within the prescribed limit"
+    ],
+    "documents": [
+      "Class 12 marksheet",
+      "Income and domicile certificates",
+      "Admission letter",
+      "Aadhaar card"
+    ],
+    "howToApply": "Apply on the state scholarship portal after Class 12 results and admission.",
+    "officialUrl": "https://mp.gov.in",
+    "minAge": 17,
+    "maxAge": 25,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-06-02 09:00:00",
+    "updatedAt": "2026-09-29 09:00:00"
+  },
+  {
+    "id": "jk-mumkin",
+    "name": "Mumkin Scheme (Jammu and Kashmir)",
+    "description": "Livelihood support for unemployed youth in Jammu and Kashmir who want to start a small transport, trade or service business, with loan and subsidy support.",
+    "stateCode": "jammu-and-kashmir",
+    "targetGroup": "families",
+    "benefit": "Subsidised loan for a small business",
+    "eligibility": [
+      "Resident of Jammu and Kashmir",
+      "Aged 18 to 35 years",
+      "Business proposal approved by the district committee"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "Domicile certificate",
+      "Business proposal",
+      "Bank account details"
+    ],
+    "howToApply": "Apply through the Mission Youth portal or the district employment office.",
+    "officialUrl": "https://missionyouth.jk.gov.in",
+    "minAge": 18,
+    "maxAge": 35,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "py-oaps",
+    "name": "Old Age and Destitute Pension Scheme (Puducherry)",
+    "description": "Monthly pension for the elderly, widows, deserted and unmarried women, and transgender persons in Puducherry, paid by age slab.",
+    "stateCode": "puducherry",
+    "targetGroup": "seniors",
+    "benefit": "₹2,500 to ₹4,000 per month, depending on age",
+    "eligibility": [
+      "Resident of Puducherry",
+      "Aged 55 or above, or a widow, deserted woman, unmarried woman above 40, or transgender person",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "Age proof",
+      "Income certificate",
+      "Residence certificate",
+      "Bank passbook"
+    ],
+    "howToApply": "Apply at the Old Age Pension Section of the Women and Child Development department, or at the Mahe/Yanam welfare office.",
+    "officialUrl": "https://oaps.py.gov.in",
+    "minAge": 55,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "jk-tejaswini",
+    "name": "Tejaswini Scheme (Jammu and Kashmir)",
+    "description": "Loan-linked support for young women in Jammu and Kashmir starting a business, with a state subsidy and interest support on the loan.",
+    "stateCode": "jammu-and-kashmir",
+    "targetGroup": "women",
+    "benefit": "Business loan up to ₹5 lakh with a subsidy of up to ₹50,000",
+    "eligibility": [
+      "Woman domiciled in Jammu and Kashmir",
+      "Aged 18 to 35 years",
+      "Class 10 pass or above",
+      "Business proposal approved by the district committee"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "Domicile certificate",
+      "Qualification certificate",
+      "Business proposal",
+      "Bank account details"
+    ],
+    "howToApply": "Apply through Mission Youth or the JK e-Services portal; approved cases go to the partner bank.",
+    "officialUrl": "https://missionyouth.jk.gov.in",
+    "minAge": 18,
+    "maxAge": 35,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "up-post-matric-scholarship",
+    "name": "UP Post-Matric Scholarship",
+    "description": "Scholarship and fee reimbursement for students studying after Class 10 in recognised institutions in Uttar Pradesh.",
+    "stateCode": "up",
+    "targetGroup": "students",
+    "benefit": "Tuition fee reimbursement plus maintenance allowance based on course and category",
+    "eligibility": [
+      "Domicile of Uttar Pradesh",
+      "Enrolled in a recognised post-matric course",
+      "Annual family income within the category-wise limit (up to ₹2 lakh for general category)"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "Income and caste certificate",
+      "Previous year marksheet",
+      "Fee receipt and bank details"
+    ],
+    "howToApply": "Fill the online form on the UP Scholarship portal, submit the hard copy to the institution and keep the printout.",
+    "officialUrl": "https://scholarship.up.gov.in",
+    "minAge": 15,
+    "maxAge": 30,
+    "maxAnnualIncomeInr": 200000,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-02-02 09:00:00",
+    "updatedAt": "2026-11-08 09:00:00"
+  },
+  {
+    "id": "pm-jay-ayushman",
+    "name": "Ayushman Bharat PM-JAY",
+    "description": "Cashless health cover for hospitalisation at empanelled public and private hospitals.",
+    "stateCode": "national",
+    "targetGroup": "families",
+    "benefit": "₹5 lakh health cover per family per year on a family floater basis",
+    "eligibility": [
+      "Families identified under SECC 2011 deprivation and occupational criteria",
+      "No cap on family size or age"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "Ration card or family ID",
+      "Mobile number linked with Aadhaar"
+    ],
+    "howToApply": "Check eligibility on the portal, complete Aadhaar-based e-KYC and download the Ayushman card.",
+    "officialUrl": "https://pmjay.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-01-05 09:00:00",
+    "updatedAt": "2026-11-10 09:00:00"
+  },
+  {
+    "id": "central-sector-scholarship",
+    "name": "Central Sector Scholarship for College and University Students",
+    "description": "Scholarship for meritorious students from lower-income families pursuing regular college or university education.",
+    "stateCode": "national",
+    "targetGroup": "students",
+    "benefit": "₹12,000 per year for graduate studies; higher amounts for postgraduate and professional courses",
+    "eligibility": [
+      "Passed Class 12 with 80th percentile or above",
+      "Annual family income up to ₹4.5 lakh",
+      "Regular full-time degree course"
+    ],
+    "documents": [
+      "Class 12 marksheet",
+      "Income certificate",
+      "Aadhaar card",
+      "Bank account details"
+    ],
+    "howToApply": "Apply online on the National Scholarship Portal during the application window.",
+    "officialUrl": "https://scholarships.gov.in",
+    "minAge": 18,
+    "maxAge": 25,
+    "maxAnnualIncomeInr": 450000,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-01-06 09:00:00",
+    "updatedAt": "2026-10-25 09:00:00"
+  },
+  {
+    "id": "national-mgnrega",
+    "name": "Mahatma Gandhi NREGA",
+    "description": "A legal guarantee of 100 days of wage employment a year to every rural household that asks for work, with wages paid into the worker’s bank account.",
+    "stateCode": "national",
+    "targetGroup": "families",
+    "benefit": "100 days of guaranteed wage employment per rural household",
+    "eligibility": [
+      "Rural household in any state",
+      "Adult members willing to do unskilled manual work",
+      "Job card issued by the gram panchayat"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "Job card",
+      "Bank or post office passbook",
+      "Photograph"
+    ],
+    "howToApply": "Ask your gram panchayat for a job card, then submit a written demand for work. Work must be provided within 15 days.",
+    "officialUrl": "https://nrega.nic.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "pmay-gramin",
+    "name": "PM Awas Yojana – Gramin (PMAY-G)",
+    "description": "Assistance to build a pucca house for rural households living in kutcha or dilapidated houses.",
+    "stateCode": "national",
+    "targetGroup": "families",
+    "benefit": "Up to ₹1.20 lakh assistance for house construction (₹1.30 lakh in hilly states)",
+    "eligibility": [
+      "Rural household without a pucca house",
+      "Identified from SECC 2011 deprivation parameters",
+      "No adult member earning above the prescribed limits"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "MGNREGA job card",
+      "Bank account details",
+      "Affidavit of houselessness"
+    ],
+    "howToApply": "Names are auto-selected from the permanent waitlist; beneficiaries receive an SMS and must register on the portal to receive instalments.",
+    "officialUrl": "https://pmayg.nic.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-01-05 09:00:00",
+    "updatedAt": "2026-10-18 09:00:00"
+  },
+  {
+    "id": "national-vishwakarma",
+    "name": "PM Vishwakarma",
+    "description": "Support for traditional artisans and craftspeople — toolkits, skill training, a daily stipend during training and collateral-free loans at a concessional rate.",
+    "stateCode": "national",
+    "targetGroup": "families",
+    "benefit": "₹15,000 toolkit grant plus collateral-free loans",
+    "eligibility": [
+      "Artisan or craftsperson in one of the 18 listed trades",
+      "Aged 18 or above",
+      "Not availed of a similar loan in the last five years"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "Aadhaar card",
+      "Bank passbook",
+      "Proof of trade or self-declaration"
+    ],
+    "howToApply": "Register at a Common Service Centre; verification is done by the gram panchayat or urban local body.",
+    "officialUrl": "https://pmvishwakarma.gov.in",
+    "minAge": 18,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "pm-kisan",
+    "name": "PM-KISAN Samman Nidhi",
+    "description": "Income support for landholding farmer families, paid directly into bank accounts in three instalments every year.",
+    "stateCode": "national",
+    "targetGroup": "farmers",
+    "benefit": "₹6,000 per year in three instalments of ₹2,000",
+    "eligibility": [
+      "Landholding farmer families with cultivable land in their name",
+      "Bank account must be linked with Aadhaar and e-KYC completed"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "Land records (khata/khasra)",
+      "Bank account passbook"
+    ],
+    "howToApply": "Register on the PM-KISAN portal or at a CSC with Aadhaar and land records, then complete e-KYC.",
+    "officialUrl": "https://pmkisan.gov.in",
+    "minAge": 18,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": true,
+    "gender": null,
+    "createdAt": "2026-01-05 09:00:00",
+    "updatedAt": "2026-11-02 09:00:00"
+  },
+  {
+    "id": "national-matru-vandana",
+    "name": "Pradhan Mantri Matru Vandana Yojana",
+    "description": "A maternity benefit paid in instalments to pregnant and lactating mothers for their first living child, to part-compensate for wage loss and support nutrition.",
+    "stateCode": "national",
+    "targetGroup": "women",
+    "benefit": "₹5,000 in instalments for the first child",
+    "eligibility": [
+      "Pregnant or lactating mother",
+      "First living child",
+      "Aadhaar-linked bank account",
+      "Not in regular government employment"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "MCP card from the anganwadi",
+      "Bank passbook in the mother’s name"
+    ],
+    "howToApply": "Register at the anganwadi centre or on the PMMVY portal within the notified period after conception and birth.",
+    "officialUrl": "https://pmmvy.wcd.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "national-ujjwala",
+    "name": "Pradhan Mantri Ujjwala Yojana",
+    "description": "A free LPG connection and first refill for women from poor households, so that cooking does not depend on firewood or coal.",
+    "stateCode": "national",
+    "targetGroup": "women",
+    "benefit": "Free LPG connection with first refill",
+    "eligibility": [
+      "Woman aged 18 or above from an eligible poor household",
+      "No existing LPG connection in the household",
+      "Aadhaar and bank account in the woman’s name"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence",
+      "Ration card or family eligibility document",
+      "Bank passbook in the woman’s name"
+    ],
+    "howToApply": "Apply at the nearest LPG distributor or on the PM Ujjwala portal with your Aadhaar and bank details.",
+    "officialUrl": "https://www.pmuy.gov.in",
+    "minAge": 18,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "rashtriya-vayoshri-yojana",
+    "name": "Rashtriya Vayoshri Yojana",
+    "description": "Free assistive living devices for senior citizens from BPL families who have age-related disabilities.",
+    "stateCode": "national",
+    "targetGroup": "seniors",
+    "benefit": "Free assistive devices such as walking sticks, hearing aids and spectacles based on assessed need",
+    "eligibility": [
+      "Age 60 years or above",
+      "Belongs to a BPL family",
+      "Age-related physical disability or weakness"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "BPL or income certificate",
+      "Disability assessment certificate"
+    ],
+    "howToApply": "Apply through the implementing agency camps or the district social welfare office with the required certificates.",
+    "officialUrl": "https://socialjustice.gov.in",
+    "minAge": 60,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-01-06 09:00:00",
+    "updatedAt": "2026-09-15 09:00:00"
+  },
+  {
+    "id": "sukanya-samriddhi-yojana",
+    "name": "Sukanya Samriddhi Yojana",
+    "description": "Small-deposit savings scheme for the girl child, with attractive interest and tax benefits.",
+    "stateCode": "national",
+    "targetGroup": "women",
+    "benefit": "Deposits up to ₹1.5 lakh per year earn a high notified interest rate (currently 8.2% p.a.) until maturity",
+    "eligibility": [
+      "Girl child below 10 years of age at account opening",
+      "Only one account per girl child; maximum two accounts per family"
+    ],
+    "documents": [
+      "Birth certificate of the girl child",
+      "Aadhaar and PAN of the parent or guardian",
+      "Address proof"
+    ],
+    "howToApply": "Open the account at a post office or authorised bank branch with the birth certificate and parent KYC.",
+    "officialUrl": "https://www.indiapost.gov.in",
+    "minAge": null,
+    "maxAge": 10,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-01-06 09:00:00",
+    "updatedAt": "2026-09-30 09:00:00"
+  },
+  {
+    "id": "ap-aarogyasri",
+    "name": "Dr. YSR Aarogyasri Health Scheme (Andhra Pradesh)",
+    "description": "Cashless hospital treatment for listed procedures at network hospitals, for families identified through the state health card.",
+    "stateCode": "andhra-pradesh",
+    "targetGroup": "families",
+    "benefit": "Cashless treatment in network hospitals",
+    "eligibility": [
+      "Family holding an eligibility (white) ration card",
+      "Treatment at an empanelled network hospital"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Ration card",
+      "Aarogyasri health card"
+    ],
+    "howToApply": "Carry your health card to a network hospital, or call the scheme helpline to confirm the procedure is covered.",
+    "officialUrl": "https://aarogyasri.ap.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "ap-vidya-deevena",
+    "name": "Jagananna Vidya Deevena (Andhra Pradesh)",
+    "description": "Full tuition-fee reimbursement for students from low-income families studying in recognised colleges and universities in Andhra Pradesh.",
+    "stateCode": "andhra-pradesh",
+    "targetGroup": "students",
+    "benefit": "Full tuition fee reimbursement, paid to the college",
+    "eligibility": [
+      "Student resident of Andhra Pradesh",
+      "Family income within the state limit",
+      "At least 75% attendance"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Income certificate",
+      "College admission and fee receipts"
+    ],
+    "howToApply": "Apply through your college each academic year and track the sanction on the Jnanabhumi portal.",
+    "officialUrl": "https://jnanabhumi.ap.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": 250000,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "ap-rythu-bharosa",
+    "name": "YSR Rythu Bharosa – PM Kisan Yojana (Andhra Pradesh)",
+    "description": "Investment support for farming families, combining the central PM-KISAN transfer with an Andhra Pradesh top-up paid ahead of the kharif season.",
+    "stateCode": "andhra-pradesh",
+    "targetGroup": "farmers",
+    "benefit": "₹13,500 per year per farmer family",
+    "eligibility": [
+      "Farmer family owning cultivable land in Andhra Pradesh",
+      "Aadhaar-linked bank account",
+      "Not an income-tax payer"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Pattadar passbook or land record",
+      "Bank passbook"
+    ],
+    "howToApply": "Enrol through your village or ward secretariat. The amount is credited directly by DBT; check status on the Rythu Bharosa portal.",
+    "officialUrl": "https://ysrrythubharosa.ap.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": 250000,
+    "requiresFarmer": true,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "ar-cmaay",
+    "name": "Chief Minister Arogya Arunachal Yojana (CMAAY)",
+    "description": "State health assurance for families in Arunachal Pradesh, giving cashless treatment at empanelled hospitals inside and outside the state.",
+    "stateCode": "arunachal-pradesh",
+    "targetGroup": "families",
+    "benefit": "Cashless health cover of ₹5 lakh per family per year",
+    "eligibility": [
+      "Resident of Arunachal Pradesh",
+      "Family within the notified income limit",
+      "Treatment at an empanelled hospital"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Ration card",
+      "CMAAY health card"
+    ],
+    "howToApply": "Enrol at the district health office or through a Common Service Centre, then show the card at an empanelled hospital.",
+    "officialUrl": "https://arunachalpradesh.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "ar-ddu-swavalamban",
+    "name": "Deen Dayal Upadhyaya Swavalamban Yojana",
+    "description": "Subsidised loans and margin money for unemployed youth and small entrepreneurs in Arunachal Pradesh who want to start a business.",
+    "stateCode": "arunachal-pradesh",
+    "targetGroup": "families",
+    "benefit": "Subsidised loan with margin money support",
+    "eligibility": [
+      "Resident of Arunachal Pradesh",
+      "Aged 18 to 45 years",
+      "Business proposal approved by the district committee"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Project report",
+      "Income certificate",
+      "Passport-size photograph"
+    ],
+    "howToApply": "Submit the project proposal at the district industries centre; approved cases are forwarded to the bank.",
+    "officialUrl": "https://arunachalpradesh.gov.in",
+    "minAge": 18,
+    "maxAge": 45,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "ar-dulari-kanya",
+    "name": "Dulari Kanya Yojana (Arunachal Pradesh)",
+    "description": "A fixed deposit opened for every girl child born in Arunachal Pradesh, released to her when she turns 18 to support education or starting a livelihood.",
+    "stateCode": "arunachal-pradesh",
+    "targetGroup": "women",
+    "benefit": "₹20,000 fixed deposit released at age 18",
+    "eligibility": [
+      "Girl child born in Arunachal Pradesh",
+      "Birth registered at the anganwadi or health centre",
+      "Routine immunisation completed"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Birth certificate",
+      "Parents’ Aadhaar cards"
+    ],
+    "howToApply": "Register the birth at your anganwadi centre; the deposit is opened by the Women and Child Development department.",
+    "officialUrl": "https://arunachalpradesh.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "as-atal-amrit",
+    "name": "Atal Amrit Abhiyan (Assam)",
+    "description": "Cashless treatment for listed critical illnesses at government and empanelled private hospitals for families living below the state income line.",
+    "stateCode": "assam",
+    "targetGroup": "families",
+    "benefit": "Cashless treatment up to ₹2 lakh per family per year",
+    "eligibility": [
+      "Resident of Assam",
+      "Family income below the notified limit",
+      "Treatment for a covered illness"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Income certificate",
+      "Golden/health card"
+    ],
+    "howToApply": "Get the condition certified at a government hospital, then apply through the Atal Amrit Abhiyan cell.",
+    "officialUrl": "https://assam.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": 500000,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "as-nijut-moina",
+    "name": "Nijut Moina Scheme (Assam)",
+    "description": "A monthly stipend for girl students in higher secondary, degree and postgraduate courses in Assam, paid to discourage early marriage and keep girls in education.",
+    "stateCode": "assam",
+    "targetGroup": "students",
+    "benefit": "Monthly stipend for girl students",
+    "eligibility": [
+      "Girl student enrolled in a recognised institution in Assam",
+      "Family income within the notified limit",
+      "Regular attendance"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Admission receipt",
+      "Bank passbook in the student’s name"
+    ],
+    "howToApply": "Apply through your institution; the education department verifies enrolment and credits the stipend.",
+    "officialUrl": "https://education.assam.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "as-orunodoi",
+    "name": "Orunodoi 3.0 (Assam)",
+    "description": "Monthly income support transferred to the woman of the household in eligible families across Assam.",
+    "stateCode": "assam",
+    "targetGroup": "women",
+    "benefit": "₹1,250 per month, credited by DBT",
+    "eligibility": [
+      "Woman aged 18 or above from an eligible household",
+      "Resident of Assam",
+      "Family not a government employee or income-tax payer"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Ration card",
+      "Bank passbook in the beneficiary’s name"
+    ],
+    "howToApply": "Beneficiary lists are prepared from AAY/ration-card data. Check your name and payment status on the Orunodoi portal, or at your panchayat office.",
+    "officialUrl": "https://orunodoi.assam.gov.in",
+    "minAge": 18,
+    "maxAge": null,
+    "maxAnnualIncomeInr": 200000,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "bihar-fasal-sahayata",
+    "name": "Bihar Rajya Fasal Sahayata Yojana",
+    "description": "Assistance to farmers for crop loss due to drought, flood and other natural calamities, without premium payment.",
+    "stateCode": "bihar",
+    "targetGroup": "farmers",
+    "benefit": "Up to ₹7,500 per hectare for crop loss, subject to the notified ceiling per farmer",
+    "eligibility": [
+      "Farmer with crop loss due to a notified natural calamity",
+      "Crop and land details recorded for the season"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "Land records",
+      "Bank account details"
+    ],
+    "howToApply": "Register crop details on the agriculture portal before sowing and report damage after the calamity.",
+    "officialUrl": "https://agriculture.bihar.gov.in",
+    "minAge": 18,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": true,
+    "gender": null,
+    "createdAt": "2026-03-02 09:00:00",
+    "updatedAt": "2026-09-22 09:00:00"
+  },
+  {
+    "id": "bihar-student-credit-card",
+    "name": "Bihar Student Credit Card Yojana",
+    "description": "Education loan for students who have passed Class 12 to pursue higher or technical education.",
+    "stateCode": "bihar",
+    "targetGroup": "students",
+    "benefit": "Education loan up to ₹4 lakh at 1% simple interest",
+    "eligibility": [
+      "Resident of Bihar who has passed Class 10+2",
+      "Admitted to a recognised higher or technical course"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "Class 12 marksheet",
+      "Admission letter",
+      "Income certificate"
+    ],
+    "howToApply": "Apply online, then visit the designated bank branch or DRCC with documents for loan sanction.",
+    "officialUrl": "https://state.bihar.gov.in",
+    "minAge": 18,
+    "maxAge": 30,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-03-01 09:00:00",
+    "updatedAt": "2026-11-05 09:00:00"
+  },
+  {
+    "id": "bihar-kanya-utthan",
+    "name": "Mukhyamantri Kanya Utthan Yojana (Bihar)",
+    "description": "Incentive for unmarried girls on passing graduation, to encourage higher education and delay marriage.",
+    "stateCode": "bihar",
+    "targetGroup": "women",
+    "benefit": "₹50,000 on graduation (paid in two instalments of ₹25,000)",
+    "eligibility": [
+      "Girl student passed graduation from a recognised university in Bihar",
+      "Unmarried at the time of application"
+    ],
+    "documents": [
+      "Graduation certificate and marksheet",
+      "Aadhaar card",
+      "Bank account details"
+    ],
+    "howToApply": "Apply on the education department portal after the graduation result is declared.",
+    "officialUrl": "https://state.bihar.gov.in",
+    "minAge": 18,
+    "maxAge": 25,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-03-01 09:00:00",
+    "updatedAt": "2026-10-15 09:00:00"
+  },
+  {
+    "id": "bihar-vridhjan-pension",
+    "name": "Mukhyamantri Vridhjan Pension Yojana (Bihar)",
+    "description": "Monthly old-age pension for senior citizens of Bihar.",
+    "stateCode": "bihar",
+    "targetGroup": "seniors",
+    "benefit": "₹400 per month for ages 60–79 and ₹500 per month for ages 80 and above",
+    "eligibility": [
+      "Age 60 years or above",
+      "Resident of Bihar",
+      "Not receiving any other government pension"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "Age proof",
+      "Bank account details"
+    ],
+    "howToApply": "Apply online on the social security pension portal or at the panchayat/block office.",
+    "officialUrl": "https://www.sspmis.bihar.gov.in",
+    "minAge": 60,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-03-02 09:00:00",
+    "updatedAt": "2026-10-08 09:00:00"
+  },
+  {
+    "id": "cg-khubchand-baghel",
+    "name": "Dr. Khubchand Baghel Swasthya Sahayata Yojana",
+    "description": "Health cover for Chhattisgarh families above the national scheme’s income line, giving cashless treatment at empanelled hospitals.",
+    "stateCode": "chhattisgarh",
+    "targetGroup": "families",
+    "benefit": "Cashless treatment at empanelled hospitals",
+    "eligibility": [
+      "Resident of Chhattisgarh",
+      "Family not covered by the national health scheme",
+      "Treatment at an empanelled hospital"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Ration card",
+      "Income certificate",
+      "Health card"
+    ],
+    "howToApply": "Apply at the district health society or the hospital’s Ayushman Mitra desk for the card, then use it for treatment.",
+    "officialUrl": "https://cgstate.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "cg-mahtari-vandana",
+    "name": "Mahtari Vandana Yojana (Chhattisgarh)",
+    "description": "Monthly financial assistance for married, widowed, divorced and abandoned women in Chhattisgarh, paid straight into the woman’s own bank account.",
+    "stateCode": "chhattisgarh",
+    "targetGroup": "women",
+    "benefit": "₹1,000 per month (₹12,000 a year)",
+    "eligibility": [
+      "Woman resident of Chhattisgarh, aged 21 to 60",
+      "Married, widowed, divorced or abandoned",
+      "Family income up to ₹2.5 lakh, not an income-tax payer"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Husband’s death certificate if widowed",
+      "Income certificate",
+      "Bank passbook in the woman’s name"
+    ],
+    "howToApply": "Apply on the Mahtari Vandana portal, at the anganwadi centre, or at a special camp in your panchayat.",
+    "officialUrl": "https://mahtarivandan.cgstate.gov.in",
+    "minAge": 21,
+    "maxAge": 60,
+    "maxAnnualIncomeInr": 250000,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "cg-kisan-nyay",
+    "name": "Rajiv Gandhi Kisan Nyay Yojana (Chhattisgarh)",
+    "description": "Income support for paddy and other notified crop farmers in Chhattisgarh, paid in instalments each season in addition to the support price.",
+    "stateCode": "chhattisgarh",
+    "targetGroup": "farmers",
+    "benefit": "Direct income support per acre, paid each season",
+    "eligibility": [
+      "Registered farmer in Chhattisgarh",
+      "Crop sown on recorded land",
+      "Bank account linked with Aadhaar"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Khasra or land record",
+      "Bank passbook",
+      "Registration slip from the cooperative society"
+    ],
+    "howToApply": "Registration is done through the cooperative society or the agriculture department; support is credited by DBT after each crop survey.",
+    "officialUrl": "https://cgstate.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": true,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "ga-dayanand-social-security",
+    "name": "Dayanand Social Security Scheme (Goa)",
+    "description": "A monthly social security pension for senior citizens, widows and persons with disabilities in Goa who have no other source of income.",
+    "stateCode": "goa",
+    "targetGroup": "seniors",
+    "benefit": "Monthly social security pension",
+    "eligibility": [
+      "Resident of Goa for at least 15 years",
+      "Aged 60 or above (younger widows are also covered)",
+      "No other pension or regular income"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Age proof",
+      "Income certificate",
+      "15-year residence certificate"
+    ],
+    "howToApply": "Apply at the Directorate of Social Welfare or through Goa Online; the pension is credited monthly by DBT.",
+    "officialUrl": "https://goaonline.gov.in",
+    "minAge": 60,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "ga-griha-aadhar",
+    "name": "Griha Aadhar Scheme (Goa)",
+    "description": "A monthly payment to homemakers in Goa who are not in paid employment, recognising unpaid care work. The rate has been revised over time — check the current amount on Goa Online.",
+    "stateCode": "goa",
+    "targetGroup": "women",
+    "benefit": "Monthly cash assistance to homemakers",
+    "eligibility": [
+      "Woman resident of Goa for at least 15 years",
+      "Aged 18 or above",
+      "Not in paid employment and not drawing another state pension"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Birth certificate",
+      "Marriage certificate if married",
+      "15-year residence certificate",
+      "Self-declaration of occupation and income"
+    ],
+    "howToApply": "Apply on Goa Online under Women and Child Development services, or submit the form at the taluka WCD office.",
+    "officialUrl": "https://goaonline.gov.in",
+    "minAge": 18,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "ga-ladli-laxmi",
+    "name": "Laadli Laxmi Scheme (Goa)",
+    "description": "Financial assistance for a girl’s higher education and marriage, paid in stages after the girl turns 18, for families registered in Goa.",
+    "stateCode": "goa",
+    "targetGroup": "women",
+    "benefit": "Staged financial assistance for education and marriage",
+    "eligibility": [
+      "Girl resident of Goa",
+      "Family income within the notified limit",
+      "Registration completed before the age of 18"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Birth certificate",
+      "Income certificate",
+      "Bank passbook in the girl’s name"
+    ],
+    "howToApply": "Register on Goa Online under the Women and Child Development department; the amount is released in stages by DBT.",
+    "officialUrl": "https://goaonline.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "gj-ma-amrutam",
+    "name": "Mukhyamantri Amrutam (MA Vatsalya) Yojana",
+    "description": "Cashless hospital treatment for low-income and middle-income families in Gujarat at empanelled public and private hospitals.",
+    "stateCode": "gujarat",
+    "targetGroup": "families",
+    "benefit": "Cashless treatment up to ₹10 lakh per family per year",
+    "eligibility": [
+      "Resident of Gujarat",
+      "Family within the notified income limit",
+      "Treatment at an empanelled hospital"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Ration card",
+      "Income certificate",
+      "MA / MA Vatsalya card"
+    ],
+    "howToApply": "Get the MA card issued at any Civic Centre or empanelled hospital, then use it for cashless treatment.",
+    "officialUrl": "https://www.digitalgujarat.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "gj-mysy",
+    "name": "Mukhyamantri Yuva Swavalamban Yojana (Gujarat)",
+    "description": "Tuition-fee assistance and scholarships for Gujarat students entering diploma, degree and professional courses, so that fees do not end their education.",
+    "stateCode": "gujarat",
+    "targetGroup": "students",
+    "benefit": "Tuition fee assistance and scholarships",
+    "eligibility": [
+      "Student resident of Gujarat",
+      "Admission to a recognised diploma or degree course",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Admission receipt",
+      "Income certificate",
+      "Class 12 marksheet"
+    ],
+    "howToApply": "Apply on the MYSY portal after admission; the institute verifies the documents before sanction.",
+    "officialUrl": "https://mysy.guj.nic.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "gj-namo-laxmi",
+    "name": "Namo Laxmi Yojana (Gujarat)",
+    "description": "A monthly scholarship for girls in classes 9 to 12 in Gujarat, paid through the mother’s account, with a larger bonus on passing the Class 10 and Class 12 board examinations.",
+    "stateCode": "gujarat",
+    "targetGroup": "students",
+    "benefit": "₹500 per month in classes 9–10, ₹750 in 11–12, plus a board-exam bonus",
+    "eligibility": [
+      "Girl studying in class 9 to 12 in a recognised school in Gujarat",
+      "Family annual income up to ₹6 lakh",
+      "At least 75% attendance"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "School enrolment certificate",
+      "Income certificate",
+      "Mother’s bank passbook"
+    ],
+    "howToApply": "Submit details to your school’s nodal officer. The school uploads the list through Digital Gujarat and the amount is paid by DBT.",
+    "officialUrl": "https://www.digitalgujarat.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": 600000,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "hr-chirayu",
+    "name": "Chirayu Haryana Yojana",
+    "description": "Free diagnostic tests, medicines and treatment for a long list of conditions at government health facilities across Haryana.",
+    "stateCode": "haryana",
+    "targetGroup": "families",
+    "benefit": "Free diagnostics, medicines and treatment",
+    "eligibility": [
+      "Resident of Haryana",
+      "Treatment at a government health facility",
+      "Valid family ID or ration card"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Parivar Pehchan Patra or ration card",
+      "Any earlier prescriptions"
+    ],
+    "howToApply": "Visit any government hospital or primary health centre with your family ID; no separate enrolment is needed.",
+    "officialUrl": "https://saralharyana.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "hr-kanya-kosh",
+    "name": "Haryana Kanya Kosh",
+    "description": "One-time financial assistance for families on the birth of a girl child, with a higher amount for a second girl or a family with only daughters.",
+    "stateCode": "haryana",
+    "targetGroup": "women",
+    "benefit": "One-time assistance on the birth of a girl child",
+    "eligibility": [
+      "Girl child born in Haryana",
+      "Family registered on Parivar Pehchan Patra",
+      "Application within the notified period after birth"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Birth certificate of the girl child",
+      "Parivar Pehchan Patra",
+      "Mother’s bank passbook"
+    ],
+    "howToApply": "Apply on Saral Haryana with the birth certificate and family ID; the amount is credited to the mother’s account.",
+    "officialUrl": "https://saralharyana.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "hr-old-age-samman",
+    "name": "Old Age Samman Allowance (Haryana)",
+    "description": "One of the highest old-age pensions in India, paid every month to Haryana residents aged 60 and above whose family income is within the limit.",
+    "stateCode": "haryana",
+    "targetGroup": "seniors",
+    "benefit": "₹3,200 per month",
+    "eligibility": [
+      "Aged 60 years or above",
+      "Domicile and resident of Haryana",
+      "Combined annual income of applicant and spouse up to ₹3 lakh",
+      "Not drawing a government pension"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Age proof",
+      "Parivar Pehchan Patra (family ID)",
+      "Income declaration",
+      "Bank passbook"
+    ],
+    "howToApply": "Apply on the Saral Haryana portal or at the district social welfare office. Families on Parivar Pehchan Patra may be enrolled automatically.",
+    "officialUrl": "https://socialjusticehry.gov.in/old-age-samman-allowance-scheme/",
+    "minAge": 60,
+    "maxAge": null,
+    "maxAnnualIncomeInr": 300000,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "hp-grihini-suvidha",
+    "name": "Grihini Suvidha Yojana (Himachal Pradesh)",
+    "description": "Free LPG connections for women in Himachal Pradesh who do not already have one, so that cooking does not depend on firewood.",
+    "stateCode": "himachal-pradesh",
+    "targetGroup": "families",
+    "benefit": "Free LPG connection with refill support",
+    "eligibility": [
+      "Woman resident of Himachal Pradesh",
+      "Household without an existing LPG connection",
+      "Not covered by the central connection scheme"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Ration card",
+      "Him Parivar family ID",
+      "Bank passbook"
+    ],
+    "howToApply": "Apply at the nearest gas agency or the district food and supplies office with your family ID.",
+    "officialUrl": "https://himparivar.hp.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "hp-pyari-behna",
+    "name": "Indira Gandhi Pyari Behna Sukh Samman Nidhi",
+    "description": "Monthly financial assistance for women in Himachal Pradesh aged 18 to 59 who are not income-tax payers and do not hold a government job.",
+    "stateCode": "himachal-pradesh",
+    "targetGroup": "women",
+    "benefit": "₹1,500 per month",
+    "eligibility": [
+      "Woman resident of Himachal Pradesh",
+      "Aged 18 to 59 years",
+      "Family not an income-tax payer; no government employment"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Him Parivar family ID",
+      "Income declaration",
+      "Bank passbook in the woman’s name"
+    ],
+    "howToApply": "Apply through the Him Parivar e-Kalyan portal or at the block development office.",
+    "officialUrl": "https://himparivar.hp.gov.in",
+    "minAge": 18,
+    "maxAge": 59,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "hp-sahara",
+    "name": "Mukhyamantri Sahara Yojana (Himachal Pradesh)",
+    "description": "A monthly pension for people in Himachal Pradesh suffering from a chronic or terminal illness, to help with medicines, follow-up treatment and care.",
+    "stateCode": "himachal-pradesh",
+    "targetGroup": "seniors",
+    "benefit": "₹3,000 per month",
+    "eligibility": [
+      "Permanent resident of Himachal Pradesh",
+      "Chronic illness certified by a government hospital",
+      "BPL family or family income below ₹4 lakh"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Medical certificate from a government hospital",
+      "Ration card",
+      "Income certificate"
+    ],
+    "howToApply": "Apply on the Sahara portal or at the district welfare office with the medical certificate and income proof.",
+    "officialUrl": "https://sahara.himachal.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": 400000,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "jh-abua-awas",
+    "name": "Abua Awas Yojana (Jharkhand)",
+    "description": "Housing assistance for families in Jharkhand without a pucca house, building a three-room home in instalments as construction progresses.",
+    "stateCode": "jharkhand",
+    "targetGroup": "families",
+    "benefit": "Assistance to build a three-room pucca house",
+    "eligibility": [
+      "Resident of Jharkhand",
+      "Family without a pucca house",
+      "Not covered by another housing scheme"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Ration card",
+      "Land documents",
+      "Bank passbook",
+      "Job card if available"
+    ],
+    "howToApply": "Apply through your panchayat or block office; an official survey verifies the family before the first instalment.",
+    "officialUrl": "https://jharkhand.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "jh-maiya-samman",
+    "name": "Mukhyamantri Maiya Samman Yojana (Jharkhand)",
+    "description": "Monthly financial assistance for women in Jharkhand aged 18 to 50, paid to the woman’s own Aadhaar-linked bank account.",
+    "stateCode": "jharkhand",
+    "targetGroup": "women",
+    "benefit": "₹2,500 per month",
+    "eligibility": [
+      "Woman resident of Jharkhand",
+      "Aged 18 to 50 years",
+      "Not a government employee or pensioner; family not an income-tax payer"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Ration card",
+      "Bank passbook in the woman’s name",
+      "Self-declaration form"
+    ],
+    "howToApply": "Apply at a camp in your panchayat or ward, or online on the Maiya Samman portal; anganwadi workers also distribute forms.",
+    "officialUrl": "https://mmmsy.jharkhand.gov.in",
+    "minAge": 18,
+    "maxAge": 50,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "jh-kishori-samriddhi",
+    "name": "Savitribai Phule Kishori Samriddhi Yojana",
+    "description": "Annual support for girl students in Jharkhand from class 8 onwards, paid in stages to keep girls in school and delay marriage.",
+    "stateCode": "jharkhand",
+    "targetGroup": "students",
+    "benefit": "Staged annual assistance for girl students",
+    "eligibility": [
+      "Girl student resident of Jharkhand",
+      "Studying in class 8 or above in a recognised school",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "School enrolment certificate",
+      "Bank passbook in the student’s name"
+    ],
+    "howToApply": "Apply through the school; the Women and Child Development department credits each stage by DBT.",
+    "officialUrl": "https://jharkhand.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "ka-gruha-jyothi",
+    "name": "Gruha Jyothi Scheme (Karnataka)",
+    "description": "Free electricity for households in Karnataka, covering usage up to a monthly limit on the domestic connection.",
+    "stateCode": "karnataka",
+    "targetGroup": "families",
+    "benefit": "Up to 200 units of free electricity per month",
+    "eligibility": [
+      "Domestic electricity connection in Karnataka",
+      "Consumption within the monthly limit",
+      "Registered on Seva Sindhu"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Electricity bill with the account number",
+      "Ration card"
+    ],
+    "howToApply": "Register on Seva Sindhu with the electricity account number; the subsidy is adjusted in your monthly bill.",
+    "officialUrl": "https://sevasindhu.karnataka.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "ka-gruha-lakshmi",
+    "name": "Gruha Lakshmi Scheme (Karnataka)",
+    "description": "A monthly payment to the woman head of an eligible household in Karnataka, one of the state’s guarantee schemes.",
+    "stateCode": "karnataka",
+    "targetGroup": "women",
+    "benefit": "₹2,000 per month (₹24,000 a year)",
+    "eligibility": [
+      "Woman resident of Karnataka and head of the family on the ration card",
+      "Family holds an AAY, BPL or APL ration card",
+      "Neither the woman nor her husband is an income-tax or GST payer"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Ration card showing the woman as head of family",
+      "Bank passbook linked with Aadhaar"
+    ],
+    "howToApply": "Apply on Seva Sindhu under “Application for Gruhalakshmi Scheme”, or at a Bapuji Seva Kendra / Karnataka One centre.",
+    "officialUrl": "https://gruhalakshmi.karnataka.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "ka-shakti",
+    "name": "Shakti Scheme (Karnataka)",
+    "description": "Free travel for women and transgender persons on ordinary state-run buses across Karnataka, so that work, school and hospital trips cost nothing.",
+    "stateCode": "karnataka",
+    "targetGroup": "women",
+    "benefit": "Free bus travel on state-run buses",
+    "eligibility": [
+      "Woman or transgender resident of Karnataka",
+      "Travel on an ordinary or express state bus (not luxury or private services)",
+      "Photo identity with address proof"
+    ],
+    "documents": [
+      "Any government photo ID with a Karnataka address",
+      "Aadhaar card"
+    ],
+    "howToApply": "No registration is needed. Show your identity card to the conductor; the state reimburses the bus operator.",
+    "officialUrl": "https://sevasindhu.karnataka.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "kl-kaarunya",
+    "name": "Karunya Arogya Suraksha Padhathi (Kerala)",
+    "description": "Health cover for families in Kerala for secondary and tertiary treatment at empanelled hospitals, run through the State Health Agency.",
+    "stateCode": "kerala",
+    "targetGroup": "families",
+    "benefit": "Cashless treatment cover of ₹5 lakh per family per year",
+    "eligibility": [
+      "Resident of Kerala",
+      "Family covered under the state health scheme list",
+      "Treatment at an empanelled hospital"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Ration card",
+      "Income certificate",
+      "Health card"
+    ],
+    "howToApply": "Check your eligibility on the State Health Agency portal, then use the card at an empanelled hospital.",
+    "officialUrl": "https://sha.kerala.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "kl-life-mission",
+    "name": "Life Mission (Kerala)",
+    "description": "Housing support for landless and homeless families in Kerala, built through local bodies with a combination of state funds and local participation.",
+    "stateCode": "kerala",
+    "targetGroup": "families",
+    "benefit": "Financial assistance to build a house",
+    "eligibility": [
+      "Resident of Kerala",
+      "Family without land or a house",
+      "Registered with the local body"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Ration card",
+      "Income certificate",
+      "Local body registration details"
+    ],
+    "howToApply": "Apply through your gram panchayat or municipal office, which surveys and ranks eligible families.",
+    "officialUrl": "https://kerala.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "kl-snehapoorvam",
+    "name": "Snehapoorvam Scheme (Kerala)",
+    "description": "Monthly assistance for children in Kerala who have lost one or both parents, paid to the guardian for education and care.",
+    "stateCode": "kerala",
+    "targetGroup": "families",
+    "benefit": "Monthly assistance for children who lost a parent",
+    "eligibility": [
+      "Child resident of Kerala",
+      "Lost one or both parents",
+      "Studying in a recognised institution"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Death certificate of the parent",
+      "Bona fide certificate from the school",
+      "Guardian’s bank passbook"
+    ],
+    "howToApply": "Apply through the Child Development Project Office or the local anganwadi with the school certificate.",
+    "officialUrl": "https://kerala.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "maharashtra-baliraja-vij",
+    "name": "Mukhyamantri Baliraja Mofat Veej Yojana (Maharashtra)",
+    "description": "Free electricity for agricultural pump connections, reducing the cost of irrigation for farmers.",
+    "stateCode": "maharashtra",
+    "targetGroup": "farmers",
+    "benefit": "Free electricity for agricultural pumps up to 7.5 HP",
+    "eligibility": [
+      "Farmer with an agricultural electricity connection in Maharashtra",
+      "Pump capacity up to 7.5 HP"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "Electricity bill or consumer number",
+      "Land records"
+    ],
+    "howToApply": "No separate application is needed for most consumers; benefits are applied to the bill by the distribution company.",
+    "officialUrl": "https://www.mahadiscom.in",
+    "minAge": 18,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": true,
+    "gender": null,
+    "createdAt": "2026-04-01 09:00:00",
+    "updatedAt": "2026-10-28 09:00:00"
+  },
+  {
+    "id": "maharashtra-ladki-bahin",
+    "name": "Mukhyamantri Ladki Bahin Yojana (Maharashtra)",
+    "description": "Monthly financial assistance to eligible women for their nutritional and health needs and household expenses.",
+    "stateCode": "maharashtra",
+    "targetGroup": "women",
+    "benefit": "₹1,500 per month",
+    "eligibility": [
+      "Woman aged 21 to 65 years",
+      "Resident of Maharashtra",
+      "Annual family income up to ₹2.5 lakh",
+      "Not a taxpayer and not receiving a comparable government benefit"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "Income certificate or yellow ration card",
+      "Bank account linked with Aadhaar",
+      "Domicile proof"
+    ],
+    "howToApply": "Apply on the Ladki Bahin portal or through the Anganwadi centre / setu office.",
+    "officialUrl": "https://ladkibahin.maharashtra.gov.in",
+    "minAge": 21,
+    "maxAge": 65,
+    "maxAnnualIncomeInr": 250000,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-04-01 09:00:00",
+    "updatedAt": "2026-11-12 09:00:00"
+  },
+  {
+    "id": "maharashtra-vayoshri",
+    "name": "Mukhyamantri Vayoshri Yojana (Maharashtra)",
+    "description": "Annual financial assistance to senior citizens for health and daily needs.",
+    "stateCode": "maharashtra",
+    "targetGroup": "seniors",
+    "benefit": "₹3,000 per year assistance",
+    "eligibility": [
+      "Age 65 years or above",
+      "Resident of Maharashtra",
+      "Beneficiary of the national food security or identified as eligible"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "Age proof",
+      "Ration card",
+      "Bank account details"
+    ],
+    "howToApply": "Apply through the social welfare office or the designated camps in your district.",
+    "officialUrl": "https://maharashtra.gov.in",
+    "minAge": 65,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-04-02 09:00:00",
+    "updatedAt": "2026-09-18 09:00:00"
+  },
+  {
+    "id": "maharashtra-post-matric-scholarship",
+    "name": "Post-Matric Scholarship (Maharashtra)",
+    "description": "Scholarship and fee support for students from eligible categories studying after Class 12 through MahaDBT.",
+    "stateCode": "maharashtra",
+    "targetGroup": "students",
+    "benefit": "Full tuition fee reimbursement plus maintenance allowance as per category norms",
+    "eligibility": [
+      "Domicile of Maharashtra",
+      "Enrolled in a recognised post-matric course",
+      "Annual family income up to ₹2.5 lakh"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "Caste and income certificates",
+      "Previous year marksheet",
+      "Fee receipt"
+    ],
+    "howToApply": "Apply online on the MahaDBT portal and submit documents to the institution.",
+    "officialUrl": "https://mahadbt.maharashtra.gov.in",
+    "minAge": 17,
+    "maxAge": 30,
+    "maxAnnualIncomeInr": 250000,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-04-02 09:00:00",
+    "updatedAt": "2026-11-01 09:00:00"
+  },
+  {
+    "id": "mn-cmht",
+    "name": "Chief Ministergi Hakshelgi Tengbang (CMHT)",
+    "description": "Health assurance for families in Manipur, giving cashless treatment at empanelled hospitals for listed procedures.",
+    "stateCode": "manipur",
+    "targetGroup": "families",
+    "benefit": "Cashless health cover of ₹2 lakh per family per year",
+    "eligibility": [
+      "Resident of Manipur",
+      "Family within the notified income limit",
+      "Treatment at an empanelled hospital"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Ration card",
+      "Income certificate",
+      "CMHT card"
+    ],
+    "howToApply": "Enrol at the district hospital or the CMHT help desk, then use the card for treatment.",
+    "officialUrl": "https://manipur.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "mn-old-age-pension",
+    "name": "Manipur Old Age Pension Scheme",
+    "description": "A monthly pension for senior citizens in Manipur, paid through the social welfare department in addition to any central pension.",
+    "stateCode": "manipur",
+    "targetGroup": "seniors",
+    "benefit": "Monthly pension for senior citizens",
+    "eligibility": [
+      "Resident of Manipur",
+      "Aged 60 years or above",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Age proof",
+      "Income certificate",
+      "Bank passbook"
+    ],
+    "howToApply": "Apply at the district social welfare office; the pension is credited monthly by DBT.",
+    "officialUrl": "https://manipur.gov.in",
+    "minAge": 60,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "ml-cm-elevate",
+    "name": "CM Elevate (Meghalaya)",
+    "description": "Grants and hand-holding for young entrepreneurs in Meghalaya starting or scaling a small enterprise, with a focus on tourism, farming and services.",
+    "stateCode": "meghalaya",
+    "targetGroup": "families",
+    "benefit": "Start-up grants and business support",
+    "eligibility": [
+      "Resident of Meghalaya",
+      "Aged 18 to 45 years",
+      "Business plan approved by the evaluation committee"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Business plan",
+      "Bank account details",
+      "Identity proof"
+    ],
+    "howToApply": "Apply online when the window opens, or through the district commerce and industries office.",
+    "officialUrl": "https://meghalaya.gov.in",
+    "minAge": 18,
+    "maxAge": 45,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "ml-focus",
+    "name": "FOCUS Programme (Meghalaya)",
+    "description": "Support for farming households in Meghalaya who join producer groups, with a yearly payment and help to sell produce at better prices.",
+    "stateCode": "meghalaya",
+    "targetGroup": "farmers",
+    "benefit": "Yearly support per farming household",
+    "eligibility": [
+      "Farming household in Meghalaya",
+      "Member of a registered producer group",
+      "Land or livestock recorded in the group register"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Producer group membership proof",
+      "Bank passbook",
+      "Land or livestock record"
+    ],
+    "howToApply": "Join or form a producer group through the village employment council, then register on the FOCUS portal.",
+    "officialUrl": "https://meghalaya.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": true,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "mz-post-matric",
+    "name": "Mizoram Post-Matric Scholarship",
+    "description": "Scholarship support for students from Mizoram studying after class 10, covering maintenance and, for some courses, fees.",
+    "stateCode": "mizoram",
+    "targetGroup": "students",
+    "benefit": "Post-matric scholarship for eligible students",
+    "eligibility": [
+      "Student resident of Mizoram",
+      "Studying after class 10 in a recognised institution",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Admission receipt",
+      "Income certificate",
+      "Bank passbook in the student’s name"
+    ],
+    "howToApply": "Apply through the state scholarship portal during the yearly window, with your institution’s verification.",
+    "officialUrl": "https://mizoram.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "mz-old-age-pension",
+    "name": "Mizoram State Old Age Pension",
+    "description": "Monthly pension for senior citizens in Mizoram, paid by the social welfare department on top of the central pension where applicable.",
+    "stateCode": "mizoram",
+    "targetGroup": "seniors",
+    "benefit": "Monthly pension for senior citizens",
+    "eligibility": [
+      "Resident of Mizoram",
+      "Aged 60 years or above",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Age proof",
+      "Income certificate",
+      "Bank passbook"
+    ],
+    "howToApply": "Apply at the district social welfare office with age and income proof.",
+    "officialUrl": "https://mizoram.gov.in",
+    "minAge": 60,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "nl-cmhis",
+    "name": "Chief Minister’s Health Insurance Scheme (Nagaland)",
+    "description": "Health cover for households in Nagaland not covered by the national scheme, with cashless treatment at empanelled hospitals.",
+    "stateCode": "nagaland",
+    "targetGroup": "families",
+    "benefit": "Cashless health cover of ₹5 lakh per family per year",
+    "eligibility": [
+      "Resident of Nagaland",
+      "Household not covered by the national health scheme",
+      "Treatment at an empanelled hospital"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Ration card",
+      "CMHIS card",
+      "Aadhaar card"
+    ],
+    "howToApply": "Enrol at the district health office or a Common Service Centre, then use the card at an empanelled hospital.",
+    "officialUrl": "https://nagaland.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "nl-old-age-pension",
+    "name": "Nagaland State Old Age Pension",
+    "description": "A monthly pension for senior citizens in Nagaland, paid by the social welfare department.",
+    "stateCode": "nagaland",
+    "targetGroup": "seniors",
+    "benefit": "Monthly pension for senior citizens",
+    "eligibility": [
+      "Resident of Nagaland",
+      "Aged 60 years or above",
+      "No other regular pension"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Age proof",
+      "Income certificate",
+      "Bank passbook"
+    ],
+    "howToApply": "Apply at the district social welfare office; payment is credited directly to the bank account.",
+    "officialUrl": "https://nagaland.gov.in",
+    "minAge": 60,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "od-bsky",
+    "name": "Biju Swasthya Kalyan Yojana (Odisha)",
+    "description": "Cashless treatment for families in Odisha at empanelled private hospitals, with a higher cover for women.",
+    "stateCode": "odisha",
+    "targetGroup": "families",
+    "benefit": "₹5 lakh per family per year, ₹10 lakh for women",
+    "eligibility": [
+      "Ration card holder in Odisha",
+      "Treatment at an empanelled private hospital",
+      "Procedure on the approved list"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Ration card",
+      "BSKY health card",
+      "Aadhaar card"
+    ],
+    "howToApply": "Show the BSKY card at an empanelled hospital, or get it issued at a Mo Seba Kendra.",
+    "officialUrl": "https://odisha.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "od-kalia",
+    "name": "KALIA Scheme (Odisha)",
+    "description": "Support for small farmers and landless agricultural households in Odisha, with cultivation assistance and livelihood support each season.",
+    "stateCode": "odisha",
+    "targetGroup": "farmers",
+    "benefit": "Seasonal cultivation support per family",
+    "eligibility": [
+      "Small or marginal farmer, or landless agricultural household, in Odisha",
+      "Not an income-tax payer",
+      "Bank account linked with Aadhaar"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Land record or landless certificate",
+      "Bank passbook",
+      "Aadhaar card"
+    ],
+    "howToApply": "Apply on the KALIA portal or at the panchayat/block agriculture office; lists are verified locally.",
+    "officialUrl": "https://kalia.odisha.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": true,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "od-subhadra",
+    "name": "Subhadra Yojana (Odisha)",
+    "description": "Financial assistance for women in Odisha aged 21 to 60, paid in two instalments each year on Rakhi Purnima and International Women’s Day.",
+    "stateCode": "odisha",
+    "targetGroup": "women",
+    "benefit": "₹10,000 per year, in two instalments of ₹5,000",
+    "eligibility": [
+      "Woman resident of Odisha, aged 21 to 60",
+      "Family covered by NFSA/SFSS, or annual income up to ₹2.5 lakh",
+      "Not a government employee or income-tax payer"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Aadhaar card",
+      "Bank passbook linked with Aadhaar",
+      "Ration card if available"
+    ],
+    "howToApply": "Apply on the Subhadra portal, at an Mo Seba Kendra, or at a camp in your panchayat; e-KYC is compulsory.",
+    "officialUrl": "https://subhadra.odisha.gov.in",
+    "minAge": 21,
+    "maxAge": 60,
+    "maxAnnualIncomeInr": 250000,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "pb-aashirwad",
+    "name": "Aashirwad Scheme (Punjab)",
+    "description": "Financial assistance for the marriage of daughters in SC, BC and economically weaker families in Punjab, paid to the family.",
+    "stateCode": "punjab",
+    "targetGroup": "women",
+    "benefit": "₹51,000 for a daughter’s marriage",
+    "eligibility": [
+      "Resident of Punjab",
+      "SC, BC or economically weaker family within the income limit",
+      "Marriage registered with the social welfare department"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Caste certificate if applicable",
+      "Income certificate",
+      "Marriage invitation or registration",
+      "Bank passbook"
+    ],
+    "howToApply": "Apply at the district social welfare office before the marriage; the amount is credited to the family’s account.",
+    "officialUrl": "https://punjab.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "pb-post-matric",
+    "name": "Punjab Post-Matric Scholarship",
+    "description": "Scholarship support for SC and BC students from Punjab studying after class 10, covering maintenance and non-refundable fees.",
+    "stateCode": "punjab",
+    "targetGroup": "students",
+    "benefit": "Post-matric scholarship for eligible students",
+    "eligibility": [
+      "Student resident of Punjab",
+      "SC or BC category",
+      "Studying after class 10 in a recognised institution",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Caste certificate",
+      "Income certificate",
+      "Admission receipt",
+      "Bank passbook"
+    ],
+    "howToApply": "Apply on the national scholarship portal during the yearly window; your institution verifies the details.",
+    "officialUrl": "https://punjab.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "pb-old-age-pension",
+    "name": "Punjab State Old Age Pension",
+    "description": "Monthly pension for senior citizens in Punjab under the state social security scheme, for families that do not receive another government pension.",
+    "stateCode": "punjab",
+    "targetGroup": "seniors",
+    "benefit": "Monthly pension for senior citizens",
+    "eligibility": [
+      "Resident of Punjab",
+      "Aged 60 years or above",
+      "Family income within the notified limit",
+      "Not receiving another government pension"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Age proof",
+      "Income certificate",
+      "Bank passbook"
+    ],
+    "howToApply": "Apply on the e-Pension portal or at the district social security office.",
+    "officialUrl": "https://punjab.gov.in",
+    "minAge": 60,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "rajasthan-anuprati-coaching",
+    "name": "Mukhyamantri Anuprati Coaching Yojana (Rajasthan)",
+    "description": "Free coaching for competitive examinations for meritorious students from weaker sections.",
+    "stateCode": "rajasthan",
+    "targetGroup": "students",
+    "benefit": "Free coaching for civil services, engineering, medical and other entrance examinations",
+    "eligibility": [
+      "Domicile of Rajasthan",
+      "Annual family income up to ₹8 lakh",
+      "Meets the merit criteria of the target examination"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "Income and caste certificates",
+      "Previous examination marksheet"
+    ],
+    "howToApply": "Apply online on the social justice department portal when applications open.",
+    "officialUrl": "https://sje.rajasthan.gov.in",
+    "minAge": 18,
+    "maxAge": 35,
+    "maxAnnualIncomeInr": 800000,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-05-02 09:00:00",
+    "updatedAt": "2026-10-14 09:00:00"
+  },
+  {
+    "id": "rajasthan-chiranjeevi-bima",
+    "name": "Mukhyamantri Chiranjeevi Swasthya Bima Yojana (Rajasthan)",
+    "description": "Cashless health insurance for families of Rajasthan at empanelled hospitals.",
+    "stateCode": "rajasthan",
+    "targetGroup": "families",
+    "benefit": "₹25 lakh cashless health cover per family per year",
+    "eligibility": [
+      "All families of Rajasthan can enrol on payment of the prescribed premium",
+      "NFSA and SECC families are covered without premium"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "Ration card or Jan Aadhaar",
+      "Family details"
+    ],
+    "howToApply": "Enrol on the Chiranjeevi portal or at an e-Mitra kiosk and receive the health card.",
+    "officialUrl": "https://chiranjeevi.rajasthan.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-05-01 09:00:00",
+    "updatedAt": "2026-11-06 09:00:00"
+  },
+  {
+    "id": "rajasthan-kisan-samman",
+    "name": "Mukhyamantri Kisan Samman Nidhi (Rajasthan)",
+    "description": "State income support for farmer families, paid in addition to PM-KISAN.",
+    "stateCode": "rajasthan",
+    "targetGroup": "farmers",
+    "benefit": "₹6,000 per year from the state, in addition to PM-KISAN assistance",
+    "eligibility": [
+      "Farmer family of Rajasthan",
+      "Registered under PM-KISAN with completed e-KYC"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "PM-KISAN registration number",
+      "Land records",
+      "Bank account details"
+    ],
+    "howToApply": "State assistance is credited to eligible PM-KISAN beneficiaries; keep PM-KISAN e-KYC and land seeding updated.",
+    "officialUrl": "https://rajasthan.gov.in",
+    "minAge": 18,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": true,
+    "gender": null,
+    "createdAt": "2026-05-01 09:00:00",
+    "updatedAt": "2026-10-30 09:00:00"
+  },
+  {
+    "id": "rajasthan-vridhjan-pension",
+    "name": "Mukhyamantri Vridhjan Samman Pension Yojana (Rajasthan)",
+    "description": "Monthly social security pension for elderly citizens of Rajasthan.",
+    "stateCode": "rajasthan",
+    "targetGroup": "seniors",
+    "benefit": "Monthly pension of ₹750–₹1,000 depending on age, paid quarterly",
+    "eligibility": [
+      "Age 60 years or above",
+      "Resident of Rajasthan",
+      "Income within the limits prescribed by the state"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "Age proof",
+      "Income certificate",
+      "Bank account details"
+    ],
+    "howToApply": "Apply on the state pension portal or through the nearest e-Mitra kiosk.",
+    "officialUrl": "https://sje.rajasthan.gov.in",
+    "minAge": 60,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-05-02 09:00:00",
+    "updatedAt": "2026-09-25 09:00:00"
+  },
+  {
+    "id": "sk-post-matric",
+    "name": "Sikkim Post-Matric Scholarship",
+    "description": "Scholarship support for students from Sikkim studying after class 10, covering maintenance and tuition where eligible.",
+    "stateCode": "sikkim",
+    "targetGroup": "students",
+    "benefit": "Post-matric scholarship for eligible students",
+    "eligibility": [
+      "Student resident of Sikkim",
+      "Studying after class 10",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Admission receipt",
+      "Income certificate",
+      "Bank passbook in the student’s name"
+    ],
+    "howToApply": "Apply through the state scholarship portal during the yearly window.",
+    "officialUrl": "https://sikkim.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "sk-old-age-pension",
+    "name": "Sikkim State Old Age Pension",
+    "description": "A monthly pension for senior citizens in Sikkim, paid by the social welfare department to families without another government pension.",
+    "stateCode": "sikkim",
+    "targetGroup": "seniors",
+    "benefit": "Monthly pension for senior citizens",
+    "eligibility": [
+      "Resident of Sikkim",
+      "Aged 60 years or above",
+      "No other government pension"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Age proof",
+      "Income certificate",
+      "Bank passbook"
+    ],
+    "howToApply": "Apply at the district social welfare office with age and residence proof.",
+    "officialUrl": "https://sikkim.gov.in",
+    "minAge": 60,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "tn-kmut",
+    "name": "Kalaignar Magalir Urimai Thogai (Tamil Nadu)",
+    "description": "A monthly rights-based payment to women heads of families in Tamil Nadu, credited on the 15th of each month.",
+    "stateCode": "tamil-nadu",
+    "targetGroup": "women",
+    "benefit": "₹1,000 per month",
+    "eligibility": [
+      "Woman resident of Tamil Nadu",
+      "Head of the family on the ration card",
+      "Annual family income below ₹2.5 lakh",
+      "Not a government employee or pensioner"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Ration card",
+      "Aadhaar card",
+      "Bank passbook linked with Aadhaar"
+    ],
+    "howToApply": "Apply on the KMUT portal with your Aadhaar number and OTP, or at a special camp in your taluk.",
+    "officialUrl": "https://kmut.tn.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": 250000,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "tn-makkalai-thedi-maruthuvam",
+    "name": "Makkalai Thedi Maruthuvam (Tamil Nadu)",
+    "description": "Doorstep screening and medicine delivery for people with hypertension, diabetes and other non-communicable diseases, brought to the home by health workers.",
+    "stateCode": "tamil-nadu",
+    "targetGroup": "families",
+    "benefit": "Free doorstep screening and medicines",
+    "eligibility": [
+      "Resident of Tamil Nadu",
+      "Diagnosed with or at risk of a non-communicable disease",
+      "Registered with the local health worker"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "Existing prescriptions or test reports"
+    ],
+    "howToApply": "Ask your village health nurse or urban health worker to add you to the doorstep visit list, or call the health helpline 104.",
+    "officialUrl": "https://www.tn.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "tn-pudhumai-penn",
+    "name": "Pudhumai Penn Scheme (Tamil Nadu)",
+    "description": "A monthly payment for girl students from government schools in Tamil Nadu who continue to higher education, until they finish their course.",
+    "stateCode": "tamil-nadu",
+    "targetGroup": "students",
+    "benefit": "₹1,000 per month during higher education",
+    "eligibility": [
+      "Girl who studied classes 6 to 12 in a government school in Tamil Nadu",
+      "Enrolled in a recognised degree, diploma or ITI course",
+      "Regular attendance"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Class 12 marksheet",
+      "College admission receipt",
+      "Bank passbook in the student’s name"
+    ],
+    "howToApply": "Apply through your college; the higher education department verifies school and enrolment details.",
+    "officialUrl": "https://www.tn.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "tg-aarogyasri",
+    "name": "Aarogyasri Health Scheme (Telangana)",
+    "description": "Cashless treatment for listed procedures at network hospitals for families holding a white ration card in Telangana.",
+    "stateCode": "telangana",
+    "targetGroup": "families",
+    "benefit": "Cashless treatment up to ₹10 lakh per family per year",
+    "eligibility": [
+      "Family holding a white ration card in Telangana",
+      "Treatment at a network hospital",
+      "Procedure on the approved list"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "White ration card",
+      "Aarogyasri health card",
+      "Aadhaar card"
+    ],
+    "howToApply": "Show the health card at a network hospital, or get the card issued at the Aarogyasri office in your district.",
+    "officialUrl": "https://aarogyasri.telangana.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "tg-kalyana-lakshmi",
+    "name": "Kalyana Lakshmi / Shaadi Mubarak (Telangana)",
+    "description": "One-time financial assistance for the marriage of daughters in eligible families in Telangana, paid to the bride’s bank account.",
+    "stateCode": "telangana",
+    "targetGroup": "women",
+    "benefit": "One-time assistance of about ₹1 lakh for a daughter’s marriage",
+    "eligibility": [
+      "Bride resident of Telangana",
+      "Family income within the notified limit",
+      "First marriage, and the bride is 18 or older"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Age proof of the bride",
+      "Income certificate",
+      "Marriage invitation",
+      "Bank passbook in the bride’s name"
+    ],
+    "howToApply": "Apply at the mandal revenue office or through the Dharani/grievance portal at least a month before the wedding.",
+    "officialUrl": "https://telangana.gov.in",
+    "minAge": 18,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "tg-rythu-bharosa",
+    "name": "Rythu Bharosa (Telangana)",
+    "description": "Investment support for farmers in Telangana, calculated on the cultivable land recorded against the farmer’s name and paid in two seasonal credits.",
+    "stateCode": "telangana",
+    "targetGroup": "farmers",
+    "benefit": "₹12,000 per acre a year, in two seasonal instalments",
+    "eligibility": [
+      "Farmer resident of Telangana",
+      "Cultivable land recorded on the Bhu Bharati portal",
+      "Bank account linked with Aadhaar"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Pattadar passbook",
+      "Bhu Bharati land record",
+      "Bank passbook"
+    ],
+    "howToApply": "No fresh application is usually needed — support is credited to recorded pattadars. Confirm your land record at the mandal agriculture office.",
+    "officialUrl": "https://rythubharosa.telangana.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": true,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "tr-post-matric",
+    "name": "Tripura Post-Matric Scholarship",
+    "description": "Scholarship support for students from Tripura studying after class 10, covering maintenance and fees where eligible.",
+    "stateCode": "tripura",
+    "targetGroup": "students",
+    "benefit": "Post-matric scholarship for eligible students",
+    "eligibility": [
+      "Student resident of Tripura",
+      "Studying after class 10 in a recognised institution",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Admission receipt",
+      "Income certificate",
+      "Bank passbook in the student’s name"
+    ],
+    "howToApply": "Apply through your institution on the state or national scholarship portal during the yearly window.",
+    "officialUrl": "https://tripura.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "tr-social-pension",
+    "name": "Tripura Social Pension Scheme",
+    "description": "A monthly pension for senior citizens, widows and persons with disabilities in Tripura, paid by the social welfare department.",
+    "stateCode": "tripura",
+    "targetGroup": "seniors",
+    "benefit": "Monthly social pension",
+    "eligibility": [
+      "Resident of Tripura",
+      "Aged 60 or above, or a widow or person with disability",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Age proof",
+      "Income certificate",
+      "Bank passbook"
+    ],
+    "howToApply": "Apply at the block or municipal social welfare office; payment is credited by DBT.",
+    "officialUrl": "https://tripura.gov.in",
+    "minAge": 60,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "uk-mahalakshmi-kit",
+    "name": "Mukhyamantri Mahalakshmi Kit Yojana (Uttarakhand)",
+    "description": "A free kit of maternal and newborn essentials given to mothers after an institutional delivery of their first two girl children.",
+    "stateCode": "uttarakhand",
+    "targetGroup": "women",
+    "benefit": "Free mother-and-baby kit after delivery",
+    "eligibility": [
+      "Permanent resident of Uttarakhand",
+      "Registered at an anganwadi centre",
+      "Institutional delivery of a first or second girl child",
+      "Not an income-tax payer"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Anganwadi registration details",
+      "Delivery record from the hospital"
+    ],
+    "howToApply": "Collect the kit from the anganwadi centre where you are registered, after the delivery is recorded.",
+    "officialUrl": "https://wecd.uk.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "uk-nanda-gaura",
+    "name": "Nanda Gaura Yojana (Uttarakhand)",
+    "description": "A state scheme supporting the health, nutrition and economic empowerment of women in Uttarakhand, delivered through self-help groups and anganwadi centres.",
+    "stateCode": "uttarakhand",
+    "targetGroup": "women",
+    "benefit": "Monthly support for women’s health and nutrition",
+    "eligibility": [
+      "Woman resident of Uttarakhand",
+      "Registered with an anganwadi or self-help group",
+      "Family within the notified income limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Anganwadi or self-help group registration",
+      "Bank passbook in the woman’s name"
+    ],
+    "howToApply": "Register through your anganwadi worker or self-help group; the department verifies and credits support.",
+    "officialUrl": "https://uk.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "uk-old-age-pension",
+    "name": "Uttarakhand Old Age Pension",
+    "description": "A monthly pension for senior citizens in Uttarakhand under the state social security scheme.",
+    "stateCode": "uttarakhand",
+    "targetGroup": "seniors",
+    "benefit": "Monthly pension for senior citizens",
+    "eligibility": [
+      "Resident of Uttarakhand",
+      "Aged 60 years or above",
+      "Family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Age proof",
+      "Income certificate",
+      "Bank passbook"
+    ],
+    "howToApply": "Apply at the block development office or through the state e-district portal.",
+    "officialUrl": "https://uk.gov.in",
+    "minAge": 60,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "wb-kanyashree",
+    "name": "Kanyashree Prakalpa (West Bengal)",
+    "description": "Annual scholarship for girl students in West Bengal aged 13 to 18, and a one-time grant at 18, designed to keep girls in school and delay marriage.",
+    "stateCode": "west-bengal",
+    "targetGroup": "students",
+    "benefit": "Annual scholarship plus a one-time grant at 18",
+    "eligibility": [
+      "Girl resident of West Bengal",
+      "Aged 13 to 18 and studying in a recognised institution",
+      "Unmarried, with family income within the notified limit"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "School enrolment certificate",
+      "Unmarried declaration",
+      "Bank passbook in the student’s name"
+    ],
+    "howToApply": "Apply through your school or college on the Kanyashree portal; the institution verifies enrolment.",
+    "officialUrl": "https://wbkanyashree.gov.in",
+    "minAge": 13,
+    "maxAge": 18,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "wb-lakshmir-bhandar",
+    "name": "Lakshmir Bhandar (West Bengal)",
+    "description": "A monthly basic income for women in West Bengal aged 25 to 60, with a higher rate for SC and ST households.",
+    "stateCode": "west-bengal",
+    "targetGroup": "women",
+    "benefit": "₹1,000 per month (₹1,200 for SC/ST women)",
+    "eligibility": [
+      "Woman resident of West Bengal",
+      "Aged 25 to 60 years",
+      "Not in permanent government or private employment"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Swasthya Sathi card or ration card",
+      "Caste certificate if applicable",
+      "Bank passbook in the woman’s name"
+    ],
+    "howToApply": "Apply at a Duare Sarkar camp or on the Social Security portal; the amount is credited monthly.",
+    "officialUrl": "https://socialsecurity.wb.gov.in",
+    "minAge": 25,
+    "maxAge": 60,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": "female",
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "wb-swasthya-sathi",
+    "name": "Swasthya Sathi (West Bengal)",
+    "description": "Cashless treatment for families in West Bengal at empanelled hospitals, with the smart card issued to the woman of the household.",
+    "stateCode": "west-bengal",
+    "targetGroup": "families",
+    "benefit": "Cashless treatment up to ₹5 lakh per family per year",
+    "eligibility": [
+      "Resident of West Bengal",
+      "Family covered by the state health scheme list",
+      "Treatment at an empanelled hospital"
+    ],
+    "documents": [
+      "Aadhaar card linked to a bank account",
+      "Proof of residence in the state",
+      "Swasthya Sathi card",
+      "Ration card",
+      "Aadhaar card"
+    ],
+    "howToApply": "Get the card issued at a Duare Sarkar camp, a ward office or the local health centre, then use it for treatment.",
+    "officialUrl": "https://swasthyasathi.gov.in",
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "gender": null,
+    "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  }
+]

@@ -11,11 +11,48 @@ const readJson = (path) => JSON.parse(read(path));
 const STATE_CODES = new Set([
   'national',
   'up',
-  'bihar',
   'mp',
-  'maharashtra',
+  'bihar',
   'rajasthan',
+  'maharashtra',
+  'andhra-pradesh',
+  'arunachal-pradesh',
+  'assam',
+  'chhattisgarh',
+  'goa',
+  'gujarat',
+  'haryana',
+  'himachal-pradesh',
+  'jharkhand',
+  'karnataka',
+  'kerala',
+  'manipur',
+  'meghalaya',
+  'mizoram',
+  'nagaland',
+  'odisha',
+  'punjab',
+  'sikkim',
+  'tamil-nadu',
+  'telangana',
+  'tripura',
+  'uttarakhand',
+  'west-bengal',
+  'andaman-and-nicobar-islands',
+  'chandigarh',
+  'dadra-and-nagar-haveli-and-daman-and-diu',
+  'delhi',
+  'jammu-and-kashmir',
+  'ladakh',
+  'lakshadweep',
+  'puducherry',
 ]);
+
+/** The 28 states and 8 union territories, excluding the all-India code. */
+const JURISDICTIONS = [...STATE_CODES].filter((code) => code !== 'national');
+
+const catalogSource = read('client/src/data/catalog.ts');
+const typesSource = read('client/src/types.ts');
 
 const TARGET_GROUPS = new Set(['farmers', 'families', 'students', 'women', 'seniors']);
 const OFFICIAL_HOST = /(^|\.)(gov\.in|nic\.in)$/i;
@@ -62,10 +99,34 @@ test('official links are https and point at government hosts', () => {
   }
 });
 
-test('every advertised state has at least one scheme', () => {
-  for (const code of ['national', 'up', 'bihar', 'mp', 'maharashtra', 'rajasthan']) {
+test('all 36 jurisdictions carry at least two of their own schemes', () => {
+  assert.equal(JURISDICTIONS.length, 36, 'expected 28 states + 8 union territories');
+  for (const code of JURISDICTIONS) {
     const count = schemes.filter((scheme) => scheme.stateCode === code).length;
-    assert.ok(count > 0, `no schemes for ${code}`);
+    assert.ok(count >= 2, `${code} has only ${count} schemes`);
+  }
+});
+
+test('central schemes are present for every jurisdiction', () => {
+  assert.ok(schemes.filter((scheme) => scheme.stateCode === 'national').length >= 8);
+});
+
+test('the client catalogue and type union cover every jurisdiction', () => {
+  for (const code of JURISDICTIONS) {
+    assert.ok(catalogSource.includes(`'${code}'`), `catalog.ts is missing ${code}`);
+    assert.ok(typesSource.includes(`'${code}'`), `types.ts StateCode union is missing ${code}`);
+    const labelsSource = read('client/src/data/labels.ts');
+    assert.ok(
+      labelsSource.includes(`'${code}':`) || labelsSource.includes(`\n  ${code}:`),
+      `labels.ts is missing a Hindi name for ${code}`,
+    );
+  }
+});
+
+test('every jurisdiction has at least one government update', () => {
+  const withRules = new Set(rules.map((rule) => rule.stateCode));
+  for (const code of STATE_CODES) {
+    assert.ok(withRules.has(code) || code === 'national', `no rules for ${code}`);
   }
 });
 

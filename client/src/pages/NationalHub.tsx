@@ -41,6 +41,7 @@ export function NationalHub({ onCheckEligibility }: { onCheckEligibility: OpenEl
             <li><CheckCircle2 size={22} aria-hidden="true" /> No account needed</li>
             <li><CheckCircle2 size={22} aria-hidden="true" /> Takes one minute</li>
             <li><CheckCircle2 size={22} aria-hidden="true" /> Works on a phone</li>
+            <li><CheckCircle2 size={22} aria-hidden="true" /> 28 states &amp; 8 UTs</li>
           </ul>
         </div>
       </section>

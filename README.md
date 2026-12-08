@@ -45,14 +45,21 @@ behaviour for the public static site, not an error state.
 
 | Dimension | Current scope |
 |---|---|
-| Jurisdictions | **National + 5 states**: Uttar Pradesh, Bihar, Madhya Pradesh, Maharashtra, Rajasthan |
-| Schemes | 26 in the bundled snapshot (`data/schemes.json`) |
-| Government rules/updates | 14 (`data/rules.json`) |
+| Jurisdictions | **All 28 states and 8 union territories**, plus All-India schemes |
+| Schemes | 110 in the bundled snapshot (`data/schemes.json`) — at least 2 state-specific per jurisdiction, 10 central |
+| Government rules/updates | 45 (`data/rules.json`) — at least one per state or UT |
+| State picker | Grouped by region, searchable in English and Hindi |
 | Languages | English (primary) with Hindi sub-labels on every primary action |
-| Eligibility inputs | state, target group, age, annual income, occupation (optional), gender (optional) |
+| Eligibility inputs | state or UT, target group, age, annual income, occupation (optional), gender (optional) |
 | Result states | eligible matches, ineligible schemes **with reasons**, empty state, error state |
 
-The 37-jurisdiction expansion (28 states + 8 UTs) is in flight in PRs #1–#3; this branch predates it.
+Every state page lists that state's own schemes **plus** the All-India schemes, with a toggle to hide
+the central list. The Worker/D1 API in PR #1 carries the same 37 codes, so live data and the bundled
+snapshot agree on the slugs (`up`, `mp`, `tamil-nadu`, `jammu-and-kashmir`, …).
+
+Scheme data is researched from official portals and department notices; the amounts and thresholds
+shown are the ones published at the time of writing. Always confirm on the linked government site — the
+app says so on every page.
 
 ---
 

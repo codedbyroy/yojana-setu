@@ -1,28 +1,20 @@
-import { lazy, Suspense, useCallback, useState, type ComponentType, type LazyExoticComponent } from 'react';
-import { ArrowRight, LoaderCircle } from 'lucide-react';
+import { useCallback, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { AppHeader } from './components/AppHeader';
 import { EligibilityWizard } from './components/EligibilityWizard';
+import { StateLanding } from './components/StateLanding';
 import { NationalHub } from './pages/NationalHub';
 import { AppLink, usePathname } from './lib/router';
+import { normalizeStateCode } from './data/catalog';
 import type { EligibilityLaunch, OpenEligibility } from './types';
 
-interface StatePageProps {
-  onCheckEligibility: OpenEligibility;
+/** Every state and UT is served by one route: /state/<code>. */
+function stateFromPath(path: string) {
+  const match = path.match(/^\/state\/([a-z0-9-]+)$/i);
+  if (!match) return undefined;
+  const code = normalizeStateCode(match[1]);
+  return code && code !== 'national' ? code : undefined;
 }
-
-const StateUp = lazy(() => import('./pages/StateUp'));
-const StateBihar = lazy(() => import('./pages/StateBihar'));
-const StateMaharashtra = lazy(() => import('./pages/StateMaharashtra'));
-const StateRajasthan = lazy(() => import('./pages/StateRajasthan'));
-const StateMp = lazy(() => import('./pages/StateMp'));
-
-const stateRoutes: Record<string, LazyExoticComponent<ComponentType<StatePageProps>>> = {
-  '/state/up': StateUp,
-  '/state/bihar': StateBihar,
-  '/state/maharashtra': StateMaharashtra,
-  '/state/rajasthan': StateRajasthan,
-  '/state/mp': StateMp,
-};
 
 export default function App() {
   const pathname = usePathname();
@@ -36,32 +28,21 @@ export default function App() {
   }, []);
   const closeEligibility = useCallback(() => setWizardOpen(false), []);
 
-  const StatePage = stateRoutes[routePath];
+  const stateId = stateFromPath(routePath);
   return (
     <div className="app-shell">
       <AppHeader onCheckEligibility={openEligibility} currentPath={routePath} />
       <main id="main">
         {routePath === '/' ? (
           <NationalHub onCheckEligibility={openEligibility} />
-        ) : StatePage ? (
-          <Suspense fallback={<RouteLoading />}>
-            <StatePage onCheckEligibility={openEligibility} />
-          </Suspense>
+        ) : stateId ? (
+          <StateLanding stateId={stateId} onCheckEligibility={openEligibility} />
         ) : (
           <NotFound />
         )}
       </main>
       <SiteFooter />
       <EligibilityWizard open={wizardOpen} initial={eligibilityInitial} onClose={closeEligibility} />
-    </div>
-  );
-}
-
-function RouteLoading() {
-  return (
-    <div className="route-loading" role="status">
-      <LoaderCircle size={34} className="spin" aria-hidden="true" />
-      <span>Opening your state…</span>
     </div>
   );
 }

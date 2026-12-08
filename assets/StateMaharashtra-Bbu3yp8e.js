@@ -1,1 +1,0 @@
-import{j as t}from"./index-PsXDq5hQ.js";import{S as r}from"./StateLanding-B0wKwtWX.js";function o({onCheckEligibility:a}){return t.jsx(r,{stateId:"maharashtra",onCheckEligibility:a})}export{o as default};

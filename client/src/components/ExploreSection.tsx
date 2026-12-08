@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Info, Search } from 'lucide-react';
-import { STATES, TARGET_GROUPS } from '../data/catalog';
+import { REGIONS, TARGET_GROUPS, statesInRegion } from '../data/catalog';
 import { GROUP_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
 import { filterRules, filterSchemes } from '../lib/api';
 import { useGovernmentFeed } from '../hooks/useGovernmentFeed';
@@ -21,16 +21,25 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
   const [targetGroup, setTargetGroup] = useState<TargetGroupFilter>('all');
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
+  // Central schemes apply in every state, so state pages show them alongside local ones.
+  const [includeNational, setIncludeNational] = useState(true);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => setDebouncedSearch(search), 260);
     return () => window.clearTimeout(timeout);
   }, [search]);
 
-  const feed = useGovernmentFeed({ state, targetGroup, search: debouncedSearch });
+  // Load the full catalogue once and scope it in the browser, so that the
+  // "All-India schemes" toggle can add central schemes back without a refetch.
+  const feed = useGovernmentFeed({ state: 'all', targetGroup, search: debouncedSearch });
   const activeFeed = tab === 'schemes' ? feed.schemes : feed.rules;
-  const visibleSchemes = filterSchemes(feed.schemes.items, state, targetGroup, search);
-  const visibleRules = filterRules(feed.rules.items, state, targetGroup, search);
+  const inScope = <T extends { stateCode: string }>(items: T[]): T[] => (
+    state === 'all'
+      ? items
+      : items.filter((item) => item.stateCode === state || (includeNational && item.stateCode === 'national'))
+  );
+  const visibleSchemes = filterSchemes(inScope(feed.schemes.items), 'all', targetGroup, search);
+  const visibleRules = filterRules(inScope(feed.rules.items), 'all', targetGroup, search);
   const visibleCount = tab === 'schemes' ? visibleSchemes.length : visibleRules.length;
 
   function clearFilters() {
@@ -110,14 +119,32 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
               <select value={state} onChange={(event) => setState(event.target.value as StateFilter)}>
                 <option value="all">All states · सभी राज्य</option>
                 <option value="national">All India schemes · पूरा भारत</option>
-                {STATES.map((option) => (
-                  <option value={option.id} key={option.id}>
-                    {option.name} · {STATE_LOCAL_NAME[option.id]}
-                  </option>
+                {REGIONS.map((region) => (
+                  <optgroup label={region} key={region}>
+                    {statesInRegion(region).map((option) => (
+                      <option value={option.id} key={option.id}>
+                        {option.name} · {STATE_LOCAL_NAME[option.id]}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
               <span className="select-chevron" aria-hidden="true">⌄</span>
             </label>
+
+            {state !== 'all' && (
+              <label className="national-toggle">
+                <input
+                  type="checkbox"
+                  checked={includeNational}
+                  onChange={(event) => setIncludeNational(event.target.checked)}
+                />
+                <span>
+                  Also show All-India schemes
+                  <small>पूरे भारत की योजनाएँ भी दिखाएँ</small>
+                </span>
+              </label>
+            )}
 
             {(state !== 'all' || targetGroup !== 'all' || search) && (
               <button className="reset-filters" type="button" onClick={clearFilters}>
