@@ -566,3 +566,33 @@ button { color: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ------------------------------------------------------- global affordances */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 1rem 1.4rem;
+  border-radius: 12px;
+  background: var(--green-dark);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 800;
+  transition: top 0.15s ease;
+}
+.skip-link:focus { top: 1rem; }
+
+.noscript {
+  max-width: 34rem;
+  margin: 4rem auto;
+  padding: 2rem;
+  border: 3px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+.noscript h1 { font-size: 2rem; color: var(--green-dark); margin-bottom: 1rem; }
+.noscript p + p { margin-top: 0.8rem; }
+.noscript a { color: var(--green-dark); font-weight: 800; text-decoration: underline; }

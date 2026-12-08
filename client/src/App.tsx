@@ -40,7 +40,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <AppHeader onCheckEligibility={openEligibility} currentPath={routePath} />
-      <main>
+      <main id="main">
         {routePath === '/' ? (
           <NationalHub onCheckEligibility={openEligibility} />
         ) : StatePage ? (
