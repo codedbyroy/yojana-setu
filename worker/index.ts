@@ -6,6 +6,7 @@
  *   GET  /api/rules?state=&q=
  *   POST /api/eligibility   ({ stateCode, targetGroup?, age?,
  *                              annualIncomeInr?, occupation?, gender? })
+ *   GET  /api/apply/:id     302 redirect to the scheme's apply page
  *   GET  /api/health
  *
  * List endpoints return bare JSON arrays. Errors return
@@ -14,16 +15,20 @@
 import {
   STATE_CODES,
   TARGET_GROUPS,
+  isApplyMode,
   isGender,
+  isLinkStatus,
   isOccupation,
   isStateCode,
   isTargetGroup,
 } from "../shared/types.ts";
 import type {
+  ApplyMode,
   EligibilityInput,
   EligibilityResult,
   Gender,
   GovtRule,
+  LinkStatus,
   Occupation,
   Scheme,
   StateCode,
@@ -63,6 +68,15 @@ interface SchemeRow {
   documents: string;
   how_to_apply: string;
   official_url: string | null;
+  // Deep-link columns (migration 0002). Optional so rows read before
+  // the migration is applied still map cleanly.
+  scheme_url?: string | null;
+  apply_url?: string | null;
+  apply_mode?: string | null;
+  apply_steps?: string | null;
+  helpline?: string | null;
+  link_checked_at?: string | null;
+  link_status?: string | null;
   min_age: number | null;
   max_age: number | null;
   max_annual_income_inr: number | null;
@@ -87,8 +101,10 @@ interface GovtRuleRow {
 
 const SCHEME_COLUMNS =
   "id, name, description, state_code, target_group, benefit, " +
-  "eligibility, documents, how_to_apply, official_url, min_age, max_age, " +
-  "max_annual_income_inr, requires_farmer, gender, created_at, updated_at";
+  "eligibility, documents, how_to_apply, official_url, scheme_url, " +
+  "apply_url, apply_mode, apply_steps, helpline, link_checked_at, " +
+  "link_status, min_age, max_age, max_annual_income_inr, requires_farmer, " +
+  "gender, created_at, updated_at";
 
 const RULE_COLUMNS =
   "id, title, summary, details, state_code, category, effective_date, " +
@@ -104,7 +120,86 @@ function parseJsonStringArray(text: string): string[] {
   }
 }
 
+/**
+ * Official hosts that are not under `.gov.in` / `.nic.in` but whose
+ * links may be returned. Everything else must be a government host.
+ */
+export const ALLOWED_HOSTS: readonly string[] = ["mahadiscom.in"];
+
+/**
+ * Last line of defence against bad scraped data: only return outbound
+ * URLs that use https and sit on a `.gov.in` / `.nic.in` host (or an
+ * explicitly allowed host). Anything else becomes `null`.
+ */
+export function sanitizeOutboundUrl(
+  value: string | null | undefined,
+): string | null {
+  if (!value) return null;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:") return null;
+  const host = url.hostname.toLowerCase();
+  if (
+    host === "gov.in" ||
+    host.endsWith(".gov.in") ||
+    host === "nic.in" ||
+    host.endsWith(".nic.in")
+  ) {
+    return value;
+  }
+  if (ALLOWED_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`))) {
+    return value;
+  }
+  return null;
+}
+
+const LINK_STALE_AFTER_MS = 45 * 24 * 60 * 60 * 1000;
+
+/**
+ * True when links were last checked more than 45 days ago, or never.
+ * Accepts ISO dates and the `YYYY-MM-DD HH:MM:SS` shape stored by D1.
+ */
+export function computeLinkStale(
+  linkCheckedAt: string | null | undefined,
+  now: Date = new Date(),
+): boolean {
+  if (!linkCheckedAt) return true;
+  let iso = linkCheckedAt.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+    iso = `${iso}T00:00:00Z`;
+  } else {
+    iso = iso.replace(" ", "T");
+    if (!/(Z|[+-]\d{2}:?\d{2})$/.test(iso)) {
+      iso = `${iso}Z`;
+    }
+  }
+  const checkedAt = Date.parse(iso);
+  if (Number.isNaN(checkedAt)) return true;
+  return now.getTime() - checkedAt > LINK_STALE_AFTER_MS;
+}
+
 export function mapSchemeRow(row: SchemeRow): Scheme {
+  const linkStatus: LinkStatus = isLinkStatus(row.link_status)
+    ? row.link_status
+    : "unchecked";
+  const applyMode: ApplyMode = isApplyMode(row.apply_mode)
+    ? row.apply_mode
+    : "unknown";
+
+  // Fall back to the legacy official_url for rows read before
+  // migration 0002 backfilled scheme_url.
+  let schemeUrl = sanitizeOutboundUrl(row.scheme_url ?? row.official_url);
+  let applyUrl = sanitizeOutboundUrl(row.apply_url);
+  if (linkStatus === "dead") {
+    // Never present a dead link as clickable.
+    schemeUrl = null;
+    applyUrl = null;
+  }
+
   return {
     id: row.id,
     name: row.name,
@@ -115,7 +210,15 @@ export function mapSchemeRow(row: SchemeRow): Scheme {
     eligibility: parseJsonStringArray(row.eligibility),
     documents: parseJsonStringArray(row.documents),
     howToApply: row.how_to_apply,
-    officialUrl: row.official_url,
+    schemeUrl,
+    applyUrl,
+    applyMode,
+    applySteps: parseJsonStringArray(row.apply_steps ?? "[]"),
+    helpline: row.helpline ?? null,
+    linkCheckedAt: row.link_checked_at ?? null,
+    linkStatus,
+    linkStale: computeLinkStale(row.link_checked_at ?? null),
+    officialUrl: applyUrl ?? schemeUrl,
     minAge: row.min_age,
     maxAge: row.max_age,
     maxAnnualIncomeInr: row.max_annual_income_inr,
@@ -135,7 +238,7 @@ export function mapRuleRow(row: GovtRuleRow): GovtRule {
     stateCode: row.state_code,
     category: row.category,
     effectiveDate: row.effective_date,
-    sourceUrl: row.source_url,
+    sourceUrl: sanitizeOutboundUrl(row.source_url),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -504,6 +607,46 @@ async function checkEligibility(
   return jsonResponse(evaluateEligibility(rows.map(mapSchemeRow), input));
 }
 
+const SCHEME_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
+
+/**
+ * `GET /api/apply/:id` — redirect to the scheme's application page.
+ * The URL comes from the mapped scheme, so dead links and non-official
+ * hosts have already been nulled out by the mapper.
+ */
+async function applyRedirect(
+  idSegment: string,
+  env: Env,
+): Promise<Response> {
+  let id: string;
+  try {
+    id = decodeURIComponent(idSegment);
+  } catch {
+    return errorResponse("Malformed scheme id.", 400);
+  }
+  if (!SCHEME_ID_PATTERN.test(id)) {
+    return errorResponse("Malformed scheme id.", 400);
+  }
+
+  const sql =
+    `SELECT ${SCHEME_COLUMNS} FROM schemes WHERE id = ?`;
+  const rows = await queryAll<SchemeRow>(env, sql, [id]);
+  const scheme = rows.length > 0 ? mapSchemeRow(rows[0]) : null;
+
+  if (!scheme || !scheme.applyUrl) {
+    return errorResponse("No application link", 404);
+  }
+
+  return new Response(null, {
+    status: 302,
+    headers: {
+      ...CORS_HEADERS,
+      Location: scheme.applyUrl,
+      "Cache-Control": "public, max-age=300",
+    },
+  });
+}
+
 // ---------------------------------------------------------------------
 // Router
 // ---------------------------------------------------------------------
@@ -531,6 +674,7 @@ export async function handleRequest(
             "GET /api/schemes?state=&group=&q=",
             "GET /api/rules?state=&q=",
             "POST /api/eligibility",
+            "GET /api/apply/:id",
             "GET /api/health",
           ],
         });
@@ -557,6 +701,14 @@ export async function handleRequest(
         return errorResponse("Method not allowed.", 405);
       }
       return await checkEligibility(request, env);
+    }
+
+    const applyMatch = path.match(/^\/api\/apply\/(.+)$/);
+    if (applyMatch) {
+      if (request.method !== "GET") {
+        return errorResponse("Method not allowed.", 405);
+      }
+      return await applyRedirect(applyMatch[1], env);
     }
 
     return errorResponse("Not found.", 404);
