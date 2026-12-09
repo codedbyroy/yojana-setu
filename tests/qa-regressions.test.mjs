@@ -63,7 +63,7 @@ test('a failed catalogue load is disclosed, not hidden', () => {
   assert.match(read('client/src/hooks/useGovernmentFeed.ts'), /degraded: true/);
 });
 
-test('eligibility catalogues include national women schemes and graduate-only Yuvanidhi', () => {
+test('eligibility catalogues include the translated mission schemes and Karnataka student option', () => {
   const byId = new Map(schemes.map((scheme) => [scheme.id, scheme]));
   for (const id of ['national-matru-vandana', 'national-ujjwala']) {
     assert.ok(byId.has(id), `${id} is missing from the static snapshot`);
@@ -74,6 +74,21 @@ test('eligibility catalogues include national women schemes and graduate-only Yu
   }
   assert.equal(byId.get('ka-yuvanidhi')?.requiresGraduate, true);
   assert.ok(byId.get('ka-yuvanidhi')?.eligibilityHi?.length);
+
+  for (const id of ['up-post-matric-scholarship', 'pm-kisan', 'maharashtra-vayoshri', 'ka-sc-post-matric-scholarship']) {
+    const scheme = byId.get(id);
+    assert.ok(scheme, `${id} is missing from the snapshot`);
+    assert.ok(scheme.descriptionHi?.trim(), `${id} needs a Hindi description`);
+    assert.ok(scheme.benefitHi?.trim(), `${id} needs a Hindi benefit`);
+    assert.ok(scheme.howToApplyHi?.trim(), `${id} needs Hindi application guidance`);
+    assert.equal(scheme.eligibilityHi?.length, scheme.eligibility.length, `${id} conditions need Hindi counterparts`);
+    assert.equal(scheme.documentsHi?.length, scheme.documents.length, `${id} documents need Hindi counterparts`);
+    assert.match(scheme.descriptionHi, /[\u0900-\u097F]/);
+    assert.match(scheme.benefitHi, /[\u0900-\u097F]/);
+  }
+  assert.equal(byId.get('ka-sc-post-matric-scholarship')?.stateCode, 'karnataka');
+  assert.equal(byId.get('ka-sc-post-matric-scholarship')?.targetGroup, 'students');
+  assert.equal(byId.get('ka-sc-post-matric-scholarship')?.maxAnnualIncomeInr, 250000);
 });
 
 test('eligibility results disclose bilingual details progressively', () => {
@@ -94,6 +109,12 @@ test('mobile result metadata wraps by word and details can be disclosed on deman
   assert.match(css, /\.match-card__meta \{[^}]*flex-wrap:\s*wrap/s);
   assert.match(css, /\.match-card__hindi-inline[^}]*overflow-wrap:\s*normal;[^}]*word-break:\s*normal;/s);
   assert.match(css, /\.match-card__details > summary \{[^}]*min-height:/s);
+  const matchCard = wizard.slice(wizard.indexOf('function MatchCard'), wizard.indexOf('function IneligibleCard'));
+  const compactCard = matchCard.slice(0, matchCard.indexOf('<details className="match-card__details">'));
+  assert.match(compactCard, /<h3 lang=\{match\.nameHi \? 'hi' : 'en'\}>\{match\.nameHi \|\| match\.name\}<\/h3>/);
+  assert.match(compactCard, /match\.benefitHi \|\| match\.benefit/);
+  assert.doesNotMatch(compactCard, />\s*\{match\.benefit\}\s*<\/p>/, 'English benefit should not be repeated in the compact scan');
+  assert.match(matchCard, /<div className="match-card__alternate" lang="en">[\s\S]*?\{match\.name\}[\s\S]*?\{match\.benefit\}/);
 });
 
 test('scheme cards describe the destination honestly and show instructions', () => {

@@ -518,7 +518,7 @@ function MatchCard({ match }: { match: Scheme }) {
   const Icon = groupIcon(match.targetGroup);
   const action = applyAction(match);
   const conditions = match.eligibility;
-  const hindi = hindiSummary(match, GROUP_LOCAL_NAME[match.targetGroup], STATE_LOCAL_NAME[match.stateCode] ?? '');
+  const hindi = hindiSummary(GROUP_LOCAL_NAME[match.targetGroup], STATE_LOCAL_NAME[match.stateCode] ?? '');
 
   return (
     <article className="match-card">
@@ -527,13 +527,12 @@ function MatchCard({ match }: { match: Scheme }) {
         <span className="match-card__status"><Check size={16} />
           <span><span lang="hi">संभावित योजना</span><small lang="en">Possible match</small></span>
         </span>
-        <h3>{match.nameHi || match.name}</h3>
-        {match.nameHi && <p className="match-card__english" lang="en">{match.name}</p>}
-        {match.benefitHi && <p className="match-card__benefit-hi" lang="hi">{match.benefitHi}</p>}
-        <p className="match-card__benefit">{match.benefit}</p>
+        <h3 lang={match.nameHi ? 'hi' : 'en'}>{match.nameHi || match.name}</h3>
+        <p className={match.benefitHi ? 'match-card__benefit-hi' : 'match-card__benefit'} lang={match.benefitHi ? 'hi' : 'en'}>
+          {match.benefitHi || match.benefit}
+        </p>
         <p className="match-card__meta">
           <MapPin size={18} aria-hidden="true" />
-          <span className="match-card__meta-state">{stateLabel(match.stateCode)}</span>
           <span className="match-card__hindi-inline" lang="hi">{hindi}</span>
         </p>
 
@@ -543,6 +542,11 @@ function MatchCard({ match }: { match: Scheme }) {
             <small lang="en">Eligibility and application details</small>
           </summary>
           <div className="match-card__details-body">
+            <div className="match-card__alternate" lang="en">
+              <strong>English title and benefit</strong>
+              <p>{match.name}</p>
+              <p>{match.benefit}</p>
+            </div>
             {match.description && (
               <p className="match-card__description">
                 {match.descriptionHi && <span lang="hi">{match.descriptionHi}</span>}

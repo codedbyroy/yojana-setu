@@ -851,8 +851,10 @@ button { color: inherit; cursor: pointer; }
 }
 .scheme-card__howto strong { color: var(--ink); }
 
-.match-card__english { margin-top: -0.25rem; color: var(--muted); font-size: 0.95rem; }
 .match-card__benefit-hi { margin-top: 0.3rem; color: var(--green-dark); font-size: 1.05rem; font-weight: 700; }
+.match-card__alternate { padding: 0.65rem 0.8rem; border-left: 3px solid var(--line); background: var(--paper); color: var(--ink-soft); }
+.match-card__alternate strong { color: var(--muted); font-size: 0.9rem; }
+.match-card__alternate p { margin: 0.2rem 0 0; }
 .match-card__description > span,
 .match-card__howto > span,
 .match-card__apply-steps li > span,

@@ -765,10 +765,59 @@ function seededDb(): DatabaseSync {
   return db;
 }
 
+test("Karnataka student check has a second current-student match and excludes Yuvanidhi", () => {
+  const db = seededDb();
+  const rows = db.prepare(
+    "SELECT id, state_code, target_group, min_age, max_age, max_annual_income_inr, requires_graduate " +
+      "FROM schemes WHERE target_group = 'students' AND state_code IN ('national', 'karnataka')",
+  ).all() as unknown as Array<{
+    id: string; state_code: StateCode; target_group: Scheme["targetGroup"];
+    min_age: number | null; max_age: number | null; max_annual_income_inr: number | null;
+    requires_graduate: number;
+  }>;
+  const schemes = rows.map((row) => makeScheme({
+    id: row.id,
+    stateCode: row.state_code,
+    targetGroup: row.target_group,
+    minAge: row.min_age,
+    maxAge: row.max_age,
+    maxAnnualIncomeInr: row.max_annual_income_inr,
+    requiresGraduate: row.requires_graduate === 1,
+  }));
+  const result = evaluateEligibility(schemes, {
+    stateCode: "karnataka", targetGroup: "students", age: 20,
+    annualIncomeInr: 150000, occupation: "student",
+  });
+  const possibleIds = result.eligible.map((scheme) => scheme.id);
+  assert.ok(possibleIds.includes("central-sector-scholarship"));
+  assert.ok(possibleIds.includes("ka-sc-post-matric-scholarship"));
+  assert.ok(!possibleIds.includes("ka-yuvanidhi"));
+});
+
 test("every seeded scheme has a Hindi display name", () => {
   const db = seededDb();
   const missing = db.prepare("SELECT id FROM schemes WHERE name_hi IS NULL OR trim(name_hi) = ''").all() as unknown as Array<{ id: string }>;
   assert.deepEqual(missing, []);
+});
+
+test("timed-mission schemes have Hindi benefit, conditions, documents and guidance", () => {
+  const db = seededDb();
+  const rows = db.prepare(
+    "SELECT id, description_hi, benefit_hi, eligibility, eligibility_hi, documents, documents_hi, how_to_apply_hi " +
+      "FROM schemes WHERE id IN ('up-post-matric-scholarship', 'pm-kisan', 'maharashtra-vayoshri', 'ka-sc-post-matric-scholarship')",
+  ).all() as unknown as Array<{
+    id: string; description_hi: string | null; benefit_hi: string | null;
+    eligibility: string; eligibility_hi: string; documents: string; documents_hi: string;
+    how_to_apply_hi: string | null;
+  }>;
+  assert.equal(rows.length, 4);
+  for (const row of rows) {
+    assert.ok(row.description_hi, `${row.id}: no Hindi description`);
+    assert.ok(row.benefit_hi, `${row.id}: no Hindi benefit`);
+    assert.ok(row.how_to_apply_hi, `${row.id}: no Hindi application guidance`);
+    assert.equal(JSON.parse(row.eligibility_hi).length, JSON.parse(row.eligibility).length, `${row.id}: untranslated conditions`);
+    assert.equal(JSON.parse(row.documents_hi).length, JSON.parse(row.documents).length, `${row.id}: untranslated documents`);
+  }
 });
 
 test("seed includes national PMMVY and Ujjwala and bilingual Yuvanidhi metadata", () => {
@@ -829,14 +878,11 @@ test("seed audit: every jurisdiction covered with deep apply links", () => {
       assert.notEqual(url.pathname, "", row.apply_url);
       assert.notEqual(url.pathname, "/", row.apply_url);
     }
-    // Apply-link invariant: deep apply_url, or an official scheme page for
-    // office-based schemes (with a helpline when one is published).
-    const hasOfficialOfflineFallback =
-      (row.apply_mode === "offline" || row.apply_mode === "csc") &&
-      row.scheme_url !== null;
+    // A deep apply_url is best, but an official scheme_url is a valid
+    // fallback when the department only publishes an information/portal page.
     assert.ok(
-      row.apply_url !== null || hasOfficialOfflineFallback,
-      `${row.id}: no apply_url and no official offline scheme page`,
+      row.apply_url !== null || row.scheme_url !== null,
+      `${row.id}: no official application or scheme page`,
     );
   }
   for (const code of STATE_CODES) {

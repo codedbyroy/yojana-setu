@@ -749,7 +749,26 @@
     "requiresFarmer": false,
     "gender": null,
     "createdAt": "2026-02-02 09:00:00",
-    "updatedAt": "2026-11-08 09:00:00"
+    "updatedAt": "2026-11-08 09:00:00",
+    "descriptionHi": "उत्तर प्रदेश के मान्यता प्राप्त संस्थानों में कक्षा 10 के बाद पढ़ रहे विद्यार्थियों के लिए छात्रवृत्ति और शुल्क प्रतिपूर्ति।",
+    "benefitHi": "पाठ्यक्रम और वर्ग के अनुसार शिक्षण शुल्क की प्रतिपूर्ति तथा रखरखाव भत्ता।",
+    "eligibilityHi": [
+      "उत्तर प्रदेश के मूल निवासी हों",
+      "मान्यता प्राप्त मैट्रिक के बाद के पाठ्यक्रम में नामांकित हों",
+      "वर्ग के अनुसार परिवार की सालाना आय निर्धारित सीमा में हो (सामान्य वर्ग के लिए ₹2 लाख तक)"
+    ],
+    "documentsHi": [
+      "आधार कार्ड",
+      "आय और जाति प्रमाणपत्र",
+      "पिछले वर्ष की अंकसूची",
+      "शुल्क रसीद और बैंक विवरण"
+    ],
+    "howToApplyHi": "उत्तर प्रदेश छात्रवृत्ति पोर्टल पर ऑनलाइन आवेदन भरें, उसकी प्रिंट प्रति संस्थान में जमा करें और पावती संभालकर रखें।",
+    "applyStepsHi": [
+      "उत्तर प्रदेश छात्रवृत्ति पोर्टल पर पंजीकरण करें",
+      "मैट्रिकोत्तर छात्रवृत्ति का आवेदन और दस्तावेज़ भरें",
+      "प्रिंट प्रति संस्थान में जमा कर पावती लें"
+    ]
   },
   {
     "id": "pm-jay-ayushman",
@@ -940,7 +959,24 @@
     "requiresFarmer": true,
     "gender": null,
     "createdAt": "2026-01-05 09:00:00",
-    "updatedAt": "2026-11-02 09:00:00"
+    "updatedAt": "2026-11-02 09:00:00",
+    "descriptionHi": "खेती योग्य भूमि वाले किसान परिवारों को हर साल तीन किस्तों में सीधे बैंक खाते में आय सहायता दी जाती है।",
+    "benefitHi": "₹6,000 प्रति वर्ष, ₹2,000 की तीन किस्तों में",
+    "eligibilityHi": [
+      "खेती योग्य भूमि किसान परिवार के नाम पर हो",
+      "आधार से जुड़ा बैंक खाता हो और ई-केवाईसी पूरी हो"
+    ],
+    "documentsHi": [
+      "आधार कार्ड",
+      "भूमि रिकॉर्ड (खाता/खसरा)",
+      "बैंक पासबुक"
+    ],
+    "howToApplyHi": "PM-किसान पोर्टल पर या नज़दीकी सामान्य सेवा केंद्र पर आधार और भूमि रिकॉर्ड के साथ पंजीकरण करें, फिर ई-केवाईसी पूरी करें।",
+    "applyStepsHi": [
+      "PM-किसान पोर्टल या सेवा केंद्र पर पंजीकरण करें",
+      "भूमि और बैंक विवरण जमा करें",
+      "आधार ई-केवाईसी पूरी करें"
+    ]
   },
   {
     "id": "national-matru-vandana",
@@ -2275,7 +2311,26 @@
     "requiresFarmer": false,
     "gender": null,
     "createdAt": "2026-04-02 09:00:00",
-    "updatedAt": "2026-09-18 09:00:00"
+    "updatedAt": "2026-09-18 09:00:00",
+    "descriptionHi": "महाराष्ट्र के वरिष्ठ नागरिकों को स्वास्थ्य और रोज़मर्रा की ज़रूरतों के लिए वार्षिक आर्थिक सहायता।",
+    "benefitHi": "₹3,000 प्रति वर्ष की सहायता",
+    "eligibilityHi": [
+      "65 वर्ष या उससे अधिक आयु हो",
+      "महाराष्ट्र के निवासी हों",
+      "राष्ट्रीय खाद्य सुरक्षा योजना के लाभार्थी हों या पात्रता मानदंड पूरे करते हों"
+    ],
+    "documentsHi": [
+      "आधार कार्ड",
+      "आयु प्रमाण",
+      "राशन कार्ड",
+      "बैंक खाते का विवरण"
+    ],
+    "howToApplyHi": "जिले के समाज कल्याण कार्यालय या निर्धारित शिविर में आवेदन करें।",
+    "applyStepsHi": [
+      "समाज कल्याण कार्यालय या शिविर से आवेदन पत्र लें",
+      "आयु, निवास और पात्रता के दस्तावेज़ संलग्न करें",
+      "आवेदन जमा करके पावती रखें"
+    ]
   },
   {
     "id": "maharashtra-post-matric-scholarship",
@@ -3367,5 +3422,63 @@
     "gender": null,
     "createdAt": "2026-12-05 09:00:00",
     "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "ka-sc-post-matric-scholarship",
+    "name": "Karnataka SC Post-Matric Scholarship",
+    "nameHi": "कर्नाटक अनुसूचित जाति मैट्रिकोत्तर छात्रवृत्ति",
+    "description": "Post-matric scholarship support for Scheduled Caste students enrolled in recognised courses in Karnataka. Awards are set by course and applicable government norms.",
+    "descriptionHi": "कर्नाटक के मान्यता प्राप्त मैट्रिकोत्तर पाठ्यक्रमों में पढ़ रहे अनुसूचित जाति के विद्यार्थियों के लिए छात्रवृत्ति सहायता। राशि पाठ्यक्रम और लागू सरकारी मानदंडों के अनुसार तय होती है।",
+    "stateCode": "karnataka",
+    "targetGroup": "students",
+    "benefit": "Tuition and maintenance support as set by course and government norms",
+    "benefitHi": "पाठ्यक्रम और सरकारी मानदंडों के अनुसार शिक्षण शुल्क तथा रखरखाव सहायता",
+    "eligibility": [
+      "Belong to a Scheduled Caste community",
+      "Enrolled in a recognised post-matric course in Karnataka",
+      "Annual family income within the applicable limit (up to ₹2.5 lakh for this SC post-matric route)"
+    ],
+    "eligibilityHi": [
+      "अनुसूचित जाति समुदाय से हों",
+      "कर्नाटक के मान्यता प्राप्त मैट्रिकोत्तर पाठ्यक्रम में नामांकित हों",
+      "परिवार की सालाना आय लागू सीमा में हो (अनुसूचित जाति की इस मैट्रिकोत्तर छात्रवृत्ति के लिए ₹2.5 लाख तक)"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "Caste certificate",
+      "Income certificate",
+      "Current course admission or fee record",
+      "Bank account details"
+    ],
+    "documentsHi": [
+      "आधार कार्ड",
+      "जाति प्रमाणपत्र",
+      "आय प्रमाणपत्र",
+      "वर्तमान पाठ्यक्रम में प्रवेश या शुल्क का प्रमाण",
+      "बैंक खाते का विवरण"
+    ],
+    "howToApply": "Apply through Karnataka’s State Scholarship Portal (SSP); the institution verifies the submitted course and student details.",
+    "howToApplyHi": "कर्नाटक के राज्य छात्रवृत्ति पोर्टल (SSP) पर आवेदन करें; संस्थान पाठ्यक्रम और विद्यार्थी के विवरण का सत्यापन करता है।",
+    "applySteps": [
+      "Register on SSP and select the post-matric SC scholarship",
+      "Enter course, income and caste-certificate details",
+      "Submit and follow the institution verification status"
+    ],
+    "applyStepsHi": [
+      "SSP पर पंजीकरण कर अनुसूचित जाति की मैट्रिकोत्तर छात्रवृत्ति चुनें",
+      "पाठ्यक्रम, आय और जाति प्रमाणपत्र का विवरण भरें",
+      "आवेदन जमा करके संस्थान के सत्यापन की स्थिति देखें"
+    ],
+    "officialUrl": "https://ssp.postmatric.karnataka.gov.in/",
+    "schemeUrl": "https://ssp.postmatric.karnataka.gov.in/",
+    "applyMode": "online",
+    "minAge": 15,
+    "maxAge": 35,
+    "maxAnnualIncomeInr": 250000,
+    "requiresFarmer": false,
+    "requiresGraduate": false,
+    "gender": null,
+    "createdAt": "2026-12-09 09:00:00",
+    "updatedAt": "2026-12-09 09:00:00"
   }
 ]

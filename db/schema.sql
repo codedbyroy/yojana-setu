@@ -7,10 +7,9 @@
 -- Column names are snake_case; the Worker maps them to the camelCase
 -- interfaces in shared/types.ts.
 
--- Apply-link invariant: every scheme has either a deep apply_url, or an
--- official scheme_url for office-based schemes marked offline/CSC. If a
--- helpline is published, it is returned separately; never invent one just
--- to satisfy a link requirement. The seed audit enforces this invariant.
+-- Link invariant: each scheme has either a deep apply_url or an official
+-- scheme_url. Root/homepage links remain labeled as portal/information links;
+-- never invent a deep apply path or helpline just to satisfy the invariant.
 CREATE TABLE IF NOT EXISTS schemes (
   id                    TEXT PRIMARY KEY,
   name                  TEXT NOT NULL,
