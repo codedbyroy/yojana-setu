@@ -77,7 +77,15 @@ function schemeRow(overrides: Record<string, unknown> = {}): object {
   return {
     id: "pm-kisan",
     name: "PM-KISAN",
+    name_hi: null,
     description: "Income support for farmers.",
+    description_hi: null,
+    benefit_hi: null,
+    eligibility_hi: "[]",
+    documents_hi: "[]",
+    how_to_apply_hi: null,
+    apply_steps_hi: "[]",
+    requires_graduate: 0,
     state_code: "national",
     target_group: "farmers",
     benefit: "₹6,000 per year",
@@ -195,6 +203,26 @@ test("farmer-only scheme excludes a non-farmer occupation", () => {
   assert.deepEqual(result.ineligible[0].reasons, [
     "Only for farmer families",
   ]);
+});
+
+test("graduate-only scheme excludes a current student", () => {
+  const scheme = makeScheme({ requiresGraduate: true });
+  const result = evaluateEligibility([scheme], {
+    stateCode: "karnataka",
+    occupation: "student",
+  });
+  assert.deepEqual(result.eligible, []);
+  assert.equal(result.ineligible.length, 1);
+  assert.match(result.ineligible[0].reasons.join(" "), /graduates or diploma holders/);
+});
+
+test("graduate-only scheme allows a non-student for other checks", () => {
+  const scheme = makeScheme({ stateCode: "karnataka", requiresGraduate: true });
+  const result = evaluateEligibility([scheme], {
+    stateCode: "karnataka",
+    occupation: "other",
+  });
+  assert.deepEqual(result.eligible, [scheme]);
 });
 
 test("gender-restricted scheme excludes other genders", () => {
@@ -431,6 +459,14 @@ test("GET /api/schemes maps deep-link fields", async () => {
       apply_url: "https://pmkisan.gov.in/registrationformnew.aspx",
       apply_mode: "online",
       apply_steps: '["Step one", "Step two"]',
+      name_hi: "योजना का नाम",
+      description_hi: "योजना का विवरण",
+      benefit_hi: "लाभ का विवरण",
+      eligibility_hi: '["पात्रता की शर्त"]',
+      documents_hi: '["आधार कार्ड"]',
+      how_to_apply_hi: "पोर्टल पर आवेदन करें।",
+      apply_steps_hi: '["पंजीकरण करें"]',
+      requires_graduate: 1,
       helpline: "155261",
       link_checked_at: recent,
       link_status: "ok",
@@ -444,6 +480,14 @@ test("GET /api/schemes maps deep-link fields", async () => {
   );
   assert.equal(scheme.applyMode, "online");
   assert.deepEqual(scheme.applySteps, ["Step one", "Step two"]);
+  assert.equal(scheme.nameHi, "योजना का नाम");
+  assert.equal(scheme.descriptionHi, "योजना का विवरण");
+  assert.equal(scheme.benefitHi, "लाभ का विवरण");
+  assert.deepEqual(scheme.eligibilityHi, ["पात्रता की शर्त"]);
+  assert.deepEqual(scheme.documentsHi, ["आधार कार्ड"]);
+  assert.equal(scheme.howToApplyHi, "पोर्टल पर आवेदन करें।");
+  assert.deepEqual(scheme.applyStepsHi, ["पंजीकरण करें"]);
+  assert.equal(scheme.requiresGraduate, true);
   assert.equal(scheme.helpline, "155261");
   assert.equal(scheme.linkCheckedAt, recent);
   assert.equal(scheme.linkStatus, "ok");
@@ -721,6 +765,27 @@ function seededDb(): DatabaseSync {
   return db;
 }
 
+test("every seeded scheme has a Hindi display name", () => {
+  const db = seededDb();
+  const missing = db.prepare("SELECT id FROM schemes WHERE name_hi IS NULL OR trim(name_hi) = ''").all() as unknown as Array<{ id: string }>;
+  assert.deepEqual(missing, []);
+});
+
+test("seed includes national PMMVY and Ujjwala and bilingual Yuvanidhi metadata", () => {
+  const db = seededDb();
+  const rows = db.prepare(
+    "SELECT id, name_hi, benefit_hi, requires_graduate FROM schemes WHERE id IN (?, ?, ?) ORDER BY id",
+  ).all("ka-yuvanidhi", "national-matru-vandana", "national-ujjwala") as unknown as Array<{
+    id: string; name_hi: string | null; benefit_hi: string | null; requires_graduate: number;
+  }>;
+  assert.equal(rows.length, 3);
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  assert.ok(byId.get("national-matru-vandana")?.name_hi);
+  assert.ok(byId.get("national-ujjwala")?.name_hi);
+  assert.ok(byId.get("ka-yuvanidhi")?.name_hi);
+  assert.equal(byId.get("ka-yuvanidhi")?.requires_graduate, 1);
+});
+
 const PRIORITY_STATES = [
   "up",
   "bihar",
@@ -743,10 +808,11 @@ const PRIORITY_STATES = [
 test("seed audit: every jurisdiction covered with deep apply links", () => {
   const db = seededDb();
   const rows = db
-    .prepare("SELECT id, state_code, apply_url, apply_mode, helpline FROM schemes")
+    .prepare("SELECT id, state_code, scheme_url, apply_url, apply_mode, helpline FROM schemes")
     .all() as unknown as Array<{
     id: string;
     state_code: string;
+    scheme_url: string | null;
     apply_url: string | null;
     apply_mode: string;
     helpline: string | null;
@@ -763,13 +829,14 @@ test("seed audit: every jurisdiction covered with deep apply links", () => {
       assert.notEqual(url.pathname, "", row.apply_url);
       assert.notEqual(url.pathname, "/", row.apply_url);
     }
-    // Apply-link invariant: deep apply_url, or offline/csc + helpline.
-    const hasOfflineFallback =
+    // Apply-link invariant: deep apply_url, or an official scheme page for
+    // office-based schemes (with a helpline when one is published).
+    const hasOfficialOfflineFallback =
       (row.apply_mode === "offline" || row.apply_mode === "csc") &&
-      row.helpline !== null;
+      row.scheme_url !== null;
     assert.ok(
-      row.apply_url !== null || hasOfflineFallback,
-      `${row.id}: no apply_url and no offline/csc helpline fallback`,
+      row.apply_url !== null || hasOfficialOfflineFallback,
+      `${row.id}: no apply_url and no official offline scheme page`,
     );
   }
   for (const code of STATE_CODES) {

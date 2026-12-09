@@ -316,17 +316,26 @@ export interface Scheme {
   /** Stable slug identifier, e.g. `"pm-kisan"`. */
   id: string;
   name: string;
+  nameHi?: string | null;
   description: string;
+  descriptionHi?: string | null;
   stateCode: StateCode;
   targetGroup: TargetGroup;
   /** Human-readable benefit, e.g. `"₹6,000 per year in three instalments"`. */
   benefit: string;
+  benefitHi?: string | null;
   /** Eligibility criteria in plain language. */
   eligibility: string[];
+  eligibilityHi?: string[];
   /** Documents usually required when applying. */
   documents: string[];
+  documentsHi?: string[];
   /** How to apply, in plain language. */
   howToApply: string;
+  howToApplyHi?: string | null;
+  applyStepsHi?: string[];
+  /** Exclude current students from schemes for completed graduates/diploma holders. */
+  requiresGraduate?: boolean;
   /**
    * Canonical (information) page for this scheme, if known.
    * The API always returns these deep-link fields (null when unknown);

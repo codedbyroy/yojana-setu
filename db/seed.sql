@@ -78,6 +78,31 @@ VALUES
    'https://socialjustice.gov.in', 60, NULL, NULL, 0, NULL,
    '2026-01-06 09:00:00', '2026-09-15 09:00:00');
 
+-- Additional national schemes present in the bundled scheme snapshot.
+INSERT OR REPLACE INTO schemes
+  (id, name, description, state_code, target_group, benefit, eligibility,
+   documents, how_to_apply, official_url, min_age, max_age,
+   max_annual_income_inr, requires_farmer, gender, created_at, updated_at)
+VALUES
+  ('national-matru-vandana',
+   'Pradhan Mantri Matru Vandana Yojana',
+   'A maternity benefit paid in instalments to pregnant and lactating mothers for their first living child, to part-compensate for wage loss and support nutrition.',
+   'national', 'women', '₹5,000 in instalments for the first child',
+   '["Pregnant or lactating mother", "First living child", "Aadhaar-linked bank account", "Not in regular government employment"]',
+   '["Aadhaar card linked to a bank account", "Proof of residence", "MCP card from the anganwadi", "Bank passbook in the mother’s name"]',
+   'Register at the anganwadi centre or on the PMMVY portal within the notified period after conception and birth.',
+   'https://pmmvy.wcd.gov.in', NULL, NULL, NULL, 0, 'female',
+   '2026-07-01 09:00:00', '2026-12-05 09:00:00'),
+  ('national-ujjwala',
+   'Pradhan Mantri Ujjwala Yojana',
+   'A free LPG connection and first refill for women from poor households, so that cooking does not depend on firewood or coal.',
+   'national', 'women', 'Free LPG connection with first refill',
+   '["Woman aged 18 or above from an eligible poor household", "No existing LPG connection in the household", "Aadhaar and bank account in the woman’s name"]',
+   '["Aadhaar card linked to a bank account", "Proof of residence", "Ration card or family eligibility document", "Bank passbook in the woman’s name"]',
+   'Apply at the nearest LPG distributor or on the PM Ujjwala portal with your Aadhaar and bank details.',
+   'https://www.pmuy.gov.in', 18, NULL, NULL, 0, 'female',
+   '2026-07-01 09:00:00', '2026-12-05 09:00:00');
+
 -- ---------------------------------------------------------------------
 -- Uttar Pradesh schemes
 -- ---------------------------------------------------------------------
@@ -681,3 +706,185 @@ WHERE id = 'mp-kisan-kalyan';
 UPDATE schemes SET apply_url = 'https://www.mp.gov.in/schemes/medhavi-vidyarthi/apply', apply_mode = 'online',
   apply_steps = '["Apply on the state scholarship portal after admission", "Upload Class 12 marksheet and income certificate", "Fees are paid by the state as per norms"]'
 WHERE id = 'mp-medhavi-vidyarthi';
+
+-- Curated Hindi details and qualification metadata used by the bilingual result cards.
+UPDATE schemes SET
+  name_hi = 'केंद्रीय क्षेत्र छात्रवृत्ति (कॉलेज और विश्वविद्यालय के विद्यार्थी)',
+  description_hi = 'कम आय वाले परिवारों के मेधावी विद्यार्थियों के लिए नियमित कॉलेज या विश्वविद्यालय शिक्षा में छात्रवृत्ति।',
+  benefit_hi = 'स्नातक अध्ययन के लिए ₹12,000 प्रति वर्ष; स्नातकोत्तर और व्यावसायिक पाठ्यक्रमों के लिए अधिक राशि।',
+  eligibility_hi = '["कक्षा 12 में 80वाँ प्रतिशतक या उससे अधिक अंक", "परिवार की सालाना आय ₹4.5 लाख तक", "नियमित पूर्णकालिक डिग्री पाठ्यक्रम"]',
+  documents_hi = '["कक्षा 12 की अंकसूची", "आय प्रमाणपत्र", "आधार कार्ड", "बैंक खाते का विवरण"]',
+  how_to_apply_hi = 'आवेदन अवधि के दौरान राष्ट्रीय छात्रवृत्ति पोर्टल पर ऑनलाइन आवेदन करें।',
+  apply_steps_hi = '["राष्ट्रीय छात्रवृत्ति पोर्टल पर पंजीकरण करें", "केंद्रीय क्षेत्र छात्रवृत्ति का आवेदन भरें", "संस्थान से सत्यापन करवाकर जमा करें"]'
+WHERE id = 'central-sector-scholarship';
+
+UPDATE schemes SET
+  name_hi = 'मुख्यमंत्री लाडकी बहीण योजना (महाराष्ट्र)',
+  benefit_hi = 'हर महीने ₹1,500 की आर्थिक सहायता',
+  eligibility_hi = '["21 से 65 वर्ष की महिला", "महाराष्ट्र की निवासी", "परिवार की सालाना आय ₹2.5 लाख तक", "आयकरदाता न हों और समान सरकारी लाभ न ले रही हों"]',
+  documents_hi = '["आधार कार्ड", "आय प्रमाणपत्र या पीला राशन कार्ड", "आधार से जुड़ा बैंक खाता", "महाराष्ट्र निवास प्रमाण"]',
+  how_to_apply_hi = 'लाडकी बहीण पोर्टल पर या आंगनवाड़ी केंद्र / सेतु कार्यालय के माध्यम से आवेदन करें।'
+WHERE id = 'maharashtra-ladki-bahin';
+
+UPDATE schemes SET
+  scheme_url = official_url,
+  apply_mode = 'offline',
+  name_hi = 'प्रधानमंत्री मातृ वंदना योजना',
+  description_hi = 'पहली संतान के जन्म पर वेतन-हानि की आंशिक भरपाई और पोषण सहायता के लिए गर्भवती तथा स्तनपान कराने वाली माताओं को किस्तों में मातृत्व लाभ।',
+  benefit_hi = 'पहली संतान के लिए किस्तों में ₹5,000',
+  eligibility_hi = '["गर्भवती या स्तनपान कराने वाली माता", "पहली जीवित संतान", "आधार से जुड़ा बैंक खाता", "नियमित सरकारी नौकरी में न हों"]',
+  documents_hi = '["बैंक खाते से जुड़ा आधार कार्ड", "निवास प्रमाण", "आंगनवाड़ी से मिला MCP कार्ड", "माता के नाम की बैंक पासबुक"]',
+  how_to_apply_hi = 'गर्भावस्था और बच्चे के जन्म के बाद निर्धारित अवधि में आंगनवाड़ी केंद्र या PMMVY पोर्टल पर पंजीकरण करें।'
+WHERE id = 'national-matru-vandana';
+
+UPDATE schemes SET
+  scheme_url = official_url,
+  apply_mode = 'offline',
+  name_hi = 'प्रधानमंत्री उज्ज्वला योजना',
+  description_hi = 'गरीब परिवारों की महिलाओं को मुफ़्त LPG कनेक्शन और पहली रिफिल, ताकि खाना पकाने के लिए लकड़ी या कोयले पर निर्भर न रहना पड़े।',
+  benefit_hi = 'मुफ़्त LPG कनेक्शन और पहली रिफिल',
+  eligibility_hi = '["पात्र गरीब परिवार की 18 वर्ष या उससे अधिक आयु की महिला", "परिवार में पहले से LPG कनेक्शन न हो", "महिला के नाम पर आधार और बैंक खाता"]',
+  documents_hi = '["बैंक खाते से जुड़ा आधार कार्ड", "निवास प्रमाण", "राशन कार्ड या परिवार की पात्रता का प्रमाण", "महिला के नाम की बैंक पासबुक"]',
+  how_to_apply_hi = 'आधार और बैंक विवरण के साथ निकटतम LPG वितरक के पास या PM Ujjwala पोर्टल पर आवेदन करें।'
+WHERE id = 'national-ujjwala';
+
+UPDATE schemes SET
+  requires_graduate = 1,
+  name_hi = 'युवा निधि योजना',
+  description_hi = 'रोजगार के लिए पंजीकृत कर्नाटक के स्नातक और डिप्लोमा धारकों के लिए अस्थायी बेरोज़गारी सहायता।',
+  benefit_hi = 'पाठ्यक्रम पूरा करने के बाद सीमित अवधि के लिए मासिक भत्ता',
+  eligibility_hi = '["पाठ्यक्रम पूरा कर चुके स्नातक या डिप्लोमा धारक", "रोजगार के लिए पंजीकृत", "कर्नाटक के निवासी"]',
+  documents_hi = '["आधार कार्ड", "डिग्री या डिप्लोमा प्रमाणपत्र", "रोजगार पंजीकरण प्रमाण", "बैंक खाते का विवरण"]',
+  how_to_apply_hi = 'आवश्यक दस्तावेज़ों के साथ आधिकारिक आवेदन पोर्टल पर ऑनलाइन आवेदन करें।'
+WHERE id = 'ka-yuvanidhi';
+
+
+-- Ensure the complete D1 catalog returns a Hindi scheme title for every record.
+UPDATE schemes SET name_hi = 'अंडमान और निकोबार वृद्धावस्था पेंशन' WHERE id = 'an-old-age-pension';
+UPDATE schemes SET name_hi = 'अंडमान और निकोबार राज्य छात्रवृत्ति' WHERE id = 'an-state-scholarship';
+UPDATE schemes SET name_hi = 'अम्मा वोडी योजना' WHERE id = 'ap-amma-vodi';
+UPDATE schemes SET name_hi = 'वाईएसआर पेंशन कनुका' WHERE id = 'ap-pension-kanuka';
+UPDATE schemes SET name_hi = 'वाई.एस.आर. रायथु भरोसा – पीएम किसान योजना (आंध्र प्रदेश)' WHERE id = 'ap-rythu-bharosa';
+UPDATE schemes SET name_hi = 'वाईएसआर सुन्ना वड्डी' WHERE id = 'ap-sunna-vaddi';
+UPDATE schemes SET name_hi = 'जगनन्ना विद्या दीवेना (आंध्र प्रदेश)' WHERE id = 'ap-vidya-deevena';
+UPDATE schemes SET name_hi = 'अरुणाचल प्रदेश वृद्धावस्था पेंशन' WHERE id = 'ar-old-age-pension';
+UPDATE schemes SET name_hi = 'अरुणाचल प्रदेश राज्य छात्रवृत्ति' WHERE id = 'ar-state-scholarship';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री कृषि सा-सजुली योजना' WHERE id = 'as-krishi-sa-sajuli';
+UPDATE schemes SET name_hi = 'असम वृद्धावस्था पेंशन' WHERE id = 'as-old-age-pension';
+UPDATE schemes SET name_hi = 'ओरुनोदोई 3.0 (असम)' WHERE id = 'as-orunodoi';
+UPDATE schemes SET name_hi = 'असम मैट्रिकोत्तर छात्रवृत्ति' WHERE id = 'as-post-matric-scholarship';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री स्व-नियोजन मिशन' WHERE id = 'as-swa-niyojan';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री दिव्यांगजन सशक्तिकरण योजना (बिहार)' WHERE id = 'bihar-divyangjan-pension';
+UPDATE schemes SET name_hi = 'बिहार राज्य फसल सहायता योजना' WHERE id = 'bihar-fasal-sahayata';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री कन्या उत्थान योजना (बिहार)' WHERE id = 'bihar-kanya-utthan';
+UPDATE schemes SET name_hi = 'बिहार विद्यार्थी क्रेडिट कार्ड योजना' WHERE id = 'bihar-student-credit-card';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री वृद्धजन पेंशन योजना (बिहार)' WHERE id = 'bihar-vridhjan-pension';
+UPDATE schemes SET name_hi = 'केंद्रीय क्षेत्र छात्रवृत्ति (कॉलेज और विश्वविद्यालय के विद्यार्थी)' WHERE id = 'central-sector-scholarship';
+UPDATE schemes SET name_hi = 'राजीव गांधी किसान न्याय योजना (छत्तीसगढ़)' WHERE id = 'cg-kisan-nyay';
+UPDATE schemes SET name_hi = 'महतारी वंदन योजना' WHERE id = 'cg-mahtari-vandan';
+UPDATE schemes SET name_hi = 'चंडीगढ़ वृद्धावस्था पेंशन' WHERE id = 'ch-old-age-pension';
+UPDATE schemes SET name_hi = 'चंडीगढ़ राज्य छात्रवृत्ति' WHERE id = 'ch-state-scholarship';
+UPDATE schemes SET name_hi = 'मुफ़्त बिजली सब्सिडी योजना (दिल्ली)' WHERE id = 'dl-free-electricity';
+UPDATE schemes SET name_hi = 'लाडली योजना (दिल्ली)' WHERE id = 'dl-ladli';
+UPDATE schemes SET name_hi = 'महिला समृद्धि योजना (दिल्ली)' WHERE id = 'dl-mahila-samriddhi';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री तीर्थ यात्रा योजना (दिल्ली)' WHERE id = 'dl-teerth-yatra';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री युवा स्टार्टअप योजना' WHERE id = 'dl-yuva-startup';
+UPDATE schemes SET name_hi = 'दादरा और नगर हवेली तथा दमन-दीव वृद्धावस्था पेंशन' WHERE id = 'dn-old-age-pension';
+UPDATE schemes SET name_hi = 'दादरा और नगर हवेली तथा दमन और दीव राज्य छात्रवृत्ति' WHERE id = 'dn-state-scholarship';
+UPDATE schemes SET name_hi = 'दयानंद सामाजिक सुरक्षा योजना (गोवा)' WHERE id = 'ga-dayanand-scheme';
+UPDATE schemes SET name_hi = 'लाडली लक्ष्मी योजना (गोवा)' WHERE id = 'ga-laadli-laxmi';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री किसान सहाय योजना' WHERE id = 'gj-kisan-sahay';
+UPDATE schemes SET name_hi = 'माँ वात्सल्य कार्ड योजना' WHERE id = 'gj-maa-vatsalya';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री महिला उत्कर्ष योजना' WHERE id = 'gj-mahila-utkarsh';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री युवा स्वावलंबन योजना' WHERE id = 'gj-mysy-scholarship';
+UPDATE schemes SET name_hi = 'वृद्ध सहाय योजना (गुजरात)' WHERE id = 'gj-vruddh-sahay';
+UPDATE schemes SET name_hi = 'हिमाचल प्रदेश वृद्धावस्था पेंशन' WHERE id = 'hp-old-age-pension';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री सुख-शिक्षा योजना' WHERE id = 'hp-sukh-shiksha';
+UPDATE schemes SET name_hi = 'आपकी बेटी हमारी बेटी (हरियाणा)' WHERE id = 'hr-aapki-beti';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री अंत्योदय परिवार परिवहन योजना' WHERE id = 'hr-antyodaya-parivar';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री मइया सम्मान योजना (झारखंड)' WHERE id = 'jh-maiya-samman';
+UPDATE schemes SET name_hi = 'झारखंड वृद्धावस्था पेंशन' WHERE id = 'jh-old-age-pension';
+UPDATE schemes SET name_hi = 'मेरा युवा मेरा अभिमान (जम्मू और कश्मीर)' WHERE id = 'jk-my-youth-my-pride';
+UPDATE schemes SET name_hi = 'जम्मू और कश्मीर वृद्धावस्था पेंशन' WHERE id = 'jk-old-age-pension';
+UPDATE schemes SET name_hi = 'अन्न भाग्य योजना' WHERE id = 'ka-anna-bhagya';
+UPDATE schemes SET name_hi = 'सिंचाई पंपसेट के लिए मुफ़्त बिजली (कर्नाटक)' WHERE id = 'ka-free-power-pumpsets';
+UPDATE schemes SET name_hi = 'गृह लक्ष्मी योजना' WHERE id = 'ka-griha-lakshmi';
+UPDATE schemes SET name_hi = 'शक्ति योजना (कर्नाटक)' WHERE id = 'ka-shakthi';
+UPDATE schemes SET name_hi = 'युवा निधि योजना' WHERE id = 'ka-yuvanidhi';
+UPDATE schemes SET name_hi = 'केरल फसल बीमा योजना' WHERE id = 'kl-crop-insurance';
+UPDATE schemes SET name_hi = 'लाइफ मिशन (केरल)' WHERE id = 'kl-life-mission';
+UPDATE schemes SET name_hi = 'केरल सामाजिक सुरक्षा पेंशन' WHERE id = 'kl-social-security-pension';
+UPDATE schemes SET name_hi = 'केरल राज्य छात्रवृत्ति' WHERE id = 'kl-state-scholarship';
+UPDATE schemes SET name_hi = 'केरल राज्य महिला विकास निगम ऋण' WHERE id = 'kl-women-loan';
+UPDATE schemes SET name_hi = 'लद्दाख वृद्धावस्था पेंशन' WHERE id = 'la-old-age-pension';
+UPDATE schemes SET name_hi = 'लद्दाख राज्य छात्रवृत्ति' WHERE id = 'la-state-scholarship';
+UPDATE schemes SET name_hi = 'लक्षद्वीप वृद्धावस्था पेंशन' WHERE id = 'ld-old-age-pension';
+UPDATE schemes SET name_hi = 'लक्षद्वीप राज्य छात्रवृत्ति' WHERE id = 'ld-state-scholarship';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री बलिराजा मोफत विज योजना (महाराष्ट्र)' WHERE id = 'maharashtra-baliraja-vij';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री लाडकी बहीण योजना (महाराष्ट्र)' WHERE id = 'maharashtra-ladki-bahin';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री लाडला भाई योजना (महाराष्ट्र)' WHERE id = 'maharashtra-ladla-bhai';
+UPDATE schemes SET name_hi = 'पोस्ट-मैट्रिक छात्रवृत्ति (महाराष्ट्र)' WHERE id = 'maharashtra-post-matric-scholarship';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री वयोश्री योजना (महाराष्ट्र)' WHERE id = 'maharashtra-vayoshri';
+UPDATE schemes SET name_hi = 'मेघालय सामाजिक सहायता योजना' WHERE id = 'ml-social-assistance';
+UPDATE schemes SET name_hi = 'मेघालय राज्य छात्रवृत्ति' WHERE id = 'ml-state-scholarship';
+UPDATE schemes SET name_hi = 'मणिपुर वृद्धावस्था पेंशन योजना' WHERE id = 'mn-old-age-pension';
+UPDATE schemes SET name_hi = 'मणिपुर राज्य छात्रवृत्ति' WHERE id = 'mn-state-scholarship';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री किसान कल्याण योजना (मध्य प्रदेश)' WHERE id = 'mp-kisan-kalyan';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री लाड़ली बहना योजना (मध्य प्रदेश)' WHERE id = 'mp-ladli-behna';
+UPDATE schemes SET name_hi = 'लाड़ली लक्ष्मी योजना (मध्य प्रदेश)' WHERE id = 'mp-ladli-laxmi';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री मेधावी विद्यार्थी योजना (मध्य प्रदेश)' WHERE id = 'mp-medhavi-vidyarthi';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री वृद्धजन पेंशन योजना (मध्य प्रदेश)' WHERE id = 'mp-vridhjan-pension';
+UPDATE schemes SET name_hi = 'मिज़ोरम राज्य वृद्धावस्था पेंशन' WHERE id = 'mz-old-age-pension';
+UPDATE schemes SET name_hi = 'मिज़ोरम राज्य छात्रवृत्ति' WHERE id = 'mz-state-scholarship';
+UPDATE schemes SET name_hi = 'प्रधानमंत्री मातृ वंदना योजना' WHERE id = 'national-matru-vandana';
+UPDATE schemes SET name_hi = 'प्रधानमंत्री उज्ज्वला योजना' WHERE id = 'national-ujjwala';
+UPDATE schemes SET name_hi = 'नागालैंड राज्य वृद्धावस्था पेंशन' WHERE id = 'nl-old-age-pension';
+UPDATE schemes SET name_hi = 'नागालैंड राज्य छात्रवृत्ति' WHERE id = 'nl-state-scholarship';
+UPDATE schemes SET name_hi = 'बीजू पक्का घर योजना' WHERE id = 'od-biju-pucca-ghar';
+UPDATE schemes SET name_hi = 'कालिया योजना (ओडिशा)' WHERE id = 'od-kalia';
+UPDATE schemes SET name_hi = 'मधु बाबू पेंशन योजना' WHERE id = 'od-madhu-babu-pension';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री मेधावृत्ति छात्रवृत्ति' WHERE id = 'od-medhabruti';
+UPDATE schemes SET name_hi = 'सुभद्रा योजना (ओडिशा)' WHERE id = 'od-subhadra';
+UPDATE schemes SET name_hi = 'फसल विविधीकरण प्रोत्साहन योजना (पंजाब)' WHERE id = 'pb-crop-diversification';
+UPDATE schemes SET name_hi = 'पंजाब राज्य वृद्धावस्था पेंशन' WHERE id = 'pb-old-age-pension';
+UPDATE schemes SET name_hi = 'पंजाब मैट्रिकोत्तर छात्रवृत्ति' WHERE id = 'pb-post-matric-scholarship';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री तीर्थ यात्रा योजना (पंजाब)' WHERE id = 'pb-tirath-yatra';
+UPDATE schemes SET name_hi = 'पंजाब विधवा पेंशन' WHERE id = 'pb-widow-pension';
+UPDATE schemes SET name_hi = 'आयुष्मान भारत प्रधानमंत्री जन आरोग्य योजना' WHERE id = 'pm-jay-ayushman';
+UPDATE schemes SET name_hi = 'प्रधानमंत्री किसान सम्मान निधि' WHERE id = 'pm-kisan';
+UPDATE schemes SET name_hi = 'प्रधानमंत्री आवास योजना – ग्रामीण' WHERE id = 'pmay-gramin';
+UPDATE schemes SET name_hi = 'पुदुचेरी वृद्धावस्था पेंशन' WHERE id = 'py-old-age-pension';
+UPDATE schemes SET name_hi = 'पुदुचेरी मैट्रिकोत्तर छात्रवृत्ति' WHERE id = 'py-post-matric-scholarship';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री अनुप्रति कोचिंग योजना (राजस्थान)' WHERE id = 'rajasthan-anuprati-coaching';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री चिरंजीवी स्वास्थ्य बीमा योजना (राजस्थान)' WHERE id = 'rajasthan-chiranjeevi-bima';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री किसान सम्मान निधि (राजस्थान)' WHERE id = 'rajasthan-kisan-samman';
+UPDATE schemes SET name_hi = 'लाडो प्रोत्साहन योजना (राजस्थान)' WHERE id = 'rajasthan-lado-protsahan';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री वृद्धजन सम्मान पेंशन योजना (राजस्थान)' WHERE id = 'rajasthan-vridhjan-pension';
+UPDATE schemes SET name_hi = 'राष्ट्रीय वयोश्री योजना' WHERE id = 'rashtriya-vayoshri-yojana';
+UPDATE schemes SET name_hi = 'सिक्किम राज्य वृद्धावस्था पेंशन' WHERE id = 'sk-old-age-pension';
+UPDATE schemes SET name_hi = 'सिक्किम राज्य छात्रवृत्ति' WHERE id = 'sk-state-scholarship';
+UPDATE schemes SET name_hi = 'सुकन्या समृद्धि योजना' WHERE id = 'sukanya-samriddhi-yojana';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री नाश्ता योजना (तमिलनाडु)' WHERE id = 'tn-breakfast-scheme';
+UPDATE schemes SET name_hi = 'किसानों के लिए मुफ़्त बिजली (तमिलनाडु)' WHERE id = 'tn-free-power-farmers';
+UPDATE schemes SET name_hi = 'कलैग्नर महिला अधिकार राशि' WHERE id = 'tn-magalir-urimai-thogai';
+UPDATE schemes SET name_hi = 'पुथुमई पेन योजना' WHERE id = 'tn-puthumai-penn';
+UPDATE schemes SET name_hi = 'तमिल पुधलवन योजना' WHERE id = 'tn-tamil-pudhalvan';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री किसान कल्याण योजना (त्रिपुरा)' WHERE id = 'tr-kisan-kalyan';
+UPDATE schemes SET name_hi = 'त्रिपुरा वृद्धावस्था पेंशन' WHERE id = 'tr-old-age-pension';
+UPDATE schemes SET name_hi = 'आसरा पेंशन (तेलंगाना)' WHERE id = 'ts-aasara-pension';
+UPDATE schemes SET name_hi = 'डबल बेडरूम आवास योजना (तेलंगाना)' WHERE id = 'ts-double-bedroom';
+UPDATE schemes SET name_hi = 'तेलंगाना ई-पास शुल्क प्रतिपूर्ति' WHERE id = 'ts-epass';
+UPDATE schemes SET name_hi = 'महालक्ष्मी योजना (तेलंगाना)' WHERE id = 'ts-mahalakshmi';
+UPDATE schemes SET name_hi = 'रायथु बंधु' WHERE id = 'ts-rythu-bandhu';
+UPDATE schemes SET name_hi = 'उत्तराखंड वृद्धावस्था पेंशन' WHERE id = 'uk-old-age-pension';
+UPDATE schemes SET name_hi = 'उत्तराखंड राज्य छात्रवृत्ति' WHERE id = 'uk-state-scholarship';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री कन्या सुमंगला योजना (उत्तर प्रदेश)' WHERE id = 'up-kanya-sumangala';
+UPDATE schemes SET name_hi = 'मुख्यमंत्री कृषक दुर्घटना कल्याण योजना (उत्तर प्रदेश)' WHERE id = 'up-kisan-durghatna';
+UPDATE schemes SET name_hi = 'उत्तर प्रदेश पोस्ट-मैट्रिक छात्रवृत्ति' WHERE id = 'up-post-matric-scholarship';
+UPDATE schemes SET name_hi = 'निराश्रित विधवा पेंशन योजना (उत्तर प्रदेश)' WHERE id = 'up-vidhwa-pension';
+UPDATE schemes SET name_hi = 'उत्तर प्रदेश वृद्धजन पेंशन' WHERE id = 'up-vridhjan-pension';
+UPDATE schemes SET name_hi = 'कन्याश्री प्रकल्प (पश्चिम बंगाल)' WHERE id = 'wb-kanyashree';
+UPDATE schemes SET name_hi = 'कृषक बंधु योजना' WHERE id = 'wb-krishak-bandhu';
+UPDATE schemes SET name_hi = 'लक्ष्मीर भंडार (पश्चिम बंगाल)' WHERE id = 'wb-lakshmir-bhandar';
+UPDATE schemes SET name_hi = 'पश्चिम बंगाल छात्र क्रेडिट कार्ड' WHERE id = 'wb-student-credit-card';
+UPDATE schemes SET name_hi = 'स्वास्थ्य साथी (पश्चिम बंगाल)' WHERE id = 'wb-swasthya-sathi';

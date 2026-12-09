@@ -517,44 +517,88 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
 function MatchCard({ match }: { match: Scheme }) {
   const Icon = groupIcon(match.targetGroup);
   const action = applyAction(match);
-  const conditions = match.eligibility.slice(0, 4);
+  const conditions = match.eligibility;
   const hindi = hindiSummary(match, GROUP_LOCAL_NAME[match.targetGroup], STATE_LOCAL_NAME[match.stateCode] ?? '');
 
   return (
     <article className="match-card">
       <span className="match-card__icon" aria-hidden="true"><Icon size={26} strokeWidth={2} /></span>
       <div className="match-card__main">
-        <span className="match-card__status"><Check size={16} /> Possible match</span>
-        <h3>{match.name}</h3>
-        {match.nameHi && <p className="match-card__hindi" lang="hi">{match.nameHi}</p>}
+        <span className="match-card__status"><Check size={16} />
+          <span><span lang="hi">संभावित योजना</span><small lang="en">Possible match</small></span>
+        </span>
+        <h3>{match.nameHi || match.name}</h3>
+        {match.nameHi && <p className="match-card__english" lang="en">{match.name}</p>}
+        {match.benefitHi && <p className="match-card__benefit-hi" lang="hi">{match.benefitHi}</p>}
         <p className="match-card__benefit">{match.benefit}</p>
         <p className="match-card__meta">
           <MapPin size={18} aria-hidden="true" />
-          {stateLabel(match.stateCode)}
+          <span className="match-card__meta-state">{stateLabel(match.stateCode)}</span>
           <span className="match-card__hindi-inline" lang="hi">{hindi}</span>
         </p>
 
-        {conditions.length > 0 && (
-          <div className="match-card__conditions">
-            <strong>Check these before you apply<small>आवेदन से पहले ये शर्तें जाँचें</small></strong>
-            <ul>
-              {conditions.map((condition) => <li key={condition}>{condition}</li>)}
-            </ul>
+        <details className="match-card__details">
+          <summary>
+            <span lang="hi">पात्रता और आवेदन की जानकारी</span>
+            <small lang="en">Eligibility and application details</small>
+          </summary>
+          <div className="match-card__details-body">
+            {match.description && (
+              <p className="match-card__description">
+                {match.descriptionHi && <span lang="hi">{match.descriptionHi}</span>}
+                <small lang="en">{match.description}</small>
+              </p>
+            )}
+
+            {conditions.length > 0 && (
+              <div className="match-card__conditions">
+                <strong><span lang="hi">आवेदन से पहले ये शर्तें जाँचें</span><small lang="en">Check these before you apply</small></strong>
+                <ul>
+                  {conditions.map((condition, index) => (
+                    <li key={`${index}-${condition}`}>
+                      {match.eligibilityHi?.[index] && <span lang="hi">{match.eligibilityHi[index]}</span>}
+                      <small lang="en">{condition}</small>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <p className="match-card__howto">
+              <strong><span lang="hi">आवेदन कैसे करें</span><small lang="en">How to apply</small></strong>
+              {match.howToApplyHi && <span lang="hi">{match.howToApplyHi}</span>}
+              <small lang="en">{match.howToApply}</small>
+            </p>
+
+            {match.applySteps?.length ? (
+              <div className="match-card__apply-steps">
+                <strong><span lang="hi">कदम</span><small lang="en">Steps</small></strong>
+                <ol>
+                  {match.applySteps.map((stepText, index) => (
+                    <li key={`${index}-${stepText}`}>
+                      {match.applyStepsHi?.[index] && <span lang="hi">{match.applyStepsHi[index]}</span>}
+                      <small lang="en">{stepText}</small>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : null}
+
+            {match.documents.length > 0 && (
+              <div className="match-card__docs">
+                <strong><span lang="hi">ज़रूरी दस्तावेज़ ({match.documents.length})</span><small lang="en">Documents you may need</small></strong>
+                <ul>
+                  {match.documents.map((document, index) => (
+                    <li key={`${index}-${document}`}>
+                      {match.documentsHi?.[index] && <span lang="hi">{match.documentsHi[index]}</span>}
+                      <small lang="en">{document}</small>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
-        )}
-
-        <p className="match-card__howto">
-          <strong>How to apply:</strong> {match.howToApply}
-        </p>
-
-        {match.documents.length > 0 && (
-          <details className="match-card__docs">
-            <summary>Documents you will need ({match.documents.length})</summary>
-            <ul>
-              {match.documents.map((document) => <li key={document}>{document}</li>)}
-            </ul>
-          </details>
-        )}
+        </details>
       </div>
       {action.href && (
         <a href={action.href} target="_blank" rel="noreferrer" className="button button-outline match-card__link">

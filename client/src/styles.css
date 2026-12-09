@@ -584,10 +584,14 @@ button { color: inherit; cursor: pointer; }
 .match-card__icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 12px; background: var(--green-wash); color: var(--green); }
 .match-card__main { flex: 1 1 14rem; min-width: 0; display: flex; flex-direction: column; gap: 0.35rem; }
 .match-card__status { display: inline-flex; align-items: center; gap: 0.35rem; align-self: flex-start; padding: 0.2rem 0.7rem; border-radius: 999px; background: var(--green); color: var(--on-green); font-size: 0.95rem; font-weight: 800; }
+.match-card__status > span { display: flex; flex-direction: column; line-height: 1.25; }
+.match-card__status small { color: inherit; font-size: 0.82rem; font-weight: 600; }
 .match-card__status--muted { background: var(--line); color: var(--ink-soft); }
 .match-card h3 { font-size: 1.25rem; }
 .match-card__benefit { font-size: 1.05rem; font-weight: 700; color: var(--green-dark); }
-.match-card__meta { display: flex; align-items: center; gap: 0.4rem; font-size: 1rem; color: var(--muted); font-weight: 600; }
+.match-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.4rem; min-width: 0; font-size: 1rem; color: var(--muted); font-weight: 600; overflow-wrap: normal; word-break: normal; }
+.match-card__meta-state { min-width: 0; overflow-wrap: normal; word-break: normal; }
+.match-card__meta .match-card__hindi-inline { flex: 1 1 100%; min-width: 0; margin-left: 1.4rem; overflow-wrap: normal; word-break: normal; }
 .match-card__link { align-self: center; }
 .match-card__external { align-self: center; font-size: 1rem; font-weight: 700; color: var(--green-dark); text-decoration: underline; }
 .ineligible-card__reasons { margin: 0.2rem 0 0; padding-left: 1.2rem; font-size: 1.05rem; color: var(--ink-soft); }
@@ -847,23 +851,55 @@ button { color: inherit; cursor: pointer; }
 }
 .scheme-card__howto strong { color: var(--ink); }
 
+.match-card__english { margin-top: -0.25rem; color: var(--muted); font-size: 0.95rem; }
+.match-card__benefit-hi { margin-top: 0.3rem; color: var(--green-dark); font-size: 1.05rem; font-weight: 700; }
+.match-card__description > span,
+.match-card__howto > span,
+.match-card__apply-steps li > span,
+.match-card__docs li > span,
+.match-card__conditions li > span { display: block; color: var(--ink-soft); font-weight: 600; }
+.match-card__details { flex: 1 1 100%; min-width: 0; margin-top: 0.15rem; }
+.match-card__details > summary {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  color: var(--green-dark);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.35;
+  padding: 0.55rem 0.2rem;
+  min-height: 2.7rem;
+}
+.match-card__details > summary small { color: var(--muted); font-size: 0.88rem; font-weight: 600; }
+.match-card__details-body { display: flex; flex-direction: column; gap: 0.6rem; padding-top: 0.2rem; min-width: 0; }
+.match-card__description,
+.match-card__howto,
+.match-card__apply-steps,
+.match-card__docs { color: var(--ink-soft); font-size: 0.98rem; line-height: 1.5; }
+.match-card__description small,
+.match-card__howto > small,
+.match-card__apply-steps li small,
+.match-card__docs li small,
+.match-card__conditions li small { display: block; margin-top: 0.15rem; color: var(--muted); font-size: 0.92rem; font-weight: 600; }
 .match-card__conditions {
-  margin-top: 0.35rem;
   padding: 0.75rem 0.9rem;
   border: 2px dashed var(--line);
   border-radius: 12px;
   background: var(--paper);
   font-size: 0.98rem;
 }
-.match-card__conditions > strong { display: block; color: var(--ink); margin-bottom: 0.35rem; }
-.match-card__conditions > strong small { display: block; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
-.match-card__conditions ul { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.2rem; color: var(--ink-soft); }
-
-.match-card__howto { font-size: 0.98rem; line-height: 1.5; color: var(--ink-soft); }
-.match-card__howto strong { color: var(--ink); }
-
-.match-card__docs { margin-top: 0.2rem; }
-.match-card__docs summary,
+.match-card__conditions > strong,
+.match-card__howto > strong,
+.match-card__apply-steps > strong,
+.match-card__docs > strong { display: block; color: var(--ink); margin-bottom: 0.35rem; }
+.match-card__conditions > strong small,
+.match-card__howto > strong small,
+.match-card__apply-steps > strong small,
+.match-card__docs > strong small { display: block; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.match-card__conditions ul,
+.match-card__docs ul,
+.match-card__apply-steps ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.35rem; color: var(--ink-soft); }
+.match-card__docs { padding-top: 0.25rem; }
 .ineligible-details summary {
   cursor: pointer;
   font-size: 1rem;
@@ -873,7 +909,6 @@ button { color: inherit; cursor: pointer; }
   min-height: 2.6rem;
   list-style-position: inside;
 }
-.match-card__docs ul { margin: 0.4rem 0 0; padding-left: 1.2rem; color: var(--ink-soft); display: flex; flex-direction: column; gap: 0.2rem; }
 .match-card__link small { display: block; font-size: 0.82rem; font-weight: 600; }
 
 .matches-note {

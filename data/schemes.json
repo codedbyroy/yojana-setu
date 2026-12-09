@@ -805,7 +805,26 @@
     "requiresFarmer": false,
     "gender": null,
     "createdAt": "2026-01-06 09:00:00",
-    "updatedAt": "2026-10-25 09:00:00"
+    "updatedAt": "2026-10-25 09:00:00",
+    "descriptionHi": "कम आय वाले परिवारों के मेधावी विद्यार्थियों के लिए नियमित कॉलेज या विश्वविद्यालय शिक्षा में छात्रवृत्ति।",
+    "benefitHi": "स्नातक अध्ययन के लिए ₹12,000 प्रति वर्ष; स्नातकोत्तर और व्यावसायिक पाठ्यक्रमों के लिए अधिक राशि।",
+    "eligibilityHi": [
+      "कक्षा 12 में 80वाँ प्रतिशतक या उससे अधिक अंक",
+      "परिवार की सालाना आय ₹4.5 लाख तक",
+      "नियमित पूर्णकालिक डिग्री पाठ्यक्रम"
+    ],
+    "documentsHi": [
+      "कक्षा 12 की अंकसूची",
+      "आय प्रमाणपत्र",
+      "आधार कार्ड",
+      "बैंक खाते का विवरण"
+    ],
+    "howToApplyHi": "आवेदन अवधि के दौरान राष्ट्रीय छात्रवृत्ति पोर्टल पर ऑनलाइन आवेदन करें।",
+    "applyStepsHi": [
+      "राष्ट्रीय छात्रवृत्ति पोर्टल पर पंजीकरण करें",
+      "केंद्रीय क्षेत्र छात्रवृत्ति का आवेदन भरें",
+      "संस्थान से सत्यापन करवाकर जमा करें"
+    ]
   },
   {
     "id": "national-mgnrega",
@@ -951,7 +970,24 @@
     "requiresFarmer": false,
     "gender": "female",
     "createdAt": "2026-07-01 09:00:00",
-    "updatedAt": "2026-12-05 09:00:00"
+    "updatedAt": "2026-12-05 09:00:00",
+    "descriptionHi": "पहली संतान के जन्म पर वेतन-हानि की आंशिक भरपाई और पोषण सहायता के लिए गर्भवती तथा स्तनपान कराने वाली माताओं को किस्तों में मातृत्व लाभ।",
+    "benefitHi": "पहली संतान के लिए किस्तों में ₹5,000",
+    "eligibilityHi": [
+      "गर्भवती या स्तनपान कराने वाली माता",
+      "पहली जीवित संतान",
+      "आधार से जुड़ा बैंक खाता",
+      "नियमित सरकारी नौकरी में न हों"
+    ],
+    "documentsHi": [
+      "बैंक खाते से जुड़ा आधार कार्ड",
+      "निवास प्रमाण",
+      "आंगनवाड़ी से मिला MCP कार्ड",
+      "माता के नाम की बैंक पासबुक"
+    ],
+    "howToApplyHi": "गर्भावस्था और बच्चे के जन्म के बाद निर्धारित अवधि में आंगनवाड़ी केंद्र या PMMVY पोर्टल पर पंजीकरण करें।",
+    "schemeUrl": "https://pmmvy.wcd.gov.in",
+    "applyMode": "offline"
   },
   {
     "id": "national-ujjwala",
@@ -980,7 +1016,23 @@
     "requiresFarmer": false,
     "gender": "female",
     "createdAt": "2026-07-01 09:00:00",
-    "updatedAt": "2026-12-05 09:00:00"
+    "updatedAt": "2026-12-05 09:00:00",
+    "descriptionHi": "गरीब परिवारों की महिलाओं को मुफ़्त LPG कनेक्शन और पहली रिफिल, ताकि खाना पकाने के लिए लकड़ी या कोयले पर निर्भर न रहना पड़े।",
+    "benefitHi": "मुफ़्त LPG कनेक्शन और पहली रिफिल",
+    "eligibilityHi": [
+      "पात्र गरीब परिवार की 18 वर्ष या उससे अधिक आयु की महिला",
+      "परिवार में पहले से LPG कनेक्शन न हो",
+      "महिला के नाम पर आधार और बैंक खाता"
+    ],
+    "documentsHi": [
+      "बैंक खाते से जुड़ा आधार कार्ड",
+      "निवास प्रमाण",
+      "राशन कार्ड या परिवार की पात्रता का प्रमाण",
+      "महिला के नाम की बैंक पासबुक"
+    ],
+    "howToApplyHi": "आधार और बैंक विवरण के साथ निकटतम LPG वितरक के पास या PM Ujjwala पोर्टल पर आवेदन करें।",
+    "schemeUrl": "https://www.pmuy.gov.in",
+    "applyMode": "offline"
   },
   {
     "id": "rashtriya-vayoshri-yojana",
@@ -2180,7 +2232,21 @@
     "requiresFarmer": false,
     "gender": "female",
     "createdAt": "2026-04-01 09:00:00",
-    "updatedAt": "2026-11-12 09:00:00"
+    "updatedAt": "2026-11-12 09:00:00",
+    "benefitHi": "हर महीने ₹1,500 की आर्थिक सहायता",
+    "eligibilityHi": [
+      "21 से 65 वर्ष की महिला",
+      "महाराष्ट्र की निवासी",
+      "परिवार की सालाना आय ₹2.5 लाख तक",
+      "आयकरदाता न हों और समान सरकारी लाभ न ले रही हों"
+    ],
+    "documentsHi": [
+      "आधार कार्ड",
+      "आय प्रमाणपत्र या पीला राशन कार्ड",
+      "आधार से जुड़ा बैंक खाता",
+      "महाराष्ट्र निवास प्रमाण"
+    ],
+    "howToApplyHi": "लाडकी बहीण पोर्टल पर या आंगनवाड़ी केंद्र / सेतु कार्यालय के माध्यम से आवेदन करें।"
   },
   {
     "id": "maharashtra-vayoshri",
@@ -3252,6 +3318,54 @@
     "requiresFarmer": false,
     "gender": null,
     "createdAt": "2026-07-01 09:00:00",
+    "updatedAt": "2026-12-05 09:00:00"
+  },
+  {
+    "id": "ka-yuvanidhi",
+    "name": "Karnataka Yuvanidhi Scheme",
+    "nameHi": "युवा निधि योजना",
+    "description": "Temporary unemployment assistance for Karnataka graduates and diploma holders registered for employment after completing their course.",
+    "descriptionHi": "रोजगार के लिए पंजीकृत कर्नाटक के स्नातक और डिप्लोमा धारकों के लिए अस्थायी बेरोज़गारी सहायता।",
+    "stateCode": "karnataka",
+    "targetGroup": "students",
+    "benefit": "Monthly allowance for a limited period after course completion",
+    "benefitHi": "पाठ्यक्रम पूरा करने के बाद सीमित अवधि के लिए मासिक भत्ता",
+    "eligibility": [
+      "Completed graduate or diploma course",
+      "Registered for employment",
+      "Resident of Karnataka"
+    ],
+    "eligibilityHi": [
+      "पाठ्यक्रम पूरा कर चुके स्नातक या डिप्लोमा धारक",
+      "रोजगार के लिए पंजीकृत",
+      "कर्नाटक के निवासी"
+    ],
+    "documents": [
+      "Aadhaar card",
+      "Degree or diploma certificate",
+      "Employment registration proof",
+      "Bank account details"
+    ],
+    "documentsHi": [
+      "आधार कार्ड",
+      "डिग्री या डिप्लोमा प्रमाणपत्र",
+      "रोजगार पंजीकरण प्रमाण",
+      "बैंक खाते का विवरण"
+    ],
+    "howToApply": "Apply online on the official portal with the required documents.",
+    "howToApplyHi": "आवश्यक दस्तावेज़ों के साथ आधिकारिक आवेदन पोर्टल पर ऑनलाइन आवेदन करें।",
+    "officialUrl": "https://sevasindhugs.karnataka.gov.in",
+    "schemeUrl": "https://sevasindhugs.karnataka.gov.in",
+    "applyMode": "online",
+    "applySteps": [],
+    "applyStepsHi": [],
+    "minAge": null,
+    "maxAge": null,
+    "maxAnnualIncomeInr": null,
+    "requiresFarmer": false,
+    "requiresGraduate": true,
+    "gender": null,
+    "createdAt": "2026-12-05 09:00:00",
     "updatedAt": "2026-12-05 09:00:00"
   }
 ]

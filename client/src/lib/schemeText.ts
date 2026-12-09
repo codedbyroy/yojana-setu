@@ -153,11 +153,11 @@ const BENEFIT_UNITS: [RegExp, string][] = [
 
 /** Mentally cheap Hindi line for a card: who it is for, where, and how much. */
 export function hindiSummary(
-  scheme: { benefit: string; targetGroup: string; stateCode: string },
+  scheme: { benefit: string; benefitHi?: string | null; targetGroup: string; stateCode: string },
   groupName: string,
   stateName: string,
 ): string {
-  let benefit = scheme.benefit;
+  let benefit = scheme.benefitHi?.trim() || scheme.benefit;
   for (const [pattern, replacement] of BENEFIT_UNITS) benefit = benefit.replace(pattern, replacement);
   // Only keep the Hindi line readable: drop leftover English connectives.
   benefit = benefit.replace(/\s{2,}/g, ' ').trim();

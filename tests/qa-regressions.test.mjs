@@ -17,6 +17,7 @@ const header = read('client/src/components/AppHeader.tsx');
 const api = read('client/src/lib/api.ts');
 const nationalHub = read('client/src/pages/NationalHub.tsx');
 const howItWorks = read('client/src/components/HowItWorks.tsx');
+const schemes = JSON.parse(read('data/schemes.json'));
 
 test('grid columns can shrink below their preferred width on a 320px phone', () => {
   const minmax = [...css.matchAll(/grid-template-columns:[^;]*?(minmax\([^)]*\)[^;]*);/g)].map((m) => m[1]);
@@ -62,15 +63,37 @@ test('a failed catalogue load is disclosed, not hidden', () => {
   assert.match(read('client/src/hooks/useGovernmentFeed.ts'), /degraded: true/);
 });
 
-test('eligibility results show the conditions, documents and how to apply', () => {
+test('eligibility catalogues include national women schemes and graduate-only Yuvanidhi', () => {
+  const byId = new Map(schemes.map((scheme) => [scheme.id, scheme]));
+  for (const id of ['national-matru-vandana', 'national-ujjwala']) {
+    assert.ok(byId.has(id), `${id} is missing from the static snapshot`);
+    assert.ok(byId.get(id).nameHi, `${id} must have a Hindi name`);
+    assert.ok(byId.get(id).benefitHi, `${id} must have a Hindi benefit`);
+    assert.ok(byId.get(id).eligibilityHi?.length, `${id} must have Hindi conditions`);
+    assert.ok(byId.get(id).howToApplyHi, `${id} must have Hindi application guidance`);
+  }
+  assert.equal(byId.get('ka-yuvanidhi')?.requiresGraduate, true);
+  assert.ok(byId.get('ka-yuvanidhi')?.eligibilityHi?.length);
+});
+
+test('eligibility results disclose bilingual details progressively', () => {
   assert.match(wizard, /Check these before you apply/);
   assert.match(wizard, /match\.eligibility/);
-  assert.match(wizard, /Documents you will need/);
-  assert.match(wizard, /How to apply:/);
+  assert.match(wizard, /Documents you may need/);
+  assert.match(wizard, /How to apply/);
+  assert.match(wizard, /match\.eligibilityHi/);
+  assert.match(wizard, /match\.howToApplyHi/);
+  assert.match(wizard, /<details className="match-card__details">/);
   assert.match(wizard, /applyAction\(match\)/);
   assert.match(wizard, /<details className="ineligible-details">/, 'the ineligible list must be collapsed');
   assert.doesNotMatch(wizard, /May qualify/, 'the card must not claim eligibility the app cannot check');
   assert.match(wizard, /possible matches/);
+});
+
+test('mobile result metadata wraps by word and details can be disclosed on demand', () => {
+  assert.match(css, /\.match-card__meta \{[^}]*flex-wrap:\s*wrap/s);
+  assert.match(css, /\.match-card__hindi-inline[^}]*overflow-wrap:\s*normal;[^}]*word-break:\s*normal;/s);
+  assert.match(css, /\.match-card__details > summary \{[^}]*min-height:/s);
 });
 
 test('scheme cards describe the destination honestly and show instructions', () => {

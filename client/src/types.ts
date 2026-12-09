@@ -57,15 +57,22 @@ export interface LocalProfile {
 export interface Scheme {
   id: string;
   name: string;
-  /** Hindi title where the data provides one; the UI falls back to `name`. */
+  /** Hindi titles and detail text are optional for backward compatibility. */
   nameHi?: string | null;
   description: string;
+  descriptionHi?: string | null;
   stateCode: StateCode;
   targetGroup: TargetGroup;
   benefit: string;
+  benefitHi?: string | null;
   eligibility: string[];
+  eligibilityHi?: string[];
   documents: string[];
+  documentsHi?: string[];
   howToApply: string;
+  howToApplyHi?: string | null;
+  applyStepsHi?: string[];
+  requiresGraduate?: boolean;
   /** Optional validated application and prefill metadata from the API/catalogue. */
   applyUrl?: string | null;
   schemeUrl?: string | null;
