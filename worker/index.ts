@@ -13,7 +13,9 @@
  * List endpoints return bare JSON arrays. Errors return
  * `{ "error": "..." }` with a 4xx/5xx status.
  */
+import { missingEligibilityChecks } from "../shared/eligibilityConditions.ts";
 import {
+  ELIGIBILITY_CHECKS,
   STATE_CODES,
   STATE_KIND,
   STATE_NAMES,
@@ -64,7 +66,15 @@ export interface Env {
 interface SchemeRow {
   id: string;
   name: string;
+  name_hi?: string | null;
   description: string;
+  description_hi?: string | null;
+  benefit_hi?: string | null;
+  eligibility_hi?: string | null;
+  documents_hi?: string | null;
+  how_to_apply_hi?: string | null;
+  apply_steps_hi?: string | null;
+  requires_graduate?: number;
   state_code: StateCode;
   target_group: TargetGroup;
   benefit: string;
@@ -104,8 +114,10 @@ interface GovtRuleRow {
 }
 
 const SCHEME_COLUMNS =
-  "id, name, description, state_code, target_group, benefit, " +
-  "eligibility, documents, how_to_apply, official_url, scheme_url, " +
+  "id, name, name_hi, description, description_hi, benefit_hi, " +
+  "eligibility_hi, documents_hi, how_to_apply_hi, apply_steps_hi, " +
+  "requires_graduate, state_code, target_group, benefit, eligibility, " +
+  "documents, how_to_apply, official_url, scheme_url, " +
   "apply_url, apply_mode, apply_steps, helpline, link_checked_at, " +
   "link_status, min_age, max_age, max_annual_income_inr, requires_farmer, " +
   "gender, created_at, updated_at";
@@ -207,13 +219,21 @@ export function mapSchemeRow(row: SchemeRow): Scheme {
   return {
     id: row.id,
     name: row.name,
+    nameHi: row.name_hi ?? null,
     description: row.description,
+    descriptionHi: row.description_hi ?? null,
     stateCode: row.state_code,
     targetGroup: row.target_group,
     benefit: row.benefit,
+    benefitHi: row.benefit_hi ?? null,
     eligibility: parseJsonStringArray(row.eligibility),
+    eligibilityHi: parseJsonStringArray(row.eligibility_hi ?? "[]"),
     documents: parseJsonStringArray(row.documents),
+    documentsHi: parseJsonStringArray(row.documents_hi ?? "[]"),
     howToApply: row.how_to_apply,
+    howToApplyHi: row.how_to_apply_hi ?? null,
+    applyStepsHi: parseJsonStringArray(row.apply_steps_hi ?? "[]"),
+    requiresGraduate: row.requires_graduate === 1,
     schemeUrl,
     applyUrl,
     applyMode,
@@ -370,12 +390,20 @@ export function evaluateEligibility(
       reasons.push("Only for farmer families");
     }
 
+    if (scheme.requiresGraduate && input.occupation === "student") {
+      reasons.push("For graduates or diploma holders who have completed their course");
+    }
+
     if (
       scheme.gender !== null &&
       input.gender !== undefined &&
       scheme.gender !== input.gender
     ) {
       reasons.push(`Only for ${scheme.gender} applicants`);
+    }
+
+    for (const check of missingEligibilityChecks(scheme, input.conditions, input.age)) {
+      reasons.push(`Must confirm: ${check.replaceAll("-", " ")}`);
     }
 
     if (reasons.length === 0) {
@@ -469,6 +497,19 @@ export function validateEligibilityInput(
       };
     }
     input.gender = data.gender as Gender;
+  }
+
+  if (data.conditions !== undefined) {
+    if (typeof data.conditions !== "object" || data.conditions === null || Array.isArray(data.conditions)) {
+      return { ok: false, error: "conditions must be an object of named yes/no answers." };
+    }
+    const conditions = data.conditions as Record<string, unknown>;
+    for (const [check, answer] of Object.entries(conditions)) {
+      if (!(ELIGIBILITY_CHECKS as readonly string[]).includes(check) || typeof answer !== "boolean") {
+        return { ok: false, error: "conditions must contain only supported checks with boolean answers." };
+      }
+    }
+    input.conditions = conditions as EligibilityInput["conditions"];
   }
 
   return { ok: true, input };

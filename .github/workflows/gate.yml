@@ -47,6 +47,7 @@ jobs:
           test -f 404.html
 
   deploy-pages:
+    if: github.ref == 'refs/heads/main'
     needs: gate
     runs-on: ubuntu-latest
     permissions:

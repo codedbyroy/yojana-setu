@@ -41,6 +41,7 @@ export type StateCode =
 export type TargetGroup = 'farmers' | 'families' | 'students' | 'women' | 'seniors';
 export type Occupation = 'farmer' | 'student' | 'salaried' | 'self-employed' | 'homemaker' | 'retired' | 'other';
 export type Gender = 'male' | 'female' | 'other';
+export type EligibilityCheck = 'sc-community' | 'currently-enrolled' | 'widow' | 'has-disability' | 'widow-or-disability' | 'no-other-pension' | 'aadhaar-linked-bank-account' | 'no-existing-lpg' | 'secc-listed' | 'rural-no-pucca-house' | 'no-adult-income-limit' | 'graduate-or-diploma' | 'e-kyc-completed' | 'farmer-household' | 'female-applicant' | 'pregnant-or-lactating' | 'first-living-child' | 'not-regular-government-employee' | 'regular-attendance';
 export type ProfileField = 'stateCode' | 'age' | 'annualIncomeInr' | 'occupation' | 'gender';
 export type SchemeLinkStatus = 'ok' | 'redirected' | 'stale' | 'dead' | 'unchecked' | 'current';
 
@@ -57,15 +58,22 @@ export interface LocalProfile {
 export interface Scheme {
   id: string;
   name: string;
-  /** Hindi title where the data provides one; the UI falls back to `name`. */
+  /** Hindi titles and detail text are optional for backward compatibility. */
   nameHi?: string | null;
   description: string;
+  descriptionHi?: string | null;
   stateCode: StateCode;
   targetGroup: TargetGroup;
   benefit: string;
+  benefitHi?: string | null;
   eligibility: string[];
+  eligibilityHi?: string[];
   documents: string[];
+  documentsHi?: string[];
   howToApply: string;
+  howToApplyHi?: string | null;
+  applyStepsHi?: string[];
+  requiresGraduate?: boolean;
   /** Optional validated application and prefill metadata from the API/catalogue. */
   applyUrl?: string | null;
   schemeUrl?: string | null;
@@ -108,6 +116,7 @@ export interface EligibilityInput {
   annualIncomeInr?: number;
   occupation?: Occupation;
   gender?: Gender;
+  conditions?: Partial<Record<EligibilityCheck, boolean>>;
 }
 
 /** Exact result shape returned by POST /api/eligibility. */

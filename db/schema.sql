@@ -7,15 +7,21 @@
 -- Column names are snake_case; the Worker maps them to the camelCase
 -- interfaces in shared/types.ts.
 
--- Apply-link invariant: every scheme has either a deep apply_url, or
--- (apply_mode IN ('offline', 'csc') AND helpline IS NOT NULL) for
--- schemes applied for at an office or camp. Documented here and
--- enforced by the seed audit test in worker/index.test.ts; a CHECK
--- constraint would reject seed rows before their apply-link UPDATEs run.
+-- Link invariant: each scheme has either a deep apply_url or an official
+-- scheme_url. Root/homepage links remain labeled as portal/information links;
+-- never invent a deep apply path or helpline just to satisfy the invariant.
 CREATE TABLE IF NOT EXISTS schemes (
   id                    TEXT PRIMARY KEY,
   name                  TEXT NOT NULL,
+  name_hi               TEXT,
   description           TEXT NOT NULL,
+  description_hi        TEXT,
+  benefit_hi            TEXT,
+  eligibility_hi        TEXT NOT NULL DEFAULT '[]',
+  documents_hi          TEXT NOT NULL DEFAULT '[]',
+  how_to_apply_hi       TEXT,
+  apply_steps_hi        TEXT NOT NULL DEFAULT '[]',
+  requires_graduate     INTEGER NOT NULL DEFAULT 0 CHECK (requires_graduate IN (0, 1)),
   state_code            TEXT NOT NULL CHECK (
                           state_code IN ('national', 'up', 'bihar', 'mp', 'maharashtra',
     'rajasthan', 'andhra-pradesh', 'arunachal-pradesh', 'assam',

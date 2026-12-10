@@ -139,27 +139,31 @@ export function matchesQuery(normalizedHaystack: string, query: string): boolean
   return terms.some((term) => normalizedHaystack.includes(term));
 }
 
-const BENEFIT_UNITS: [RegExp, string][] = [
-  [/\bper month\b/gi, 'प्रति माह'],
-  [/\bper year\b|\ba year\b|\bannually\b/gi, 'प्रति वर्ष'],
-  [/\bper acre\b/gi, 'प्रति एकड़'],
-  [/\bper family\b/gi, 'प्रति परिवार'],
-  [/\bper household\b/gi, 'प्रति परिवार'],
-  [/\bper season\b/gi, 'प्रति सीज़न'],
-  [/\bup to\b/gi, 'अधिकतम'],
-  [/\bmonthly\b/gi, 'मासिक'],
-  [/\byearly\b/gi, 'वार्षिक'],
-];
+export type PreferredLanguage = 'en' | 'hi';
 
-/** Mentally cheap Hindi line for a card: who it is for, where, and how much. */
-export function hindiSummary(
-  scheme: { benefit: string; targetGroup: string; stateCode: string },
-  groupName: string,
-  stateName: string,
-): string {
-  let benefit = scheme.benefit;
-  for (const [pattern, replacement] of BENEFIT_UNITS) benefit = benefit.replace(pattern, replacement);
-  // Only keep the Hindi line readable: drop leftover English connectives.
-  benefit = benefit.replace(/\s{2,}/g, ' ').trim();
-  return [groupName, stateName, benefit].filter(Boolean).join(' · ');
+export interface PreferredCopy {
+  text: string;
+  lang: PreferredLanguage;
+  fallback: boolean;
+}
+
+/** Choose copy for the user's language and expose when Hindi falls back to English. */
+export function preferredCopy(
+  preferredLanguage: PreferredLanguage,
+  english: string,
+  hindi?: string | null,
+): PreferredCopy {
+  if (preferredLanguage === 'hi' && hindi?.trim()) {
+    return { text: hindi, lang: 'hi', fallback: false };
+  }
+  return { text: english, lang: 'en', fallback: preferredLanguage === 'hi' };
+}
+
+export function browserPreferredLanguage(language: string | undefined): PreferredLanguage {
+  return language?.toLowerCase().startsWith('hi') ? 'hi' : 'en';
+}
+
+/** Compact Hindi metadata for a card; benefit stays in the dedicated benefit line. */
+export function hindiSummary(groupName: string, stateName: string): string {
+  return [groupName, stateName].filter(Boolean).join(' · ');
 }

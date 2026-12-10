@@ -7,10 +7,28 @@ const scales = [
   { id: 'xlarge', title: 'Largest text size' },
 ] as const;
 
+test('Hindi mode localizes the finder and exposes PMMVY bank-account confirmation for women', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  await page.locator('.hero__actions').getByRole('button', { name: /Check my eligibility/ }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'हिन्दी' }).click();
+  await expect(dialog.getByRole('heading', { name: 'मेरे लिए योजनाएँ खोजें' })).toBeVisible();
+  await expect(dialog.getByLabel('1. आपका राज्य')).toHaveValue('');
+  await expect(dialog.getByRole('option', { name: 'राज्य या केंद्रशासित प्रदेश चुनें' })).toBeAttached();
+  await expect(dialog.getByText('4. परिवार की सालाना आय')).toBeVisible();
+  await expect(dialog.getByText('Find schemes for me')).toHaveCount(0);
+  await dialog.getByLabel('1. आपका राज्य').selectOption('up');
+  await dialog.getByRole('button', { name: 'महिलाएँ' }).click();
+  await dialog.getByText('बेहतर मिलान (वैकल्पिक)').click();
+  await expect(dialog.getByText('मेरा बैंक खाता आधार से जुड़ा है')).toBeVisible();
+});
+
 test('eligibility dialog moves, contains, and restores keyboard focus', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('./');
-  const trigger = page.getByRole('button', { name: /Check my eligibility/ });
+  // Scope to the hero: Explore has a second CTA with the same accessible name.
+  const trigger = page.locator('.hero__actions').getByRole('button', { name: /Check my eligibility/ });
   const dialog = page.getByRole('dialog');
   const close = dialog.getByRole('button', { name: 'Close' });
 
@@ -116,6 +134,12 @@ for (const width of widths) {
           actionHeight: actionRect.height,
           actionScrollHeight: action.scrollHeight,
           actionClientHeight: action.clientHeight,
+          actionScrollWidth: action.scrollWidth,
+          actionClientWidth: action.clientWidth,
+          actionLeft: actionRect.left,
+          actionRight: actionRect.right,
+          footerLeft: footerRect.left,
+          footerRight: footerRect.right,
           footerTop: footerRect.top,
           footerBottom: footerRect.bottom,
           modalBottom: modalRect.bottom,
@@ -123,9 +147,14 @@ for (const width of widths) {
         };
       });
 
-      expect(metrics.actionWidth).toBeGreaterThanOrEqual(width - 40);
+      // The modal/footer gutters and button border account for a few pixels beyond the
+      // 40px minimum inset; keep a small tolerance while still guarding near-full width.
+      expect(metrics.actionWidth).toBeGreaterThanOrEqual(width - 48);
       expect(metrics.actionHeight).toBeLessThan(100);
       expect(metrics.actionScrollHeight).toBeLessThanOrEqual(metrics.actionClientHeight + 1);
+      expect(metrics.actionScrollWidth).toBeLessThanOrEqual(metrics.actionClientWidth + 1);
+      expect(metrics.actionLeft).toBeGreaterThanOrEqual(metrics.footerLeft - 1);
+      expect(metrics.actionRight).toBeLessThanOrEqual(metrics.footerRight + 1);
       expect(metrics.footerTop).toBeGreaterThanOrEqual(0);
       expect(metrics.footerBottom).toBeLessThanOrEqual(metrics.modalBottom + 1);
       expect(metrics.footerBottom).toBeLessThanOrEqual(metrics.viewportHeight + 1);

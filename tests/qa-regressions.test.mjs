@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { degradedNotice, partialNotice } from '../client/src/lib/feedNotice.ts';
+import { preferredCopy } from '../client/src/lib/schemeText.ts';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -17,6 +18,7 @@ const header = read('client/src/components/AppHeader.tsx');
 const api = read('client/src/lib/api.ts');
 const nationalHub = read('client/src/pages/NationalHub.tsx');
 const howItWorks = read('client/src/components/HowItWorks.tsx');
+const schemes = JSON.parse(read('data/schemes.json'));
 
 test('grid columns can shrink below their preferred width on a 320px phone', () => {
   const minmax = [...css.matchAll(/grid-template-columns:[^;]*?(minmax\([^)]*\)[^;]*);/g)].map((m) => m[1]);
@@ -62,15 +64,104 @@ test('a failed catalogue load is disclosed, not hidden', () => {
   assert.match(read('client/src/hooks/useGovernmentFeed.ts'), /degraded: true/);
 });
 
-test('eligibility results show the conditions, documents and how to apply', () => {
-  assert.match(wizard, /Check these before you apply/);
+test('eligibility catalogues include the translated mission schemes and Karnataka student option', () => {
+  const byId = new Map(schemes.map((scheme) => [scheme.id, scheme]));
+  for (const id of ['national-matru-vandana', 'national-ujjwala']) {
+    assert.ok(byId.has(id), `${id} is missing from the static snapshot`);
+    assert.ok(byId.get(id).nameHi, `${id} must have a Hindi name`);
+    assert.ok(byId.get(id).benefitHi, `${id} must have a Hindi benefit`);
+    assert.ok(byId.get(id).eligibilityHi?.length, `${id} must have Hindi conditions`);
+    assert.ok(byId.get(id).howToApplyHi, `${id} must have Hindi application guidance`);
+  }
+  assert.equal(byId.get('ka-yuvanidhi')?.requiresGraduate, true);
+  assert.ok(byId.get('ka-yuvanidhi')?.eligibilityHi?.length);
+
+  for (const id of ['up-post-matric-scholarship', 'pm-kisan', 'maharashtra-vayoshri', 'ka-sc-post-matric-scholarship']) {
+    const scheme = byId.get(id);
+    assert.ok(scheme, `${id} is missing from the snapshot`);
+    assert.ok(scheme.descriptionHi?.trim(), `${id} needs a Hindi description`);
+    assert.ok(scheme.benefitHi?.trim(), `${id} needs a Hindi benefit`);
+    assert.ok(scheme.howToApplyHi?.trim(), `${id} needs Hindi application guidance`);
+    assert.equal(scheme.eligibilityHi?.length, scheme.eligibility.length, `${id} conditions need Hindi counterparts`);
+    assert.equal(scheme.documentsHi?.length, scheme.documents.length, `${id} documents need Hindi counterparts`);
+    assert.match(scheme.descriptionHi, /[\u0900-\u097F]/);
+    assert.match(scheme.benefitHi, /[\u0900-\u097F]/);
+  }
+  assert.equal(byId.get('ka-sc-post-matric-scholarship')?.stateCode, 'karnataka');
+  assert.equal(byId.get('ka-sc-post-matric-scholarship')?.targetGroup, 'students');
+  assert.equal(byId.get('ka-sc-post-matric-scholarship')?.maxAnnualIncomeInr, 250000);
+});
+
+test('Hindi card copy clearly falls back to English when a Hindi benefit is missing', () => {
+  const scheme = { name: 'English scheme name', nameHi: 'हिन्दी योजना', benefit: 'English benefit', benefitHi: '' };
+  const name = preferredCopy('hi', scheme.name, scheme.nameHi);
+  const benefit = preferredCopy('hi', scheme.benefit, scheme.benefitHi);
+  assert.equal(name.text, 'हिन्दी योजना');
+  assert.equal(name.lang, 'hi');
+  assert.equal(benefit.text, 'English benefit');
+  assert.equal(benefit.lang, 'en');
+  assert.equal(benefit.fallback, true);
+  assert.match(wizard, /Hindi benefit unavailable/);
+  assert.match(wizard, /हिन्दी लाभ उपलब्ध नहीं/);
+  assert.match(wizard, /benefitCopy\.fallback/);
+  assert.match(wizard, /Hindi benefit unavailable/);
+  const matchCard = wizard.slice(wizard.indexOf('function MatchCard'), wizard.indexOf('function groupIcon'));
+  assert.doesNotMatch(matchCard, /<p>\{match\.benefit\}<\/p>/, 'expanded details must not repeat the collapsed benefit');
+});
+
+test('UP farmer accident and Rashtriya Vayoshri benefits have Hindi copy in each shipped catalogue', () => {
+  const ids = ['up-kisan-durghatna', 'rashtriya-vayoshri-yojana'];
+  for (const file of ['data/schemes.json', 'client/public/data/schemes.json']) {
+    const records = new Map(JSON.parse(read(file)).map((scheme) => [scheme.id, scheme]));
+    for (const id of ids) assert.match(records.get(id)?.benefitHi ?? '', /[\u0900-\u097F]/, `${id} must have Hindi benefit in ${file}`);
+  }
+});
+
+test('result cards show why a scheme may fit and progressively disclose checks', () => {
   assert.match(wizard, /match\.eligibility/);
-  assert.match(wizard, /Documents you will need/);
-  assert.match(wizard, /How to apply:/);
-  assert.match(wizard, /applyAction\(match\)/);
-  assert.match(wizard, /<details className="ineligible-details">/, 'the ineligible list must be collapsed');
+  assert.match(wizard, /match\.documents/);
+  assert.match(wizard, /match\.howToApply/);
+  assert.match(wizard, /match\.eligibilityHi/);
+  assert.match(wizard, /match\.documentsHi/);
+  assert.match(wizard, /match\.howToApplyHi/);
+  assert.match(wizard, /<details className="match-card__details">/);
+  assert.match(wizard, /Why it may fit/);
+  assert.match(wizard, /OFFICIAL NEXT STEP/);
+  assert.match(wizard, /<details className="ineligible-details">/, 'the ineligible reasons stay collapsed');
   assert.doesNotMatch(wizard, /May qualify/, 'the card must not claim eligibility the app cannot check');
   assert.match(wizard, /possible matches/);
+});
+
+test('the results pane is glanceable on 360px and 390px phones, with details on demand', () => {
+  assert.match(css, /\.match-card--scan \{ display: block;[^}]*padding: 0\.75rem/);
+  assert.match(css, /\.match-card__why \{ display: flex; flex-direction: column/);
+  assert.match(css, /\.match-card__next-step \{ display: flex; align-items: center/);
+  assert.match(css, /@media \(max-width: 600px\)[\s\S]*?\.match-list \{ grid-template-columns: 1fr;/);
+  assert.match(css, /@media \(max-width: 360px\)[\s\S]*?\.quick-group-option/);
+  assert.match(wizard, /role="group" aria-label="Preferred language/);
+  assert.match(wizard, /result\.eligible\.slice\(0, 2\)/);
+  assert.match(wizard, /See \$\{result\.eligible\.length - 2\} more possible matches/);
+  const matchCard = wizard.slice(wizard.indexOf('function MatchCard'), wizard.indexOf('function groupIcon'));
+  assert.match(matchCard, /<h3 lang=\{nameCopy\.lang\}>\{nameCopy\.text\}<\/h3>/);
+  assert.match(matchCard, /\{benefitCopy\.text\}/);
+  assert.match(matchCard, /Why it may fit/);
+  assert.match(matchCard, /OFFICIAL NEXT STEP/);
+  assert.match(matchCard, /<details className="match-card__details">/);
+});
+
+test('the short finder keeps the four required answers together and makes refinements optional', () => {
+  assert.match(wizard, /1\. State where you live/);
+  assert.match(wizard, /2\. Who is this for/);
+  assert.match(wizard, /3\. Age/);
+  assert.match(wizard, /4\. Yearly family income/);
+  assert.match(wizard, /label: '₹2\.5L'/);
+  assert.match(wizard, /<details className="quick-advanced">/);
+  assert.match(wizard, /disabled=\{!formValid\} onClick=\{findMatches\}/);
+  assert.doesNotMatch(wizard, /step === 2/);
+  assert.match(wizard, /checkEligibilityLocally\(input\)/);
+  assert.match(api, /export function checkEligibilityLocally/);
+  assert.match(api, /export function warmEligibilitySnapshot/);
+  assert.match(read('client/src/App.tsx'), /warmEligibilitySnapshot\(\)/);
 });
 
 test('scheme cards describe the destination honestly and show instructions', () => {
@@ -86,16 +177,13 @@ test('client-side navigation honours a hash instead of jumping to the top', () =
   assert.match(router, /requestAnimationFrame/);
 });
 
-test('the copy does not promise fewer questions than the wizard asks', () => {
-  assert.doesNotMatch(nationalHub, /three easy questions/i);
-  assert.doesNotMatch(nationalHub, /three simple questions/i);
-  assert.doesNotMatch(howItWorks, /Answer 3 questions/);
-  assert.match(nationalHub, /four quick questions/i);
-  assert.match(howItWorks, /other three required questions/i);
-  assert.doesNotMatch(howItWorks, /Answer four required questions/i);
-  // Work and gender are optional in the wizard, so the copy has to say so.
-  assert.match(nationalHub, /Work and gender are optional/i);
-  assert.match(howItWorks, /if you wish to share them/i);
+test('landing page leads with the single quick-check action and truthful timing', () => {
+  assert.match(nationalHub, /Find schemes for you/);
+  assert.match(nationalHub, /Find my schemes/);
+  assert.match(nationalHub, /About 10 seconds/);
+  assert.doesNotMatch(nationalHub, /takes about a minute/i);
+  assert.match(howItWorks, /Four answers\. Clear next steps/);
+  assert.doesNotMatch(howItWorks, /description/);
 });
 
 test('a failed feed is described with its own noun and count', () => {
@@ -211,9 +299,11 @@ test('initial deep links and hash changes scroll after their targets render', ()
   assert.match(router, /nextFrame\(\(\) => scrollToHash\(window\.location\.hash\)\)/);
 });
 
-test('How it works counts the three answers after the separate state step', () => {
-  assert.match(howItWorks, /Answer the other three required questions/);
-  assert.match(howItWorks, /बाकी तीन ज़रूरी सवाल/);
+test('How it works mirrors the four required answers and compact next-step flow', () => {
+  assert.match(howItWorks, /State \+ who it’s for/);
+  assert.match(howItWorks, /Age \+ yearly income/);
+  assert.match(howItWorks, /Matches \+ next step/);
+  assert.match(howItWorks, /चार जवाब/);
 });
 
 test('the wizard failure state is plain language and really retries', () => {

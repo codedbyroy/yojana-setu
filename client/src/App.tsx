@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { AppHeader } from './components/AppHeader';
 import { EligibilityWizard } from './components/EligibilityWizard';
@@ -6,6 +6,7 @@ import { StateLanding } from './components/StateLanding';
 import { NationalHub } from './pages/NationalHub';
 import { AppLink, usePathname } from './lib/router';
 import { normalizeStateCode } from './data/catalog';
+import { warmEligibilitySnapshot } from './lib/api';
 import type { EligibilityLaunch, OpenEligibility } from './types';
 
 /** Every state and UT is served by one route: /state/<code>. */
@@ -21,6 +22,8 @@ export default function App() {
   const routePath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : '/';
   const [wizardOpen, setWizardOpen] = useState(false);
   const [eligibilityInitial, setEligibilityInitial] = useState<EligibilityLaunch>();
+
+  useEffect(() => { warmEligibilitySnapshot(); }, []);
 
   const openEligibility = useCallback((prefill?: EligibilityLaunch) => {
     setEligibilityInitial(prefill);

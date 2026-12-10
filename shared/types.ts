@@ -312,21 +312,53 @@ export function isLinkStatus(value: unknown): value is LinkStatus {
  * scheme has no such restriction. `gender` is `null` when the scheme
  * is open to all genders.
  */
+export const ELIGIBILITY_CHECKS = [
+  "sc-community",
+  "currently-enrolled",
+  "graduate-or-diploma",
+  "widow",
+  "has-disability",
+  "widow-or-disability",
+  "no-other-pension",
+  "aadhaar-linked-bank-account",
+  "no-existing-lpg",
+  "secc-listed",
+  "rural-no-pucca-house",
+  "no-adult-income-limit",
+  "e-kyc-completed",
+  "farmer-household",
+  "female-applicant",
+  "pregnant-or-lactating",
+  "first-living-child",
+  "not-regular-government-employee",
+  "regular-attendance",
+] as const;
+export type EligibilityCheck = (typeof ELIGIBILITY_CHECKS)[number];
+
 export interface Scheme {
   /** Stable slug identifier, e.g. `"pm-kisan"`. */
   id: string;
   name: string;
+  nameHi?: string | null;
   description: string;
+  descriptionHi?: string | null;
   stateCode: StateCode;
   targetGroup: TargetGroup;
   /** Human-readable benefit, e.g. `"₹6,000 per year in three instalments"`. */
   benefit: string;
+  benefitHi?: string | null;
   /** Eligibility criteria in plain language. */
   eligibility: string[];
+  eligibilityHi?: string[];
   /** Documents usually required when applying. */
   documents: string[];
+  documentsHi?: string[];
   /** How to apply, in plain language. */
   howToApply: string;
+  howToApplyHi?: string | null;
+  applyStepsHi?: string[];
+  /** Exclude current students from schemes for completed graduates/diploma holders. */
+  requiresGraduate?: boolean;
   /**
    * Canonical (information) page for this scheme, if known.
    * The API always returns these deep-link fields (null when unknown);
@@ -409,6 +441,8 @@ export interface EligibilityInput {
   annualIncomeInr?: number;
   occupation?: Occupation;
   gender?: Gender;
+  /** Explicit yes/no answers; omitted means unknown and cannot qualify a required condition. */
+  conditions?: Partial<Record<EligibilityCheck, boolean>>;
 }
 
 /** Result of the eligibility checker. */

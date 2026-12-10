@@ -1,4 +1,5 @@
 import { normalizeStateCode, stateLabel } from '../data/catalog';
+import { missingEligibilityChecks } from '../../../shared/eligibilityConditions';
 import { matchesQuery, normalizeText } from './schemeText';
 import type {
   EligibilityInput,
@@ -40,6 +41,16 @@ async function checkAgainstSnapshot(input: EligibilityInput): Promise<Eligibilit
     throw new Error(CHECK_UNAVAILABLE_MESSAGE);
   }
   return evaluateEligibilityLocally(snapshot.map(normalizeScheme), input);
+}
+
+/** Warm the bundled catalogue while the user reads the landing page. */
+export function warmEligibilitySnapshot(): void {
+  void loadStatic('schemes').catch(() => undefined);
+}
+
+/** Fast local first paint; the live API response can refine the same result afterwards. */
+export function checkEligibilityLocally(input: EligibilityInput): Promise<EligibilityResult> {
+  return checkAgainstSnapshot(input);
 }
 
 function loadStatic(name: 'schemes' | 'rules'): Promise<unknown[]> {
@@ -104,8 +115,14 @@ function evaluateEligibilityLocally(schemes: Scheme[], input: EligibilityInput):
     if (scheme.requiresFarmer && input.occupation !== undefined && input.occupation !== 'farmer') {
       reasons.push('Only for farmer families');
     }
+    if (scheme.requiresGraduate && input.occupation === 'student') {
+      reasons.push('For graduates or diploma holders who have completed their course');
+    }
     if (scheme.gender !== null && input.gender !== undefined && scheme.gender !== input.gender) {
       reasons.push(`Only for ${scheme.gender} applicants`);
+    }
+    for (const check of missingEligibilityChecks(scheme, input.conditions, input.age)) {
+      reasons.push(`Must confirm: ${check.replaceAll('-', ' ')}`);
     }
 
     if (reasons.length === 0) eligible.push(scheme);
@@ -233,12 +250,21 @@ export function normalizeScheme(value: unknown, index = 0): Scheme {
     name: canonicalOrFallbackString(record, 'name', ['title', 'schemeName', 'scheme_name']) || 'Government scheme',
     nameHi: recordString(record, ['nameHi', 'name_hi', 'nameHindi']) || null,
     description: canonicalOrFallbackString(record, 'description', ['summary', 'details', 'shortDescription']) || 'Review the official scheme guidance for details and eligibility requirements.',
+    descriptionHi: recordString(record, ['descriptionHi', 'description_hi']) || null,
     stateCode,
     targetGroup,
     benefit: canonicalOrFallbackString(record, 'benefit', ['benefitType', 'benefit_type', 'amount', 'assistance']) || 'See official scheme guidance',
+    benefitHi: recordString(record, ['benefitHi', 'benefit_hi']) || null,
     eligibility: stringArray(record.eligibility ?? record.eligibilityCriteria ?? record.eligibility_criteria),
+    eligibilityHi: stringArray(record.eligibilityHi ?? record.eligibility_hi),
     documents: stringArray(record.documents ?? record.requiredDocuments ?? record.required_documents),
+    documentsHi: stringArray(record.documentsHi ?? record.documents_hi),
     howToApply: canonicalOrFallbackString(record, 'howToApply', ['how_to_apply', 'applicationProcess', 'application_process']) || 'See official portal',
+    howToApplyHi: recordString(record, ['howToApplyHi', 'how_to_apply_hi']) || null,
+    applyStepsHi: stringArray(record.applyStepsHi ?? record.apply_steps_hi),
+    requiresGraduate: typeof record.requiresGraduate === 'boolean'
+      ? record.requiresGraduate
+      : record.requires_graduate === true || record.requires_graduate === 1,
     officialUrl: typeof officialUrlValue === 'string'
       ? officialUrlValue
       : officialUrlValue === null

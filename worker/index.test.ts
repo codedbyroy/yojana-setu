@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { URL } from "node:url";
+import { conditionInputChecksFor } from "../shared/eligibilityConditions.ts";
 import {
   computeLinkStale,
   evaluateEligibility,
@@ -77,7 +78,15 @@ function schemeRow(overrides: Record<string, unknown> = {}): object {
   return {
     id: "pm-kisan",
     name: "PM-KISAN",
+    name_hi: null,
     description: "Income support for farmers.",
+    description_hi: null,
+    benefit_hi: null,
+    eligibility_hi: "[]",
+    documents_hi: "[]",
+    how_to_apply_hi: null,
+    apply_steps_hi: "[]",
+    requires_graduate: 0,
     state_code: "national",
     target_group: "farmers",
     benefit: "₹6,000 per year",
@@ -197,6 +206,137 @@ test("farmer-only scheme excludes a non-farmer occupation", () => {
   ]);
 });
 
+test("graduate-only scheme excludes a current student", () => {
+  const scheme = makeScheme({ requiresGraduate: true });
+  const result = evaluateEligibility([scheme], {
+    stateCode: "karnataka",
+    occupation: "student",
+  });
+  assert.deepEqual(result.eligible, []);
+  assert.equal(result.ineligible.length, 1);
+  assert.match(result.ineligible[0].reasons.join(" "), /graduates or diploma holders/);
+});
+
+test("graduate-only scheme allows a non-student for other checks", () => {
+  const scheme = makeScheme({ stateCode: "karnataka", requiresGraduate: true });
+  const result = evaluateEligibility([scheme], {
+    stateCode: "karnataka",
+    occupation: "other",
+    conditions: { "graduate-or-diploma": true },
+  });
+  assert.deepEqual(result.eligible, [scheme]);
+});
+
+test("Karnataka SC post-matric requires confirmed SC status and current enrollment", () => {
+  const scheme = makeScheme({ id: "ka-sc-post-matric-scholarship", stateCode: "karnataka", targetGroup: "students" });
+  const base = { stateCode: "karnataka" as const, targetGroup: "students" as const, age: 21, annualIncomeInr: 100000 };
+  assert.deepEqual(evaluateEligibility([scheme], base).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], { ...base, conditions: { "sc-community": false, "currently-enrolled": true } }).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], { ...base, conditions: { "sc-community": true, "currently-enrolled": false } }).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], { ...base, conditions: { "sc-community": true, "currently-enrolled": true } }).eligible, [scheme]);
+});
+
+test("UP widow pension requires an explicit widow confirmation", () => {
+  const scheme = makeScheme({ id: "up-vidhwa-pension", stateCode: "up", targetGroup: "women", minAge: 18 });
+  const base = { stateCode: "up" as const, targetGroup: "women" as const, age: 30 };
+  assert.deepEqual(evaluateEligibility([scheme], base).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], { ...base, conditions: { widow: false } }).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], { ...base, conditions: { widow: true, "no-other-pension": true } }).eligible, [scheme]);
+});
+
+test("Central Sector and other enrolled-course scholarships require a current-enrollment yes", () => {
+  const central = makeScheme({
+    id: "central-sector-scholarship",
+    targetGroup: "students",
+    eligibility: ["Passed Class 12", "Regular full-time degree course"],
+  });
+  const upPostMatric = makeScheme({
+    id: "up-post-matric-scholarship",
+    stateCode: "up",
+    targetGroup: "students",
+    eligibility: ["Enrolled in a recognised post-matric course"],
+  });
+  for (const scheme of [central, upPostMatric]) {
+    const base = { stateCode: scheme.stateCode, targetGroup: "students" as const };
+    assert.deepEqual(evaluateEligibility([scheme], base).eligible, []);
+    assert.deepEqual(evaluateEligibility([scheme], { ...base, conditions: { "currently-enrolled": false } }).eligible, []);
+    assert.deepEqual(evaluateEligibility([scheme], { ...base, conditions: { "currently-enrolled": true } }).eligible, [scheme]);
+  }
+});
+
+test("attendance-gated scholarships need both enrollment and attendance confirmation", () => {
+  const scheme = makeScheme({ id: "ap-vidya-deevena", targetGroup: "students", eligibility: ["At least 75% attendance"] });
+  const base = { stateCode: "andhra-pradesh" as const, targetGroup: "students" as const };
+  assert.deepEqual(evaluateEligibility([scheme], { ...base, conditions: { "currently-enrolled": true } }).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], {
+    ...base, conditions: { "currently-enrolled": true, "regular-attendance": true },
+  }).eligible, [scheme]);
+});
+
+test("condition prompts are exposed for pregnant women, Bihar disability applicants, and students", () => {
+  assert.ok(conditionInputChecksFor("national", "women").includes("aadhaar-linked-bank-account"));
+  assert.ok(conditionInputChecksFor("bihar", "families").includes("has-disability"));
+  assert.ok(conditionInputChecksFor("national", "seniors").includes("has-disability"));
+  assert.ok(conditionInputChecksFor("west-bengal", "students").includes("currently-enrolled"));
+  assert.ok(conditionInputChecksFor("west-bengal", "students").includes("regular-attendance"));
+});
+
+test("PMMVY cannot match without confirming its Aadhaar-linked bank-account prerequisite", () => {
+  const scheme = makeScheme({ id: "national-matru-vandana", targetGroup: "women" });
+  const input = {
+    stateCode: "national" as const,
+    targetGroup: "women" as const,
+    conditions: {
+      "pregnant-or-lactating": true,
+      "first-living-child": true,
+      "not-regular-government-employee": true,
+    },
+  };
+  assert.deepEqual(evaluateEligibility([scheme], input).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], {
+    ...input,
+    conditions: { ...input.conditions, "aadhaar-linked-bank-account": true },
+  }).eligible, [scheme]);
+});
+
+test("Bihar disability pension requires confirmed disability status", () => {
+  const scheme = makeScheme({ id: "bihar-divyangjan-pension", stateCode: "bihar", targetGroup: "families" });
+  assert.deepEqual(evaluateEligibility([scheme], { stateCode: "bihar", targetGroup: "families" }).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], {
+    stateCode: "bihar", targetGroup: "families", conditions: { "has-disability": false },
+  }).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], {
+    stateCode: "bihar", targetGroup: "families", conditions: { "has-disability": true },
+  }).eligible, [scheme]);
+});
+
+test("pension age route qualifies; younger applicants need confirmed widow or disability status", () => {
+  const scheme = makeScheme({ id: "dl-pension", stateCode: "delhi", targetGroup: "seniors" });
+  assert.deepEqual(evaluateEligibility([scheme], { stateCode: "delhi", age: 65 }).eligible, [scheme]);
+  assert.deepEqual(evaluateEligibility([scheme], { stateCode: "delhi", age: 40 }).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], { stateCode: "delhi", age: 40, conditions: { "has-disability": true } }).eligible, [scheme]);
+  assert.deepEqual(evaluateEligibility([scheme], { stateCode: "delhi", age: 40, conditions: { widow: true } }).eligible, [scheme]);
+});
+
+test("PM-KISAN requires farmer, Aadhaar bank-link and e-KYC confirmations", () => {
+  const scheme = makeScheme({ id: "pm-kisan", stateCode: "national", targetGroup: "farmers", requiresFarmer: true });
+  assert.deepEqual(evaluateEligibility([scheme], { stateCode: "bihar", targetGroup: "farmers", occupation: "farmer" }).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], {
+    stateCode: "bihar", targetGroup: "farmers", occupation: "farmer",
+    conditions: { "farmer-household": true, "aadhaar-linked-bank-account": true, "e-kyc-completed": true },
+  }).eligible, [scheme]);
+});
+
+test("other hard prerequisites require explicit yes answers", () => {
+  const scheme = makeScheme({ id: "pmay-gramin" });
+  const input = { stateCode: "bihar" as const };
+  assert.deepEqual(evaluateEligibility([scheme], input).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], {
+    ...input,
+    conditions: { "rural-no-pucca-house": true, "secc-listed": true, "no-adult-income-limit": true },
+  }).eligible, [scheme]);
+});
+
 test("gender-restricted scheme excludes other genders", () => {
   const scheme = makeScheme({ gender: "female" });
   const result = evaluateEligibility([scheme], {
@@ -215,6 +355,14 @@ test("gender-restricted scheme excludes other genders", () => {
 test("validateEligibilityInput accepts a minimal valid body", () => {
   const result = validateEligibilityInput({ stateCode: "up" });
   assert.deepEqual(result, { ok: true, input: { stateCode: "up" } });
+});
+
+test("validateEligibilityInput accepts validated explicit condition answers only", () => {
+  assert.deepEqual(validateEligibilityInput({ stateCode: "up", conditions: { widow: false } }), {
+    ok: true, input: { stateCode: "up", conditions: { widow: false } },
+  });
+  assert.equal(validateEligibilityInput({ stateCode: "up", conditions: { widow: "yes" } }).ok, false);
+  assert.equal(validateEligibilityInput({ stateCode: "up", conditions: { "unknown-check": true } }).ok, false);
 });
 
 test("validateEligibilityInput rejects missing or invalid stateCode", () => {
@@ -431,6 +579,14 @@ test("GET /api/schemes maps deep-link fields", async () => {
       apply_url: "https://pmkisan.gov.in/registrationformnew.aspx",
       apply_mode: "online",
       apply_steps: '["Step one", "Step two"]',
+      name_hi: "योजना का नाम",
+      description_hi: "योजना का विवरण",
+      benefit_hi: "लाभ का विवरण",
+      eligibility_hi: '["पात्रता की शर्त"]',
+      documents_hi: '["आधार कार्ड"]',
+      how_to_apply_hi: "पोर्टल पर आवेदन करें।",
+      apply_steps_hi: '["पंजीकरण करें"]',
+      requires_graduate: 1,
       helpline: "155261",
       link_checked_at: recent,
       link_status: "ok",
@@ -444,6 +600,14 @@ test("GET /api/schemes maps deep-link fields", async () => {
   );
   assert.equal(scheme.applyMode, "online");
   assert.deepEqual(scheme.applySteps, ["Step one", "Step two"]);
+  assert.equal(scheme.nameHi, "योजना का नाम");
+  assert.equal(scheme.descriptionHi, "योजना का विवरण");
+  assert.equal(scheme.benefitHi, "लाभ का विवरण");
+  assert.deepEqual(scheme.eligibilityHi, ["पात्रता की शर्त"]);
+  assert.deepEqual(scheme.documentsHi, ["आधार कार्ड"]);
+  assert.equal(scheme.howToApplyHi, "पोर्टल पर आवेदन करें।");
+  assert.deepEqual(scheme.applyStepsHi, ["पंजीकरण करें"]);
+  assert.equal(scheme.requiresGraduate, true);
   assert.equal(scheme.helpline, "155261");
   assert.equal(scheme.linkCheckedAt, recent);
   assert.equal(scheme.linkStatus, "ok");
@@ -721,6 +885,104 @@ function seededDb(): DatabaseSync {
   return db;
 }
 
+test("Karnataka student check has a second current-student match and excludes Yuvanidhi", () => {
+  const db = seededDb();
+  const rows = db.prepare(
+    "SELECT id, state_code, target_group, min_age, max_age, max_annual_income_inr, requires_graduate " +
+      "FROM schemes WHERE target_group = 'students' AND state_code IN ('national', 'karnataka')",
+  ).all() as unknown as Array<{
+    id: string; state_code: StateCode; target_group: Scheme["targetGroup"];
+    min_age: number | null; max_age: number | null; max_annual_income_inr: number | null;
+    requires_graduate: number;
+  }>;
+  const schemes = rows.map((row) => makeScheme({
+    id: row.id,
+    stateCode: row.state_code,
+    targetGroup: row.target_group,
+    minAge: row.min_age,
+    maxAge: row.max_age,
+    maxAnnualIncomeInr: row.max_annual_income_inr,
+    requiresGraduate: row.requires_graduate === 1,
+  }));
+  const result = evaluateEligibility(schemes, {
+    stateCode: "karnataka", targetGroup: "students", age: 20,
+    annualIncomeInr: 150000, occupation: "student",
+    conditions: { "sc-community": true, "currently-enrolled": true },
+  });
+  const possibleIds = result.eligible.map((scheme) => scheme.id);
+  assert.ok(possibleIds.includes("central-sector-scholarship"));
+  assert.ok(possibleIds.includes("ka-sc-post-matric-scholarship"));
+  assert.ok(!possibleIds.includes("ka-yuvanidhi"));
+});
+
+test("every seeded scheme has a Hindi display name", () => {
+  const db = seededDb();
+  const missing = db.prepare("SELECT id FROM schemes WHERE name_hi IS NULL OR trim(name_hi) = ''").all() as unknown as Array<{ id: string }>;
+  assert.deepEqual(missing, []);
+});
+
+test("Hindi detail copy is complete in both catalogue snapshots and seeded D1", () => {
+  const snapshots = ["data/schemes.json", "client/public/data/schemes.json"].map((path) =>
+    JSON.parse(readRepoFile(path)) as Array<Record<string, unknown>>,
+  );
+  assert.deepEqual(snapshots[0], snapshots[1], "public catalogue must match canonical data");
+  for (const scheme of snapshots[0]) {
+    for (const key of ["nameHi", "descriptionHi", "benefitHi", "eligibilityHi", "documentsHi", "howToApplyHi"]) {
+      const value = scheme[key];
+      assert.ok(typeof value === "string" ? value.trim() : Array.isArray(value) && value.length > 0, `${scheme.id}: missing ${key}`);
+    }
+  }
+  const db = seededDb();
+  const missing = db.prepare("SELECT id FROM schemes WHERE name_hi IS NULL OR trim(name_hi) = '' OR description_hi IS NULL OR trim(description_hi) = '' OR benefit_hi IS NULL OR trim(benefit_hi) = '' OR eligibility_hi = '[]' OR documents_hi = '[]' OR how_to_apply_hi IS NULL OR trim(how_to_apply_hi) = ''").all();
+  assert.deepEqual(missing, [], "seed must include Hindi names and full card detail for every scheme");
+  const hindiRows = db.prepare("SELECT id, name_hi, description_hi, benefit_hi, eligibility_hi, documents_hi, how_to_apply_hi FROM schemes").all() as unknown as Array<Record<string, string>>;
+  for (const row of hindiRows) {
+    for (const field of ["name_hi", "description_hi", "benefit_hi", "eligibility_hi", "documents_hi", "how_to_apply_hi"]) {
+      assert.match(row[field], /[\u0900-\u097F]/, `${row.id}: ${field} is not localized in Hindi`);
+    }
+  }
+  for (const id of ["bihar-vridhjan-pension", "pm-jay-ayushman", "pmay-gramin"]) {
+    const row = db.prepare("SELECT name_hi, description_hi, benefit_hi, eligibility_hi, documents_hi, how_to_apply_hi FROM schemes WHERE id = ?").get(id) as Record<string, string>;
+    assert.ok(row, `${id}: missing from D1`);
+    for (const [field, value] of Object.entries(row)) assert.match(value, /[\u0900-\u097F]/, `${id}: ${field} is not Hindi`);
+  }
+});
+
+test("timed-mission schemes have Hindi benefit, conditions, documents and guidance", () => {
+  const db = seededDb();
+  const rows = db.prepare(
+    "SELECT id, description_hi, benefit_hi, eligibility, eligibility_hi, documents, documents_hi, how_to_apply_hi " +
+      "FROM schemes WHERE id IN ('up-post-matric-scholarship', 'pm-kisan', 'maharashtra-vayoshri', 'ka-sc-post-matric-scholarship')",
+  ).all() as unknown as Array<{
+    id: string; description_hi: string | null; benefit_hi: string | null;
+    eligibility: string; eligibility_hi: string; documents: string; documents_hi: string;
+    how_to_apply_hi: string | null;
+  }>;
+  assert.equal(rows.length, 4);
+  for (const row of rows) {
+    assert.ok(row.description_hi, `${row.id}: no Hindi description`);
+    assert.ok(row.benefit_hi, `${row.id}: no Hindi benefit`);
+    assert.ok(row.how_to_apply_hi, `${row.id}: no Hindi application guidance`);
+    assert.equal(JSON.parse(row.eligibility_hi).length, JSON.parse(row.eligibility).length, `${row.id}: untranslated conditions`);
+    assert.equal(JSON.parse(row.documents_hi).length, JSON.parse(row.documents).length, `${row.id}: untranslated documents`);
+  }
+});
+
+test("seed includes national PMMVY and Ujjwala and bilingual Yuvanidhi metadata", () => {
+  const db = seededDb();
+  const rows = db.prepare(
+    "SELECT id, name_hi, benefit_hi, requires_graduate FROM schemes WHERE id IN (?, ?, ?) ORDER BY id",
+  ).all("ka-yuvanidhi", "national-matru-vandana", "national-ujjwala") as unknown as Array<{
+    id: string; name_hi: string | null; benefit_hi: string | null; requires_graduate: number;
+  }>;
+  assert.equal(rows.length, 3);
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  assert.ok(byId.get("national-matru-vandana")?.name_hi);
+  assert.ok(byId.get("national-ujjwala")?.name_hi);
+  assert.ok(byId.get("ka-yuvanidhi")?.name_hi);
+  assert.equal(byId.get("ka-yuvanidhi")?.requires_graduate, 1);
+});
+
 const PRIORITY_STATES = [
   "up",
   "bihar",
@@ -743,10 +1005,11 @@ const PRIORITY_STATES = [
 test("seed audit: every jurisdiction covered with deep apply links", () => {
   const db = seededDb();
   const rows = db
-    .prepare("SELECT id, state_code, apply_url, apply_mode, helpline FROM schemes")
+    .prepare("SELECT id, state_code, scheme_url, apply_url, apply_mode, helpline FROM schemes")
     .all() as unknown as Array<{
     id: string;
     state_code: string;
+    scheme_url: string | null;
     apply_url: string | null;
     apply_mode: string;
     helpline: string | null;
@@ -763,13 +1026,11 @@ test("seed audit: every jurisdiction covered with deep apply links", () => {
       assert.notEqual(url.pathname, "", row.apply_url);
       assert.notEqual(url.pathname, "/", row.apply_url);
     }
-    // Apply-link invariant: deep apply_url, or offline/csc + helpline.
-    const hasOfflineFallback =
-      (row.apply_mode === "offline" || row.apply_mode === "csc") &&
-      row.helpline !== null;
+    // A deep apply_url is best, but an official scheme_url is a valid
+    // fallback when the department only publishes an information/portal page.
     assert.ok(
-      row.apply_url !== null || hasOfflineFallback,
-      `${row.id}: no apply_url and no offline/csc helpline fallback`,
+      row.apply_url !== null || row.scheme_url !== null,
+      `${row.id}: no official application or scheme page`,
     );
   }
   for (const code of STATE_CODES) {

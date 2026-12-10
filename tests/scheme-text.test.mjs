@@ -96,16 +96,10 @@ test('explicit offline schemes never advertise an online application', () => {
   assert.equal(offline.kind, 'office');
 });
 
-test('the Hindi summary line keeps the numbers and localises the units', () => {
-  const line = hindiSummary(
-    { benefit: '₹1,000 per month', targetGroup: 'women', stateCode: 'west-bengal' },
-    'महिलाएँ',
-    'पश्चिम बंगाल',
-  );
-  assert.match(line, /महिलाएँ/);
-  assert.match(line, /पश्चिम बंगाल/);
-  assert.match(line, /₹1,000/);
-  assert.match(line, /प्रति माह/);
+test('the compact Hindi summary contains audience and state without repeating benefit', () => {
+  const line = hindiSummary('महिलाएँ', 'महाराष्ट्र');
+  assert.equal(line, 'महिलाएँ · महाराष्ट्र');
+  assert.doesNotMatch(line, /₹|प्रति माह/);
 });
 
 test('searching in Hindi by a scheme name finds that scheme', () => {
