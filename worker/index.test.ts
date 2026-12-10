@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { URL } from "node:url";
+import { conditionInputChecksFor } from "../shared/eligibilityConditions.ts";
 import {
   computeLinkStale,
   evaluateEligibility,
@@ -241,6 +242,72 @@ test("UP widow pension requires an explicit widow confirmation", () => {
   assert.deepEqual(evaluateEligibility([scheme], base).eligible, []);
   assert.deepEqual(evaluateEligibility([scheme], { ...base, conditions: { widow: false } }).eligible, []);
   assert.deepEqual(evaluateEligibility([scheme], { ...base, conditions: { widow: true, "no-other-pension": true } }).eligible, [scheme]);
+});
+
+test("Central Sector and other enrolled-course scholarships require a current-enrollment yes", () => {
+  const central = makeScheme({
+    id: "central-sector-scholarship",
+    targetGroup: "students",
+    eligibility: ["Passed Class 12", "Regular full-time degree course"],
+  });
+  const upPostMatric = makeScheme({
+    id: "up-post-matric-scholarship",
+    stateCode: "up",
+    targetGroup: "students",
+    eligibility: ["Enrolled in a recognised post-matric course"],
+  });
+  for (const scheme of [central, upPostMatric]) {
+    const base = { stateCode: scheme.stateCode, targetGroup: "students" as const };
+    assert.deepEqual(evaluateEligibility([scheme], base).eligible, []);
+    assert.deepEqual(evaluateEligibility([scheme], { ...base, conditions: { "currently-enrolled": false } }).eligible, []);
+    assert.deepEqual(evaluateEligibility([scheme], { ...base, conditions: { "currently-enrolled": true } }).eligible, [scheme]);
+  }
+});
+
+test("attendance-gated scholarships need both enrollment and attendance confirmation", () => {
+  const scheme = makeScheme({ id: "ap-vidya-deevena", targetGroup: "students", eligibility: ["At least 75% attendance"] });
+  const base = { stateCode: "andhra-pradesh" as const, targetGroup: "students" as const };
+  assert.deepEqual(evaluateEligibility([scheme], { ...base, conditions: { "currently-enrolled": true } }).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], {
+    ...base, conditions: { "currently-enrolled": true, "regular-attendance": true },
+  }).eligible, [scheme]);
+});
+
+test("condition prompts are exposed for pregnant women, Bihar disability applicants, and students", () => {
+  assert.ok(conditionInputChecksFor("national", "women").includes("aadhaar-linked-bank-account"));
+  assert.ok(conditionInputChecksFor("bihar", "families").includes("has-disability"));
+  assert.ok(conditionInputChecksFor("national", "seniors").includes("has-disability"));
+  assert.ok(conditionInputChecksFor("west-bengal", "students").includes("currently-enrolled"));
+  assert.ok(conditionInputChecksFor("west-bengal", "students").includes("regular-attendance"));
+});
+
+test("PMMVY cannot match without confirming its Aadhaar-linked bank-account prerequisite", () => {
+  const scheme = makeScheme({ id: "national-matru-vandana", targetGroup: "women" });
+  const input = {
+    stateCode: "national" as const,
+    targetGroup: "women" as const,
+    conditions: {
+      "pregnant-or-lactating": true,
+      "first-living-child": true,
+      "not-regular-government-employee": true,
+    },
+  };
+  assert.deepEqual(evaluateEligibility([scheme], input).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], {
+    ...input,
+    conditions: { ...input.conditions, "aadhaar-linked-bank-account": true },
+  }).eligible, [scheme]);
+});
+
+test("Bihar disability pension requires confirmed disability status", () => {
+  const scheme = makeScheme({ id: "bihar-divyangjan-pension", stateCode: "bihar", targetGroup: "families" });
+  assert.deepEqual(evaluateEligibility([scheme], { stateCode: "bihar", targetGroup: "families" }).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], {
+    stateCode: "bihar", targetGroup: "families", conditions: { "has-disability": false },
+  }).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], {
+    stateCode: "bihar", targetGroup: "families", conditions: { "has-disability": true },
+  }).eligible, [scheme]);
 });
 
 test("pension age route qualifies; younger applicants need confirmed widow or disability status", () => {

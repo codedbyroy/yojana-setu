@@ -1,9 +1,11 @@
 import type { EligibilityCheck } from "./types";
 
-type ConditionScheme = { id: string; requiresGraduate?: boolean };
+type ConditionScheme = { id: string; requiresGraduate?: boolean; targetGroup?: string; eligibility?: string[] };
 
 const REQUIRED_BY_SCHEME: Record<string, EligibilityCheck[]> = {
   "ka-sc-post-matric-scholarship": ["sc-community", "currently-enrolled"],
+  "bihar-divyangjan-pension": ["has-disability"],
+  "rashtriya-vayoshri-yojana": ["has-disability"],
   "up-vidhwa-pension": ["widow", "no-other-pension"],
   "pm-kisan": ["farmer-household", "aadhaar-linked-bank-account", "e-kyc-completed"],
   "pm-jay-ayushman": ["secc-listed"],
@@ -22,9 +24,46 @@ const AGE_OR_STATUS_BY_SCHEME: Record<string, number> = {
   "tr-social-pension": 60,
 };
 
+export function conditionInputChecksFor(state: string, group: string): EligibilityCheck[] {
+  const visible = new Set<EligibilityCheck>();
+  if (group === "students") {
+    visible.add("currently-enrolled");
+    visible.add("regular-attendance");
+  }
+  if (state === "karnataka" && group === "students") {
+    visible.add("sc-community");
+    visible.add("graduate-or-diploma");
+  }
+  if (group === "families") {
+    visible.add("secc-listed");
+    visible.add("rural-no-pucca-house");
+    visible.add("no-adult-income-limit");
+  }
+  if (group === "farmers") {
+    visible.add("farmer-household");
+    visible.add("aadhaar-linked-bank-account");
+    visible.add("e-kyc-completed");
+  }
+  if (group === "women") {
+    for (const check of ["aadhaar-linked-bank-account", "no-existing-lpg", "female-applicant", "pregnant-or-lactating", "first-living-child", "not-regular-government-employee"] as const) visible.add(check);
+  }
+  if ((state === "bihar" && group === "families") || (state === "national" && group === "seniors") || (["delhi", "jammu-and-kashmir", "tripura"].includes(state) && ["seniors", "women"].includes(group))) {
+    visible.add("has-disability");
+  }
+  if ((state === "up" && group === "women") || (["delhi", "jammu-and-kashmir", "tripura"].includes(state) && ["seniors", "women"].includes(group))) visible.add("widow");
+  if ((state === "up" && group === "women") || (group === "seniors" && ["bihar", "punjab", "sikkim"].includes(state))) visible.add("no-other-pension");
+  return [...visible];
+}
+
 export function requiredEligibilityChecks(scheme: ConditionScheme): EligibilityCheck[] {
   const checks = [...(REQUIRED_BY_SCHEME[scheme.id] ?? [])];
   if (scheme.requiresGraduate) checks.push("graduate-or-diploma");
+  const criteria = (scheme.eligibility ?? []).join(" ");
+  const enrollmentIsRequired = /\b(enrolled|admitted|studying|attendance)\b|regular\s+full[-\s]?time|degree course|post[- ]matric/i.test(criteria);
+  if (scheme.targetGroup === "students" && !scheme.requiresGraduate && enrollmentIsRequired && !checks.includes("currently-enrolled")) {
+    checks.push("currently-enrolled");
+  }
+  if (scheme.targetGroup === "students" && /\battendance\b/i.test(criteria)) checks.push("regular-attendance");
   return checks;
 }
 

@@ -7,6 +7,23 @@ const scales = [
   { id: 'xlarge', title: 'Largest text size' },
 ] as const;
 
+test('Hindi mode localizes the finder and exposes PMMVY bank-account confirmation for women', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  await page.locator('.hero__actions').getByRole('button', { name: /Check my eligibility/ }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'हिन्दी' }).click();
+  await expect(dialog.getByRole('heading', { name: 'मेरे लिए योजनाएँ खोजें' })).toBeVisible();
+  await expect(dialog.getByLabel('1. आपका राज्य')).toHaveValue('');
+  await expect(dialog.getByRole('option', { name: 'राज्य या केंद्रशासित प्रदेश चुनें' })).toBeAttached();
+  await expect(dialog.getByText('4. परिवार की सालाना आय')).toBeVisible();
+  await expect(dialog.getByText('Find schemes for me')).toHaveCount(0);
+  await dialog.getByLabel('1. आपका राज्य').selectOption('up');
+  await dialog.getByRole('button', { name: 'महिलाएँ' }).click();
+  await dialog.getByText('बेहतर मिलान (वैकल्पिक)').click();
+  await expect(dialog.getByText('मेरा बैंक खाता आधार से जुड़ा है')).toBeVisible();
+});
+
 test('eligibility dialog moves, contains, and restores keyboard focus', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('./');

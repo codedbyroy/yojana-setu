@@ -331,6 +331,7 @@ export const ELIGIBILITY_CHECKS = [
   "pregnant-or-lactating",
   "first-living-child",
   "not-regular-government-employee",
+  "regular-attendance",
 ] as const;
 export type EligibilityCheck = (typeof ELIGIBILITY_CHECKS)[number];
 

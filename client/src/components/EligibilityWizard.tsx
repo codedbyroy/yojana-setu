@@ -16,6 +16,7 @@ import {
 import { STATES, TARGET_GROUPS, stateLabel } from '../data/catalog';
 import { GENDER_LOCAL_NAME, GROUP_LOCAL_NAME, OCCUPATION_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
 import { CHECK_UNAVAILABLE_MESSAGE, checkEligibilityLocally, postEligibility } from '../lib/api';
+import { conditionInputChecksFor } from '../../../shared/eligibilityConditions';
 import { applyAction, browserPreferredLanguage, preferredCopy } from '../lib/schemeText';
 import type { PreferredLanguage } from '../lib/schemeText';
 import type {
@@ -60,7 +61,7 @@ const CONDITION_QUESTIONS: Array<{ id: EligibilityCheck; en: string; hi: string 
   { id: 'sc-community', en: 'I belong to a Scheduled Caste (SC) community', hi: 'मैं अनुसूचित जाति (SC) समुदाय से हूँ' },
   { id: 'currently-enrolled', en: 'I am currently enrolled in the required course', hi: 'मैं आवश्यक पाठ्यक्रम में अभी नामांकित हूँ' },
   { id: 'widow', en: 'I am widowed', hi: 'मैं विधवा हूँ' },
-  { id: 'has-disability', en: 'I have a disability', hi: 'मैं दिव्यांग हूँ' },
+  { id: 'has-disability', en: 'I meet the scheme’s disability or physical-weakness condition', hi: 'मैं योजना की दिव्यांगता या शारीरिक कमजोरी संबंधी शर्त पूरी करता/करती हूँ' },
   { id: 'no-other-pension', en: 'I do not receive another government pension', hi: 'मुझे अन्य सरकारी पेंशन नहीं मिलती' },
   { id: 'secc-listed', en: 'My household meets the applicable SECC listing criteria', hi: 'मेरा परिवार लागू SECC सूची के मानदंडों में आता है' },
   { id: 'rural-no-pucca-house', en: 'I live in a rural household without a pucca house', hi: 'मैं ऐसे ग्रामीण परिवार में रहता/रहती हूँ जिसके पास पक्का घर नहीं है' },
@@ -73,19 +74,9 @@ const CONDITION_QUESTIONS: Array<{ id: EligibilityCheck; en: string; hi: string 
   { id: 'pregnant-or-lactating', en: 'I am pregnant or breastfeeding', hi: 'मैं गर्भवती हूँ या शिशु को स्तनपान करा रही हूँ' },
   { id: 'first-living-child', en: 'This is my first living child', hi: 'यह मेरी पहली जीवित संतान है' },
   { id: 'not-regular-government-employee', en: 'I am not in regular government employment', hi: 'मैं नियमित सरकारी सेवा में नहीं हूँ' },
+  { id: 'regular-attendance', en: 'I meet the scheme’s attendance requirement', hi: 'मैं योजना की उपस्थिति संबंधी शर्त पूरी करता/करती हूँ' },
   { id: 'graduate-or-diploma', en: 'I have completed a graduate or diploma course', hi: 'मैंने स्नातक या डिप्लोमा पाठ्यक्रम पूरा किया है' },
 ];
-
-function conditionIsRelevant(id: EligibilityCheck, state: StateCode | '', group: TargetGroup | ''): boolean {
-  if (id === 'sc-community' || id === 'currently-enrolled' || id === 'graduate-or-diploma') return state === 'karnataka' && group === 'students';
-  if (id === 'secc-listed' || id === 'rural-no-pucca-house' || id === 'no-adult-income-limit') return group === 'families';
-  if (id === 'farmer-household' || id === 'aadhaar-linked-bank-account' || id === 'e-kyc-completed') return group === 'farmers';
-  if (id === 'no-existing-lpg' || id === 'female-applicant' || id === 'pregnant-or-lactating' || id === 'first-living-child' || id === 'not-regular-government-employee') return group === 'women';
-  if (id === 'has-disability') return ['delhi', 'jammu-and-kashmir', 'tripura'].includes(state) && (group === 'seniors' || group === 'women');
-  if (id === 'widow') return (state === 'up' && group === 'women') || (['delhi', 'jammu-and-kashmir', 'tripura'].includes(state) && (group === 'seniors' || group === 'women'));
-  if (id === 'no-other-pension') return (state === 'up' && group === 'women') || (group === 'seniors' && ['bihar', 'punjab', 'sikkim'].includes(state));
-  return false;
-}
 
 export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardProps) {
   const [step, setStep] = useState<Step>(1);
@@ -189,6 +180,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
     && age.trim() !== '' && Number.isInteger(ageNumber) && ageNumber >= 0 && ageNumber <= 150
     && income.trim() !== '' && Number.isFinite(incomeNumber) && incomeNumber >= 0;
   const hasResults = result.eligible.length > 0;
+  const visibleConditionChecks = conditionInputChecksFor(stateCode, targetGroup);
 
   async function findMatches() {
     if (!stateCode || !targetGroup || !formValid) return;
@@ -260,9 +252,9 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
       <section className="wizard-modal" ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="wizard-title">
         <div className="wizard-modal__header wizard-modal__header--quick">
           <div className="wizard-title-block">
-            <p className="wizard-kicker">About 10 seconds · लगभग 10 सेकंड</p>
+            <p className="wizard-kicker">{preferredLanguage === 'hi' ? 'लगभग 10 सेकंड' : 'About 10 seconds'}</p>
             <h2 id="wizard-title">
-              {step === 1 ? 'Find schemes for me' : loading ? 'Finding your matches…' : error ? (preferredLanguage === 'hi' ? 'जाँच उपलब्ध नहीं है' : 'Check unavailable') : preferredLanguage === 'hi' ? 'आपके लिए संभावित योजनाएँ' : 'Your possible matches'}
+              {step === 1 ? (preferredLanguage === 'hi' ? 'मेरे लिए योजनाएँ खोजें' : 'Find schemes for me') : loading ? (preferredLanguage === 'hi' ? 'आपके लिए योजनाएँ खोजी जा रही हैं…' : 'Finding your matches…') : error ? (preferredLanguage === 'hi' ? 'जाँच उपलब्ध नहीं है' : 'Check unavailable') : preferredLanguage === 'hi' ? 'आपके लिए संभावित योजनाएँ' : 'Your possible matches'}
             </h2>
           </div>
           <div className="wizard-header-actions">
@@ -270,7 +262,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
               <button type="button" aria-pressed={preferredLanguage === 'en'} onClick={() => chooseLanguage('en')}>EN</button>
               <button type="button" aria-pressed={preferredLanguage === 'hi'} onClick={() => chooseLanguage('hi')}>हिन्दी</button>
             </div>
-            <button className="wizard-close" type="button" onClick={onClose} aria-label="Close">
+            <button className="wizard-close" type="button" onClick={onClose} aria-label={preferredLanguage === 'hi' ? 'बंद करें' : 'Close'}>
               <X size={24} aria-hidden="true" />
             </button>
           </div>
@@ -280,18 +272,18 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
           {step === 1 && (
             <div className="wizard-step wizard-step--quick">
               <label className="quick-field quick-state-field">
-                <span className="quick-field__label">1. State where you live <small lang="hi">आपका राज्य</small></span>
+                <span className="quick-field__label">{preferredLanguage === 'hi' ? '1. आपका राज्य' : '1. State where you live'}</span>
                 <select value={stateCode} onChange={(event) => setStateCode(event.target.value as StateCode | '')}>
-                  <option value="">Choose a state or union territory</option>
-                  <option value="national">Anywhere in India · पूरा भारत</option>
+                  <option value="">{preferredLanguage === 'hi' ? 'राज्य या केंद्रशासित प्रदेश चुनें' : 'Choose a state or union territory'}</option>
+                  <option value="national">{preferredLanguage === 'hi' ? 'भारत में कहीं भी' : 'Anywhere in India'}</option>
                   {STATES.map((state) => (
-                    <option key={state.id} value={state.id}>{state.name} · {STATE_LOCAL_NAME[state.id]}</option>
+                    <option key={state.id} value={state.id}>{preferredLanguage === 'hi' ? STATE_LOCAL_NAME[state.id] : state.name}</option>
                   ))}
                 </select>
               </label>
 
               <fieldset className="quick-group-field">
-                <legend>2. Who is this for? <small lang="hi">यह किसके लिए है?</small></legend>
+                <legend>{preferredLanguage === 'hi' ? '2. यह किसके लिए है?' : '2. Who is this for?'}</legend>
                 <div className="quick-group-grid">
                   {TARGET_GROUPS.map((group) => {
                     const Icon = groupIcon(group.id);
@@ -304,7 +296,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
                         onClick={() => setTargetGroup(group.id)}
                       >
                         <Icon size={19} aria-hidden="true" />
-                        <span>{group.label}<small lang="hi">{GROUP_LOCAL_NAME[group.id]}</small></span>
+                        <span>{preferredLanguage === 'hi' ? GROUP_LOCAL_NAME[group.id] : group.label}</span>
                       </button>
                     );
                   })}
@@ -313,27 +305,27 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
 
               <div className="quick-number-grid">
                 <label className="quick-field">
-                  <span className="quick-field__label">3. Age <small lang="hi">उम्र</small></span>
+                  <span className="quick-field__label">{preferredLanguage === 'hi' ? '3. उम्र' : '3. Age'}</span>
                   <input
                     type="number" min="0" max="150" step="1" inputMode="numeric"
-                    value={age} onChange={(event) => setAge(event.target.value)} placeholder="e.g. 35"
+                    value={age} onChange={(event) => setAge(event.target.value)} placeholder={preferredLanguage === 'hi' ? 'जैसे, 35' : 'e.g. 35'}
                   />
                 </label>
                 <label className="quick-field">
-                  <span className="quick-field__label">4. Yearly family income <small lang="hi">परिवार की सालाना आय</small></span>
+                  <span className="quick-field__label">{preferredLanguage === 'hi' ? '4. परिवार की सालाना आय' : '4. Yearly family income'}</span>
                   <span className="quick-income-input"><b aria-hidden="true">₹</b>
                     <input
                       type="number" min="0" step="10000" inputMode="numeric"
-                      value={income} onChange={(event) => setIncome(event.target.value)} placeholder="e.g. 250000"
+                      value={income} onChange={(event) => setIncome(event.target.value)} placeholder={preferredLanguage === 'hi' ? 'जैसे, 250000' : 'e.g. 250000'}
                     />
                   </span>
-                  <small className="quick-field__hint">Quick estimate · मोटा अनुमान</small>
-                  <span className="income-presets" aria-label="Common annual income estimates">
+                  <small className="quick-field__hint">{preferredLanguage === 'hi' ? 'त्वरित अनुमान' : 'Quick estimate'}</small>
+                  <span className="income-presets" aria-label={preferredLanguage === 'hi' ? 'सालाना आय के सामान्य अनुमान' : 'Common annual income estimates'}>
                     {[
-                      { label: '₹1L', value: 100000 },
-                      { label: '₹2.5L', value: 250000 },
-                      { label: '₹5L', value: 500000 },
-                      { label: '₹10L', value: 1000000 },
+                      { label: preferredLanguage === 'hi' ? '₹1 लाख' : '₹1L', value: 100000 },
+                      { label: preferredLanguage === 'hi' ? '₹2.5 लाख' : '₹2.5L', value: 250000 },
+                      { label: preferredLanguage === 'hi' ? '₹5 लाख' : '₹5L', value: 500000 },
+                      { label: preferredLanguage === 'hi' ? '₹10 लाख' : '₹10L', value: 1000000 },
                     ].map((preset) => (
                       <button
                         type="button"
@@ -347,42 +339,42 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
               </div>
 
               <details className="quick-advanced">
-                <summary>Improve matches (optional) · बेहतर मिलान (ज़रूरी नहीं)</summary>
+                <summary>{preferredLanguage === 'hi' ? 'बेहतर मिलान (वैकल्पिक)' : 'Improve matches (optional)'}</summary>
                 <div className="quick-advanced__body">
                   <fieldset className="quick-extra-field">
-                    <legend>Work · काम</legend>
+                    <legend>{preferredLanguage === 'hi' ? 'काम' : 'Work'}</legend>
                     <div className="wizard-chip-grid">
                       {OCCUPATIONS.map((option) => (
                         <button
                           key={option.id} className={`wizard-chip${occupation === option.id ? ' is-selected' : ''}`}
                           type="button" aria-pressed={occupation === option.id}
                           onClick={() => setOccupation(occupation === option.id ? '' : option.id)}
-                        >{option.label}<small>{OCCUPATION_LOCAL_NAME[option.id]}</small></button>
+                        >{preferredLanguage === 'hi' ? OCCUPATION_LOCAL_NAME[option.id] : option.label}</button>
                       ))}
                     </div>
                   </fieldset>
                   <fieldset className="quick-extra-field">
-                    <legend>Gender · लिंग</legend>
+                    <legend>{preferredLanguage === 'hi' ? 'लिंग' : 'Gender'}</legend>
                     <div className="wizard-chip-grid wizard-chip-grid--three">
                       {GENDERS.map((option) => (
                         <button
                           key={option.id} className={`wizard-chip${gender === option.id ? ' is-selected' : ''}`}
                           type="button" aria-pressed={gender === option.id}
                           onClick={() => setGender(gender === option.id ? '' : option.id)}
-                        >{option.label}<small>{GENDER_LOCAL_NAME[option.id]}</small></button>
+                        >{preferredLanguage === 'hi' ? GENDER_LOCAL_NAME[option.id] : option.label}</button>
                       ))}
                     </div>
                   </fieldset>
                   <fieldset className="quick-extra-field">
-                    <legend>Scheme-specific conditions · योजना की विशेष शर्तें</legend>
-                    <p>Unknown answers stay unconfirmed and will not count as a match. · अनिश्चित जवाब को पात्रता नहीं माना जाएगा।</p>
-                    {CONDITION_QUESTIONS.filter((question) => conditionIsRelevant(question.id, stateCode, targetGroup)).map((question) => (
+                    <legend>{preferredLanguage === 'hi' ? 'योजना की विशेष शर्तें' : 'Scheme-specific conditions'}</legend>
+                    <p>{preferredLanguage === 'hi' ? 'अनिश्चित जवाब को हाँ नहीं माना जाएगा और उससे योजना का मिलान नहीं होगा।' : 'Unknown answers stay unconfirmed and will not count as a match.'}</p>
+                    {CONDITION_QUESTIONS.filter((question) => visibleConditionChecks.includes(question.id)).map((question) => (
                       <div className="condition-answer" key={question.id}>
-                        <span>{question.en}<small>{question.hi}</small></span>
-                        <div className="condition-answer__choices" role="group" aria-label={question.en}>
+                        <span>{preferredLanguage === 'hi' ? question.hi : question.en}</span>
+                        <div className="condition-answer__choices" role="group" aria-label={preferredLanguage === 'hi' ? question.hi : question.en}>
                           {([
-                            { value: true, label: 'Yes', hi: 'हाँ' },
-                            { value: false, label: 'No', hi: 'नहीं' },
+                            { value: true, label: preferredLanguage === 'hi' ? 'हाँ' : 'Yes' },
+                            { value: false, label: preferredLanguage === 'hi' ? 'नहीं' : 'No' },
                           ] as const).map((answer) => (
                             <button
                               type="button"
@@ -390,7 +382,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
                               aria-pressed={conditions[question.id] === answer.value}
                               className={`wizard-chip${conditions[question.id] === answer.value ? ' is-selected' : ''}`}
                               onClick={() => setConditions((current) => ({ ...current, [question.id]: current[question.id] === answer.value ? undefined : answer.value }))}
-                            >{answer.label}<small>{answer.hi}</small></button>
+                            >{answer.label}</button>
                           ))}
                         </div>
                       </div>
@@ -398,9 +390,9 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
                   </fieldset>
                 </div>
               </details>
-              <p className="quick-privacy">Free · No account · आपके जवाब यहीं रहते हैं</p>
+              <p className="quick-privacy">{preferredLanguage === 'hi' ? 'निःशुल्क · खाता ज़रूरी नहीं · आपके जवाब यहीं रहते हैं' : 'Free · No account · Your answers stay on this device'}</p>
               {!formValid && (age.trim() !== '' || income.trim() !== '') && (
-                <p className="field-validation" role="status">Enter age from 0–150 and income as a non-negative number.</p>
+                <p className="field-validation" role="status">{preferredLanguage === 'hi' ? 'उम्र 0–150 के बीच और आय शून्य या उससे अधिक दर्ज करें।' : 'Enter age from 0–150 and income as a non-negative number.'}</p>
               )}
             </div>
           )}
