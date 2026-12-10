@@ -221,8 +221,53 @@ test("graduate-only scheme allows a non-student for other checks", () => {
   const result = evaluateEligibility([scheme], {
     stateCode: "karnataka",
     occupation: "other",
+    conditions: { "graduate-or-diploma": true },
   });
   assert.deepEqual(result.eligible, [scheme]);
+});
+
+test("Karnataka SC post-matric requires confirmed SC status and current enrollment", () => {
+  const scheme = makeScheme({ id: "ka-sc-post-matric-scholarship", stateCode: "karnataka", targetGroup: "students" });
+  const base = { stateCode: "karnataka" as const, targetGroup: "students" as const, age: 21, annualIncomeInr: 100000 };
+  assert.deepEqual(evaluateEligibility([scheme], base).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], { ...base, conditions: { "sc-community": false, "currently-enrolled": true } }).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], { ...base, conditions: { "sc-community": true, "currently-enrolled": false } }).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], { ...base, conditions: { "sc-community": true, "currently-enrolled": true } }).eligible, [scheme]);
+});
+
+test("UP widow pension requires an explicit widow confirmation", () => {
+  const scheme = makeScheme({ id: "up-vidhwa-pension", stateCode: "up", targetGroup: "women", minAge: 18 });
+  const base = { stateCode: "up" as const, targetGroup: "women" as const, age: 30 };
+  assert.deepEqual(evaluateEligibility([scheme], base).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], { ...base, conditions: { widow: false } }).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], { ...base, conditions: { widow: true, "no-other-pension": true } }).eligible, [scheme]);
+});
+
+test("pension age route qualifies; younger applicants need confirmed widow or disability status", () => {
+  const scheme = makeScheme({ id: "dl-pension", stateCode: "delhi", targetGroup: "seniors" });
+  assert.deepEqual(evaluateEligibility([scheme], { stateCode: "delhi", age: 65 }).eligible, [scheme]);
+  assert.deepEqual(evaluateEligibility([scheme], { stateCode: "delhi", age: 40 }).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], { stateCode: "delhi", age: 40, conditions: { "has-disability": true } }).eligible, [scheme]);
+  assert.deepEqual(evaluateEligibility([scheme], { stateCode: "delhi", age: 40, conditions: { widow: true } }).eligible, [scheme]);
+});
+
+test("PM-KISAN requires farmer, Aadhaar bank-link and e-KYC confirmations", () => {
+  const scheme = makeScheme({ id: "pm-kisan", stateCode: "national", targetGroup: "farmers", requiresFarmer: true });
+  assert.deepEqual(evaluateEligibility([scheme], { stateCode: "bihar", targetGroup: "farmers", occupation: "farmer" }).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], {
+    stateCode: "bihar", targetGroup: "farmers", occupation: "farmer",
+    conditions: { "farmer-household": true, "aadhaar-linked-bank-account": true, "e-kyc-completed": true },
+  }).eligible, [scheme]);
+});
+
+test("other hard prerequisites require explicit yes answers", () => {
+  const scheme = makeScheme({ id: "pmay-gramin" });
+  const input = { stateCode: "bihar" as const };
+  assert.deepEqual(evaluateEligibility([scheme], input).eligible, []);
+  assert.deepEqual(evaluateEligibility([scheme], {
+    ...input,
+    conditions: { "rural-no-pucca-house": true, "secc-listed": true, "no-adult-income-limit": true },
+  }).eligible, [scheme]);
 });
 
 test("gender-restricted scheme excludes other genders", () => {
@@ -243,6 +288,14 @@ test("gender-restricted scheme excludes other genders", () => {
 test("validateEligibilityInput accepts a minimal valid body", () => {
   const result = validateEligibilityInput({ stateCode: "up" });
   assert.deepEqual(result, { ok: true, input: { stateCode: "up" } });
+});
+
+test("validateEligibilityInput accepts validated explicit condition answers only", () => {
+  assert.deepEqual(validateEligibilityInput({ stateCode: "up", conditions: { widow: false } }), {
+    ok: true, input: { stateCode: "up", conditions: { widow: false } },
+  });
+  assert.equal(validateEligibilityInput({ stateCode: "up", conditions: { widow: "yes" } }).ok, false);
+  assert.equal(validateEligibilityInput({ stateCode: "up", conditions: { "unknown-check": true } }).ok, false);
 });
 
 test("validateEligibilityInput rejects missing or invalid stateCode", () => {
@@ -787,6 +840,7 @@ test("Karnataka student check has a second current-student match and excludes Yu
   const result = evaluateEligibility(schemes, {
     stateCode: "karnataka", targetGroup: "students", age: 20,
     annualIncomeInr: 150000, occupation: "student",
+    conditions: { "sc-community": true, "currently-enrolled": true },
   });
   const possibleIds = result.eligible.map((scheme) => scheme.id);
   assert.ok(possibleIds.includes("central-sector-scholarship"));
@@ -798,6 +852,33 @@ test("every seeded scheme has a Hindi display name", () => {
   const db = seededDb();
   const missing = db.prepare("SELECT id FROM schemes WHERE name_hi IS NULL OR trim(name_hi) = ''").all() as unknown as Array<{ id: string }>;
   assert.deepEqual(missing, []);
+});
+
+test("Hindi detail copy is complete in both catalogue snapshots and seeded D1", () => {
+  const snapshots = ["data/schemes.json", "client/public/data/schemes.json"].map((path) =>
+    JSON.parse(readRepoFile(path)) as Array<Record<string, unknown>>,
+  );
+  assert.deepEqual(snapshots[0], snapshots[1], "public catalogue must match canonical data");
+  for (const scheme of snapshots[0]) {
+    for (const key of ["nameHi", "descriptionHi", "benefitHi", "eligibilityHi", "documentsHi", "howToApplyHi"]) {
+      const value = scheme[key];
+      assert.ok(typeof value === "string" ? value.trim() : Array.isArray(value) && value.length > 0, `${scheme.id}: missing ${key}`);
+    }
+  }
+  const db = seededDb();
+  const missing = db.prepare("SELECT id FROM schemes WHERE name_hi IS NULL OR trim(name_hi) = '' OR description_hi IS NULL OR trim(description_hi) = '' OR benefit_hi IS NULL OR trim(benefit_hi) = '' OR eligibility_hi = '[]' OR documents_hi = '[]' OR how_to_apply_hi IS NULL OR trim(how_to_apply_hi) = ''").all();
+  assert.deepEqual(missing, [], "seed must include Hindi names and full card detail for every scheme");
+  const hindiRows = db.prepare("SELECT id, name_hi, description_hi, benefit_hi, eligibility_hi, documents_hi, how_to_apply_hi FROM schemes").all() as unknown as Array<Record<string, string>>;
+  for (const row of hindiRows) {
+    for (const field of ["name_hi", "description_hi", "benefit_hi", "eligibility_hi", "documents_hi", "how_to_apply_hi"]) {
+      assert.match(row[field], /[\u0900-\u097F]/, `${row.id}: ${field} is not localized in Hindi`);
+    }
+  }
+  for (const id of ["bihar-vridhjan-pension", "pm-jay-ayushman", "pmay-gramin"]) {
+    const row = db.prepare("SELECT name_hi, description_hi, benefit_hi, eligibility_hi, documents_hi, how_to_apply_hi FROM schemes WHERE id = ?").get(id) as Record<string, string>;
+    assert.ok(row, `${id}: missing from D1`);
+    for (const [field, value] of Object.entries(row)) assert.match(value, /[\u0900-\u097F]/, `${id}: ${field} is not Hindi`);
+  }
 });
 
 test("timed-mission schemes have Hindi benefit, conditions, documents and guidance", () => {

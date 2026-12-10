@@ -1,4 +1,5 @@
 import { normalizeStateCode, stateLabel } from '../data/catalog';
+import { missingEligibilityChecks } from '../../../shared/eligibilityConditions';
 import { matchesQuery, normalizeText } from './schemeText';
 import type {
   EligibilityInput,
@@ -119,6 +120,9 @@ function evaluateEligibilityLocally(schemes: Scheme[], input: EligibilityInput):
     }
     if (scheme.gender !== null && input.gender !== undefined && scheme.gender !== input.gender) {
       reasons.push(`Only for ${scheme.gender} applicants`);
+    }
+    for (const check of missingEligibilityChecks(scheme, input.conditions, input.age)) {
+      reasons.push(`Must confirm: ${check.replaceAll('-', ' ')}`);
     }
 
     if (reasons.length === 0) eligible.push(scheme);

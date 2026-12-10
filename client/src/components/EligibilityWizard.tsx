@@ -23,6 +23,7 @@ import type {
   EligibilityLaunch,
   EligibilityResult,
   Gender,
+  EligibilityCheck,
   Occupation,
   Scheme,
   StateCode,
@@ -55,6 +56,37 @@ const GENDERS: { id: Gender; label: string }[] = [
 
 const EMPTY_RESULT: EligibilityResult = { eligible: [], ineligible: [] };
 
+const CONDITION_QUESTIONS: Array<{ id: EligibilityCheck; en: string; hi: string }> = [
+  { id: 'sc-community', en: 'I belong to a Scheduled Caste (SC) community', hi: 'मैं अनुसूचित जाति (SC) समुदाय से हूँ' },
+  { id: 'currently-enrolled', en: 'I am currently enrolled in the required course', hi: 'मैं आवश्यक पाठ्यक्रम में अभी नामांकित हूँ' },
+  { id: 'widow', en: 'I am widowed', hi: 'मैं विधवा हूँ' },
+  { id: 'has-disability', en: 'I have a disability', hi: 'मैं दिव्यांग हूँ' },
+  { id: 'no-other-pension', en: 'I do not receive another government pension', hi: 'मुझे अन्य सरकारी पेंशन नहीं मिलती' },
+  { id: 'secc-listed', en: 'My household meets the applicable SECC listing criteria', hi: 'मेरा परिवार लागू SECC सूची के मानदंडों में आता है' },
+  { id: 'rural-no-pucca-house', en: 'I live in a rural household without a pucca house', hi: 'मैं ऐसे ग्रामीण परिवार में रहता/रहती हूँ जिसके पास पक्का घर नहीं है' },
+  { id: 'no-adult-income-limit', en: 'No adult in my household exceeds the scheme income limit', hi: 'मेरे परिवार का कोई वयस्क योजना की आय सीमा से अधिक नहीं कमाता' },
+  { id: 'farmer-household', en: 'I belong to an eligible farmer household', hi: 'मैं पात्र किसान परिवार से हूँ' },
+  { id: 'aadhaar-linked-bank-account', en: 'I have an Aadhaar-linked bank account', hi: 'मेरा बैंक खाता आधार से जुड़ा है' },
+  { id: 'e-kyc-completed', en: 'I have completed Aadhaar e-KYC', hi: 'मैंने आधार ई-केवाईसी पूरी कर ली है' },
+  { id: 'no-existing-lpg', en: 'My household has no LPG connection', hi: 'मेरे परिवार में एलपीजी कनेक्शन नहीं है' },
+  { id: 'female-applicant', en: 'I am a woman applicant', hi: 'मैं महिला आवेदक हूँ' },
+  { id: 'pregnant-or-lactating', en: 'I am pregnant or breastfeeding', hi: 'मैं गर्भवती हूँ या शिशु को स्तनपान करा रही हूँ' },
+  { id: 'first-living-child', en: 'This is my first living child', hi: 'यह मेरी पहली जीवित संतान है' },
+  { id: 'not-regular-government-employee', en: 'I am not in regular government employment', hi: 'मैं नियमित सरकारी सेवा में नहीं हूँ' },
+  { id: 'graduate-or-diploma', en: 'I have completed a graduate or diploma course', hi: 'मैंने स्नातक या डिप्लोमा पाठ्यक्रम पूरा किया है' },
+];
+
+function conditionIsRelevant(id: EligibilityCheck, state: StateCode | '', group: TargetGroup | ''): boolean {
+  if (id === 'sc-community' || id === 'currently-enrolled' || id === 'graduate-or-diploma') return state === 'karnataka' && group === 'students';
+  if (id === 'secc-listed' || id === 'rural-no-pucca-house' || id === 'no-adult-income-limit') return group === 'families';
+  if (id === 'farmer-household' || id === 'aadhaar-linked-bank-account' || id === 'e-kyc-completed') return group === 'farmers';
+  if (id === 'no-existing-lpg' || id === 'female-applicant' || id === 'pregnant-or-lactating' || id === 'first-living-child' || id === 'not-regular-government-employee') return group === 'women';
+  if (id === 'has-disability') return ['delhi', 'jammu-and-kashmir', 'tripura'].includes(state) && (group === 'seniors' || group === 'women');
+  if (id === 'widow') return (state === 'up' && group === 'women') || (['delhi', 'jammu-and-kashmir', 'tripura'].includes(state) && (group === 'seniors' || group === 'women'));
+  if (id === 'no-other-pension') return (state === 'up' && group === 'women') || (group === 'seniors' && ['bihar', 'punjab', 'sikkim'].includes(state));
+  return false;
+}
+
 export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardProps) {
   const [step, setStep] = useState<Step>(1);
   const [stateCode, setStateCode] = useState<StateCode | ''>('');
@@ -63,6 +95,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
   const [income, setIncome] = useState('');
   const [occupation, setOccupation] = useState<Occupation | ''>('');
   const [gender, setGender] = useState<Gender | ''>('');
+  const [conditions, setConditions] = useState<Partial<Record<EligibilityCheck, boolean>>>({});
   const [result, setResult] = useState<EligibilityResult>(EMPTY_RESULT);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -90,6 +123,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
     setIncome('');
     setOccupation('');
     setGender('');
+    setConditions({});
     setResult(EMPTY_RESULT);
     setError('');
     setLoading(false);
@@ -169,6 +203,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
     };
     if (occupation) input.occupation = occupation;
     if (gender) input.gender = gender;
+    input.conditions = conditions;
 
     setStep(3);
     setLoading(true);
@@ -227,7 +262,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
           <div className="wizard-title-block">
             <p className="wizard-kicker">About 10 seconds · लगभग 10 सेकंड</p>
             <h2 id="wizard-title">
-              {step === 1 ? 'Find schemes for me' : loading ? 'Finding your matches…' : error ? 'Check unavailable' : 'Your possible matches'}
+              {step === 1 ? 'Find schemes for me' : loading ? 'Finding your matches…' : error ? (preferredLanguage === 'hi' ? 'जाँच उपलब्ध नहीं है' : 'Check unavailable') : preferredLanguage === 'hi' ? 'आपके लिए संभावित योजनाएँ' : 'Your possible matches'}
             </h2>
           </div>
           <div className="wizard-header-actions">
@@ -338,6 +373,29 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
                       ))}
                     </div>
                   </fieldset>
+                  <fieldset className="quick-extra-field">
+                    <legend>Scheme-specific conditions · योजना की विशेष शर्तें</legend>
+                    <p>Unknown answers stay unconfirmed and will not count as a match. · अनिश्चित जवाब को पात्रता नहीं माना जाएगा।</p>
+                    {CONDITION_QUESTIONS.filter((question) => conditionIsRelevant(question.id, stateCode, targetGroup)).map((question) => (
+                      <div className="condition-answer" key={question.id}>
+                        <span>{question.en}<small>{question.hi}</small></span>
+                        <div className="condition-answer__choices" role="group" aria-label={question.en}>
+                          {([
+                            { value: true, label: 'Yes', hi: 'हाँ' },
+                            { value: false, label: 'No', hi: 'नहीं' },
+                          ] as const).map((answer) => (
+                            <button
+                              type="button"
+                              key={String(answer.value)}
+                              aria-pressed={conditions[question.id] === answer.value}
+                              className={`wizard-chip${conditions[question.id] === answer.value ? ' is-selected' : ''}`}
+                              onClick={() => setConditions((current) => ({ ...current, [question.id]: current[question.id] === answer.value ? undefined : answer.value }))}
+                            >{answer.label}<small>{answer.hi}</small></button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </fieldset>
                 </div>
               </details>
               <p className="quick-privacy">Free · No account · आपके जवाब यहीं रहते हैं</p>
@@ -424,7 +482,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
                       </summary>
                       <ul className="ineligible-reason-list">
                         {result.ineligible.slice(0, 8).map(({ scheme, reasons }) => (
-                          <li key={scheme.id}><strong>{preferredLanguage === 'hi' ? scheme.nameHi || scheme.name : scheme.name}</strong> — {reasons[0]}</li>
+                          <li key={scheme.id}><strong>{preferredLanguage === 'hi' ? scheme.nameHi || scheme.name : scheme.name}</strong> — {preferredLanguage === 'hi' ? 'योजना की आवश्यक पात्रता शर्त पूरी नहीं हुई या उसकी पुष्टि नहीं की गई।' : reasons[0]}</li>
                         ))}
                       </ul>
                     </details>
@@ -444,7 +502,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
                       <summary>{preferredLanguage === 'hi' ? 'देखें, क्यों नहीं मिलीं' : 'See why schemes did not match'}</summary>
                       <ul className="ineligible-reason-list">
                         {result.ineligible.slice(0, 8).map(({ scheme, reasons }) => (
-                          <li key={scheme.id}><strong>{preferredLanguage === 'hi' ? scheme.nameHi || scheme.name : scheme.name}</strong> — {reasons[0]}</li>
+                          <li key={scheme.id}><strong>{preferredLanguage === 'hi' ? scheme.nameHi || scheme.name : scheme.name}</strong> — {preferredLanguage === 'hi' ? 'योजना की आवश्यक पात्रता शर्त पूरी नहीं हुई या उसकी पुष्टि नहीं की गई।' : reasons[0]}</li>
                         ))}
                       </ul>
                     </details>

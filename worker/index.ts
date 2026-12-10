@@ -13,7 +13,9 @@
  * List endpoints return bare JSON arrays. Errors return
  * `{ "error": "..." }` with a 4xx/5xx status.
  */
+import { missingEligibilityChecks } from "../shared/eligibilityConditions.ts";
 import {
+  ELIGIBILITY_CHECKS,
   STATE_CODES,
   STATE_KIND,
   STATE_NAMES,
@@ -400,6 +402,10 @@ export function evaluateEligibility(
       reasons.push(`Only for ${scheme.gender} applicants`);
     }
 
+    for (const check of missingEligibilityChecks(scheme, input.conditions, input.age)) {
+      reasons.push(`Must confirm: ${check.replaceAll("-", " ")}`);
+    }
+
     if (reasons.length === 0) {
       eligible.push(scheme);
     } else {
@@ -491,6 +497,19 @@ export function validateEligibilityInput(
       };
     }
     input.gender = data.gender as Gender;
+  }
+
+  if (data.conditions !== undefined) {
+    if (typeof data.conditions !== "object" || data.conditions === null || Array.isArray(data.conditions)) {
+      return { ok: false, error: "conditions must be an object of named yes/no answers." };
+    }
+    const conditions = data.conditions as Record<string, unknown>;
+    for (const [check, answer] of Object.entries(conditions)) {
+      if (!(ELIGIBILITY_CHECKS as readonly string[]).includes(check) || typeof answer !== "boolean") {
+        return { ok: false, error: "conditions must contain only supported checks with boolean answers." };
+      }
+    }
+    input.conditions = conditions as EligibilityInput["conditions"];
   }
 
   return { ok: true, input };

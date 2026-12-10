@@ -312,6 +312,28 @@ export function isLinkStatus(value: unknown): value is LinkStatus {
  * scheme has no such restriction. `gender` is `null` when the scheme
  * is open to all genders.
  */
+export const ELIGIBILITY_CHECKS = [
+  "sc-community",
+  "currently-enrolled",
+  "graduate-or-diploma",
+  "widow",
+  "has-disability",
+  "widow-or-disability",
+  "no-other-pension",
+  "aadhaar-linked-bank-account",
+  "no-existing-lpg",
+  "secc-listed",
+  "rural-no-pucca-house",
+  "no-adult-income-limit",
+  "e-kyc-completed",
+  "farmer-household",
+  "female-applicant",
+  "pregnant-or-lactating",
+  "first-living-child",
+  "not-regular-government-employee",
+] as const;
+export type EligibilityCheck = (typeof ELIGIBILITY_CHECKS)[number];
+
 export interface Scheme {
   /** Stable slug identifier, e.g. `"pm-kisan"`. */
   id: string;
@@ -418,6 +440,8 @@ export interface EligibilityInput {
   annualIncomeInr?: number;
   occupation?: Occupation;
   gender?: Gender;
+  /** Explicit yes/no answers; omitted means unknown and cannot qualify a required condition. */
+  conditions?: Partial<Record<EligibilityCheck, boolean>>;
 }
 
 /** Result of the eligibility checker. */
