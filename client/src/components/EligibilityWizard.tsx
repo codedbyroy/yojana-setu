@@ -18,7 +18,8 @@ import {
 import { STATES, TARGET_GROUPS, stateLabel } from '../data/catalog';
 import { GENDER_LOCAL_NAME, GROUP_LOCAL_NAME, OCCUPATION_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
 import { CHECK_UNAVAILABLE_MESSAGE, postEligibility } from '../lib/api';
-import { applyAction, hindiSummary } from '../lib/schemeText';
+import { applyAction, browserPreferredLanguage, hindiSummary, preferredCopy } from '../lib/schemeText';
+import type { PreferredLanguage } from '../lib/schemeText';
 import type {
   EligibilityInput,
   EligibilityLaunch,
@@ -68,6 +69,14 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
   const [result, setResult] = useState<EligibilityResult>(EMPTY_RESULT);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [preferredLanguage, setPreferredLanguage] = useState<PreferredLanguage>(() => {
+    try {
+      const saved = window.localStorage.getItem('yojana-preferred-language');
+      return saved === 'hi' || saved === 'en' ? saved : browserPreferredLanguage(navigator.language);
+    } catch {
+      return browserPreferredLanguage(typeof navigator === 'undefined' ? undefined : navigator.language);
+    }
+  });
   const requestController = useRef<AbortController | null>(null);
   const modalRef = useRef<HTMLElement>(null);
 
@@ -421,6 +430,20 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
                 </div>
               ) : hasResults ? (
                 <>
+                  <label className="preferred-language">
+                    <span>Preferred language <small lang="hi">पसंदीदा भाषा</small></span>
+                    <select
+                      value={preferredLanguage}
+                      onChange={(event) => {
+                        const language = event.target.value as PreferredLanguage;
+                        setPreferredLanguage(language);
+                        try { window.localStorage.setItem('yojana-preferred-language', language); } catch { /* Keep the in-session choice if storage is unavailable. */ }
+                      }}
+                    >
+                      <option value="en">English</option>
+                      <option value="hi">हिन्दी</option>
+                    </select>
+                  </label>
                   <p className="matches-intro">
                     <BadgeCheck size={26} aria-hidden="true" />
                     <span>
@@ -439,7 +462,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
                     <section className="eligibility-result-section" aria-labelledby="eligible-title">
                       <h3 id="eligible-title">Possible matches</h3>
                       <div className="match-list">
-                        {result.eligible.map((match) => <MatchCard match={match} key={match.id} />)}
+                        {result.eligible.map((match) => <MatchCard match={match} preferredLanguage={preferredLanguage} key={match.id} />)}
                       </div>
                     </section>
                   )}
@@ -514,11 +537,14 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
   );
 }
 
-function MatchCard({ match }: { match: Scheme }) {
+function MatchCard({ match, preferredLanguage }: { match: Scheme; preferredLanguage: PreferredLanguage }) {
   const Icon = groupIcon(match.targetGroup);
   const action = applyAction(match);
   const conditions = match.eligibility;
   const hindi = hindiSummary(GROUP_LOCAL_NAME[match.targetGroup], STATE_LOCAL_NAME[match.stateCode] ?? '');
+  const englishMeta = [TARGET_GROUPS.find((group) => group.id === match.targetGroup)?.label, stateLabel(match.stateCode)].filter(Boolean).join(' · ');
+  const nameCopy = preferredCopy(preferredLanguage, match.name, match.nameHi);
+  const benefitCopy = preferredCopy(preferredLanguage, match.benefit, match.benefitHi);
 
   return (
     <article className="match-card">
@@ -527,13 +553,20 @@ function MatchCard({ match }: { match: Scheme }) {
         <span className="match-card__status"><Check size={16} />
           <span><span lang="hi">संभावित योजना</span><small lang="en">Possible match</small></span>
         </span>
-        <h3 lang={match.nameHi ? 'hi' : 'en'}>{match.nameHi || match.name}</h3>
-        <p className={match.benefitHi ? 'match-card__benefit-hi' : 'match-card__benefit'} lang={match.benefitHi ? 'hi' : 'en'}>
-          {match.benefitHi || match.benefit}
+        <h3 lang={nameCopy.lang}>{nameCopy.text}</h3>
+        <p className={`match-card__benefit${benefitCopy.lang === 'hi' ? '-hi' : ''}`} lang={benefitCopy.lang}>
+          {benefitCopy.text}
+          {benefitCopy.fallback && (
+            <small className="match-card__fallback">
+              <span lang="en">Hindi benefit unavailable</span> · <span lang="hi">हिन्दी लाभ उपलब्ध नहीं</span>
+            </small>
+          )}
         </p>
         <p className="match-card__meta">
           <MapPin size={18} aria-hidden="true" />
-          <span className="match-card__hindi-inline" lang="hi">{hindi}</span>
+          <span className="match-card__hindi-inline" lang={preferredLanguage === 'hi' ? 'hi' : 'en'}>
+            {preferredLanguage === 'hi' ? hindi : englishMeta}
+          </span>
         </p>
 
         <details className="match-card__details">
@@ -543,9 +576,9 @@ function MatchCard({ match }: { match: Scheme }) {
           </summary>
           <div className="match-card__details-body">
             <div className="match-card__alternate" lang="en">
-              <strong>English title and benefit</strong>
+              <strong>English title{match.benefit !== benefitCopy.text ? ' and benefit' : ''}</strong>
               <p>{match.name}</p>
-              <p>{match.benefit}</p>
+              {match.benefit !== benefitCopy.text && <p>{match.benefit}</p>}
             </div>
             {match.description && (
               <p className="match-card__description">

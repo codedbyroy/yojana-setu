@@ -139,6 +139,30 @@ export function matchesQuery(normalizedHaystack: string, query: string): boolean
   return terms.some((term) => normalizedHaystack.includes(term));
 }
 
+export type PreferredLanguage = 'en' | 'hi';
+
+export interface PreferredCopy {
+  text: string;
+  lang: PreferredLanguage;
+  fallback: boolean;
+}
+
+/** Choose copy for the user's language and expose when Hindi falls back to English. */
+export function preferredCopy(
+  preferredLanguage: PreferredLanguage,
+  english: string,
+  hindi?: string | null,
+): PreferredCopy {
+  if (preferredLanguage === 'hi' && hindi?.trim()) {
+    return { text: hindi, lang: 'hi', fallback: false };
+  }
+  return { text: english, lang: 'en', fallback: preferredLanguage === 'hi' };
+}
+
+export function browserPreferredLanguage(language: string | undefined): PreferredLanguage {
+  return language?.toLowerCase().startsWith('hi') ? 'hi' : 'en';
+}
+
 /** Compact Hindi metadata for a card; benefit stays in the dedicated benefit line. */
 export function hindiSummary(groupName: string, stateName: string): string {
   return [groupName, stateName].filter(Boolean).join(' · ');

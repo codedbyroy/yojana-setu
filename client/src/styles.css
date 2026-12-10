@@ -594,6 +594,11 @@ button { color: inherit; cursor: pointer; }
 .match-card__meta .match-card__hindi-inline { flex: 1 1 100%; min-width: 0; margin-left: 1.4rem; overflow-wrap: normal; word-break: normal; }
 .match-card__link { align-self: center; }
 .match-card__external { align-self: center; font-size: 1rem; font-weight: 700; color: var(--green-dark); text-decoration: underline; }
+.preferred-language { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.55rem 0.7rem; border: 2px solid var(--line-soft); border-radius: 12px; background: var(--white); font-weight: 700; }
+.preferred-language > span { display: flex; flex-direction: column; line-height: 1.25; }
+.preferred-language small { color: var(--muted); font-size: 0.88rem; }
+.preferred-language select { min-height: 2.75rem; max-width: 50%; padding: 0.3rem 0.55rem; border: 2px solid var(--line); border-radius: 8px; background: var(--white); color: var(--ink); font: inherit; }
+.match-card__fallback { display: block; margin-top: 0.15rem; font-size: 0.83rem; line-height: 1.2; font-weight: 600; color: var(--muted); }
 .ineligible-card__reasons { margin: 0.2rem 0 0; padding-left: 1.2rem; font-size: 1.05rem; color: var(--ink-soft); }
 .ineligible-card__reasons li { margin-bottom: 0.25rem; }
 .no-matches { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; padding: 2rem 1rem; text-align: center; }
@@ -658,6 +663,25 @@ button { color: inherit; cursor: pointer; }
 
   .state-select { flex-basis: 100%; }
   .feed-bottom-note, .closing-card { flex-direction: column; align-items: stretch; }
+  .match-list { gap: 0.55rem; }
+  .match-card { gap: 0.35rem 0.6rem; padding: 0.65rem 0.75rem; border-width: 2px; }
+  .match-card__main { flex-basis: 100%; gap: 0.16rem; }
+  .match-card__icon { display: none; }
+  .match-card__status { padding: 0.12rem 0.5rem; font-size: 0.82rem; }
+  .match-card__status svg { width: 13px; height: 13px; }
+  .match-card__status > span { flex-direction: row; align-items: baseline; gap: 0.3rem; }
+  .match-card__status small { font-size: 0.75rem; }
+  .match-card h3 { margin: 0.05rem 0; font-size: 1.08rem; line-height: 1.25; }
+  .match-card__benefit, .match-card__benefit-hi { margin: 0; font-size: 0.96rem; line-height: 1.35; }
+  .match-card__meta { gap: 0.15rem 0.3rem; font-size: 0.86rem; line-height: 1.25; }
+  .match-card__meta > svg { width: 15px; height: 15px; }
+  .match-card__details { margin-top: 0; }
+  .match-card__details > summary { min-height: 2.2rem; padding: 0.25rem 0; font-size: 0.88rem; line-height: 1.25; }
+  .match-card__details > summary small { font-size: 0.78rem; }
+  .match-card__link { min-height: 2.5rem; padding: 0.35rem 0.6rem; font-size: 0.9rem; }
+  .match-card__link small { font-size: 0.72rem; }
+  .preferred-language { padding: 0.4rem 0.55rem; font-size: 0.9rem; }
+  .preferred-language select { min-height: 2.4rem; font-size: 0.9rem; }
 
   /* Keep long primary labels readable at 320px and 22px root text. Stack the actions so
      the main CTA gets the full modal width rather than wrapping one character at a time. */

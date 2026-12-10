@@ -568,7 +568,8 @@
     "requiresFarmer": true,
     "gender": null,
     "createdAt": "2026-02-01 09:00:00",
-    "updatedAt": "2026-10-20 09:00:00"
+    "updatedAt": "2026-10-20 09:00:00",
+    "benefitHi": "दुर्घटना में मृत्यु पर ₹5 लाख; दिव्यांगता की स्थिति में गंभीरता के अनुसार सहायता।"
   },
   {
     "id": "mp-ladli-behna",
@@ -1096,7 +1097,8 @@
     "requiresFarmer": false,
     "gender": null,
     "createdAt": "2026-01-06 09:00:00",
-    "updatedAt": "2026-09-15 09:00:00"
+    "updatedAt": "2026-09-15 09:00:00",
+    "benefitHi": "ज़रूरत के आकलन के अनुसार चलने की छड़ी, श्रवण यंत्र और चश्मे जैसे सहायक उपकरण मुफ़्त।"
   },
   {
     "id": "sukanya-samriddhi-yojana",

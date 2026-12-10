@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { degradedNotice, partialNotice } from '../client/src/lib/feedNotice.ts';
+import { preferredCopy } from '../client/src/lib/schemeText.ts';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -91,6 +92,28 @@ test('eligibility catalogues include the translated mission schemes and Karnatak
   assert.equal(byId.get('ka-sc-post-matric-scholarship')?.maxAnnualIncomeInr, 250000);
 });
 
+test('Hindi card copy clearly falls back to English when a Hindi benefit is missing', () => {
+  const scheme = { name: 'English scheme name', nameHi: 'हिन्दी योजना', benefit: 'English benefit', benefitHi: '' };
+  const name = preferredCopy('hi', scheme.name, scheme.nameHi);
+  const benefit = preferredCopy('hi', scheme.benefit, scheme.benefitHi);
+  assert.equal(name.text, 'हिन्दी योजना');
+  assert.equal(name.lang, 'hi');
+  assert.equal(benefit.text, 'English benefit');
+  assert.equal(benefit.lang, 'en');
+  assert.equal(benefit.fallback, true);
+  assert.match(wizard, /Hindi benefit unavailable/);
+  assert.match(wizard, /हिन्दी लाभ उपलब्ध नहीं/);
+  assert.match(wizard, /match\.benefit !== benefitCopy\.text/);
+});
+
+test('UP farmer accident and Rashtriya Vayoshri benefits have Hindi copy in each shipped catalogue', () => {
+  const ids = ['up-kisan-durghatna', 'rashtriya-vayoshri-yojana'];
+  for (const file of ['data/schemes.json', 'client/public/data/schemes.json']) {
+    const records = new Map(JSON.parse(read(file)).map((scheme) => [scheme.id, scheme]));
+    for (const id of ids) assert.match(records.get(id)?.benefitHi ?? '', /[\u0900-\u097F]/, `${id} must have Hindi benefit in ${file}`);
+  }
+});
+
 test('eligibility results disclose bilingual details progressively', () => {
   assert.match(wizard, /Check these before you apply/);
   assert.match(wizard, /match\.eligibility/);
@@ -109,12 +132,18 @@ test('mobile result metadata wraps by word and details can be disclosed on deman
   assert.match(css, /\.match-card__meta \{[^}]*flex-wrap:\s*wrap/s);
   assert.match(css, /\.match-card__hindi-inline[^}]*overflow-wrap:\s*normal;[^}]*word-break:\s*normal;/s);
   assert.match(css, /\.match-card__details > summary \{[^}]*min-height:/s);
+  const compactPhoneRules = css.slice(css.indexOf('@media (max-width: 520px)'), css.indexOf('@media (max-width: 380px)'));
+  assert.match(compactPhoneRules, /\.match-card \{[^}]*padding: 0\.65rem 0\.75rem/);
+  assert.match(compactPhoneRules, /\.match-card__icon \{ display: none; \}/);
+  assert.match(compactPhoneRules, /\.match-card__main \{ flex-basis: 100%; gap: 0\.16rem; \}/);
+  assert.match(wizard, /Preferred language/);
   const matchCard = wizard.slice(wizard.indexOf('function MatchCard'), wizard.indexOf('function IneligibleCard'));
   const compactCard = matchCard.slice(0, matchCard.indexOf('<details className="match-card__details">'));
-  assert.match(compactCard, /<h3 lang=\{match\.nameHi \? 'hi' : 'en'\}>\{match\.nameHi \|\| match\.name\}<\/h3>/);
-  assert.match(compactCard, /match\.benefitHi \|\| match\.benefit/);
+  assert.match(compactCard, /<h3 lang=\{nameCopy\.lang\}>\{nameCopy\.text\}<\/h3>/);
+  assert.match(compactCard, /\{benefitCopy\.text\}/);
+  assert.match(compactCard, /benefitCopy\.fallback && \([\s\S]*?<small className="match-card__fallback">/);
   assert.doesNotMatch(compactCard, />\s*\{match\.benefit\}\s*<\/p>/, 'English benefit should not be repeated in the compact scan');
-  assert.match(matchCard, /<div className="match-card__alternate" lang="en">[\s\S]*?\{match\.name\}[\s\S]*?\{match\.benefit\}/);
+  assert.match(matchCard, /<div className="match-card__alternate" lang="en">[\s\S]*?\{match\.name\}[\s\S]*?match\.benefit !== benefitCopy\.text && <p>\{match\.benefit\}<\/p>/);
 });
 
 test('scheme cards describe the destination honestly and show instructions', () => {
