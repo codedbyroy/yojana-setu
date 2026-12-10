@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowLeft,
   ArrowRight,
   BadgeCheck,
   Check,
@@ -10,15 +9,14 @@ import {
   Heart,
   Leaf,
   LoaderCircle,
-  MapPin,
   RotateCcw,
   Users,
   X,
 } from 'lucide-react';
 import { STATES, TARGET_GROUPS, stateLabel } from '../data/catalog';
 import { GENDER_LOCAL_NAME, GROUP_LOCAL_NAME, OCCUPATION_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
-import { CHECK_UNAVAILABLE_MESSAGE, postEligibility } from '../lib/api';
-import { applyAction, browserPreferredLanguage, hindiSummary, preferredCopy } from '../lib/schemeText';
+import { CHECK_UNAVAILABLE_MESSAGE, checkEligibilityLocally, postEligibility } from '../lib/api';
+import { applyAction, browserPreferredLanguage, preferredCopy } from '../lib/schemeText';
 import type { PreferredLanguage } from '../lib/schemeText';
 import type {
   EligibilityInput,
@@ -37,7 +35,7 @@ interface EligibilityWizardProps {
   onClose: () => void;
 }
 
-type Step = 1 | 2 | 3;
+type Step = 1 | 3;
 
 const OCCUPATIONS: { id: Occupation; label: string }[] = [
   { id: 'farmer', label: 'Farmer' },
@@ -60,7 +58,6 @@ const EMPTY_RESULT: EligibilityResult = { eligible: [], ineligible: [] };
 export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardProps) {
   const [step, setStep] = useState<Step>(1);
   const [stateCode, setStateCode] = useState<StateCode | ''>('');
-  const [stateQuery, setStateQuery] = useState('');
   const [targetGroup, setTargetGroup] = useState<TargetGroup | ''>('');
   const [age, setAge] = useState('');
   const [income, setIncome] = useState('');
@@ -104,12 +101,11 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
     const previousOverflow = document.body.style.overflow;
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const modal = modalRef.current;
-    const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
     document.body.style.overflow = 'hidden';
 
-    // Move focus into the dialog as soon as it is mounted. The close button is first in
-    // DOM order and has an accessible name, so keyboard and screen-reader users start in
-    // a predictable place without skipping the questions.
+    // Move focus into the dialog as soon as it is mounted. The close button has an
+    // accessible name, so keyboard and screen-reader users start in a predictable place.
     modal?.querySelector<HTMLElement>('.wizard-close')?.focus();
 
     const getFocusable = () => Array.from(modal?.querySelectorAll<HTMLElement>(focusableSelector) ?? [])
@@ -151,32 +147,17 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
     };
   }, [open, onClose]);
 
-  const visibleStates = useMemo(() => {
-    const needle = stateQuery.trim().toLowerCase();
-    if (!needle) return STATES;
-    return STATES.filter((state) => {
-      const hindi = STATE_LOCAL_NAME[state.id] ?? '';
-      return (
-        state.name.toLowerCase().includes(needle) ||
-        state.abbreviation.toLowerCase().includes(needle) ||
-        state.id.includes(needle) ||
-        hindi.includes(stateQuery.trim())
-      );
-    });
-  }, [stateQuery]);
-
   if (!open) return null;
 
   const ageNumber = Number(age);
   const incomeNumber = Number(income);
-  const stepOneValid = Boolean(stateCode && targetGroup);
-  const stepTwoValid = age.trim() !== '' && Number.isInteger(ageNumber) && ageNumber >= 0 && ageNumber <= 150
+  const formValid = Boolean(stateCode && targetGroup)
+    && age.trim() !== '' && Number.isInteger(ageNumber) && ageNumber >= 0 && ageNumber <= 150
     && income.trim() !== '' && Number.isFinite(incomeNumber) && incomeNumber >= 0;
-  const stateName = stateCode ? stateLabel(stateCode) : '';
-  const hasResults = result.eligible.length > 0 || result.ineligible.length > 0;
+  const hasResults = result.eligible.length > 0;
 
   async function findMatches() {
-    if (!stateCode || !targetGroup || !stepTwoValid) return;
+    if (!stateCode || !targetGroup || !formValid) return;
     requestController.current?.abort();
     const controller = new AbortController();
     requestController.current = controller;
@@ -193,12 +174,30 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
     setLoading(true);
     setError('');
     setResult(EMPTY_RESULT);
+    let localResultReady = false;
+    let apiResultReady = false;
+    const localCheck = checkEligibilityLocally(input)
+      .then((response) => {
+        localResultReady = true;
+        if (!controller.signal.aborted && !apiResultReady) {
+          setResult(response);
+          setLoading(false);
+        }
+      })
+      .catch(() => undefined);
+
     try {
+      // The warmed local catalogue paints matches immediately; the live result replaces it
+      // when available, so slow mobile networks do not hold the screen behind a spinner.
       const response = await postEligibility(input, controller.signal);
-      if (!controller.signal.aborted) setResult(response);
-    } catch (requestError) {
+      apiResultReady = true;
       if (!controller.signal.aborted) {
-        // Never surface a raw HTTP/technical message to the person filling this in.
+        setResult(response);
+        setError('');
+      }
+    } catch (requestError) {
+      await localCheck;
+      if (!controller.signal.aborted && !localResultReady) {
         console.warn('Eligibility check failed.', requestError);
         setError(CHECK_UNAVAILABLE_MESSAGE);
       }
@@ -208,195 +207,142 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
   }
 
   function backToAnswers() {
-    setStep(2);
+    requestController.current?.abort();
+    requestController.current = null;
+    setStep(1);
     setError('');
+    setLoading(false);
+    setResult(EMPTY_RESULT);
   }
 
+  function chooseLanguage(language: PreferredLanguage) {
+    setPreferredLanguage(language);
+    try { window.localStorage.setItem('yojana-preferred-language', language); } catch { /* Keep the in-session choice if storage is unavailable. */ }
+  }
 
   return (
     <div className="wizard-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <section className="wizard-modal" ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="wizard-title">
-        <div className="wizard-modal__header">
-          <div>
-            <p className="wizard-kicker">Step {step} of 3</p>
+        <div className="wizard-modal__header wizard-modal__header--quick">
+          <div className="wizard-title-block">
+            <p className="wizard-kicker">About 10 seconds · लगभग 10 सेकंड</p>
             <h2 id="wizard-title">
-              {step === 1 && 'Where do you live?'}
-              {step === 2 && 'A few details'}
-              {step === 3 && (loading ? 'Checking…' : error ? 'Something went wrong' : 'Your schemes')}
+              {step === 1 ? 'Find schemes for me' : loading ? 'Finding your matches…' : error ? 'Check unavailable' : 'Your possible matches'}
             </h2>
-            <p className="wizard-hindi">
-              {step === 1 && 'आप कहाँ रहते हैं?'}
-              {step === 2 && 'कुछ जानकारी'}
-              {step === 3 && (loading ? 'जाँच हो रही है…' : 'आपकी योजनाएँ')}
-            </p>
           </div>
-          <button className="wizard-close" type="button" onClick={onClose} aria-label="Close">
-            <X size={28} aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="wizard-progress" aria-hidden="true">
-          {[1, 2, 3].map((number) => (
-            <span
-              key={number}
-              className={`wizard-progress__dot${step >= number ? ' is-active' : ''}${step > number ? ' is-complete' : ''}`}
-            >
-              {step > number ? <Check size={18} /> : number}
-            </span>
-          ))}
+          <div className="wizard-header-actions">
+            <div className="language-toggle" role="group" aria-label="Preferred language / पसंदीदा भाषा">
+              <button type="button" aria-pressed={preferredLanguage === 'en'} onClick={() => chooseLanguage('en')}>EN</button>
+              <button type="button" aria-pressed={preferredLanguage === 'hi'} onClick={() => chooseLanguage('hi')}>हिन्दी</button>
+            </div>
+            <button className="wizard-close" type="button" onClick={onClose} aria-label="Close">
+              <X size={24} aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
         <div className="wizard-body">
           {step === 1 && (
-            <div className="wizard-step">
-              <fieldset className="wizard-question">
-                <legend>1. Choose your state<small>अपना राज्य चुनें</small></legend>
-                <label className="wizard-state-search">
-                  <span className="sr-only">Search for your state or union territory</span>
-                  <input
-                    type="search"
-                    value={stateQuery}
-                    onChange={(event) => setStateQuery(event.target.value)}
-                    placeholder="Type your state or UT · अपना राज्य लिखें"
-                  />
-                </label>
-                <div className="wizard-state-grid wizard-state-grid--scroll">
-                  <button
-                    className={`wizard-state-option${stateCode === 'national' ? ' is-selected' : ''}`}
-                    type="button"
-                    onClick={() => setStateCode('national')}
-                    aria-pressed={stateCode === 'national'}
-                  >
-                    <span className="wizard-state-option__initials">IN</span>
-                    <span className="wizard-state-option__name">All India<small>पूरा भारत</small></span>
-                    {stateCode === 'national' && <span className="wizard-option-check"><Check size={20} /></span>}
-                  </button>
-                  {visibleStates.map((option) => (
-                    <button
-                      className={`wizard-state-option${stateCode === option.id ? ' is-selected' : ''}`}
-                      type="button"
-                      key={option.id}
-                      onClick={() => setStateCode(option.id)}
-                      aria-pressed={stateCode === option.id}
-                    >
-                      <span className="wizard-state-option__initials">{option.abbreviation}</span>
-                      <span className="wizard-state-option__name">
-                        {option.name}
-                        <small>{STATE_LOCAL_NAME[option.id]}</small>
-                      </span>
-                      {stateCode === option.id && <span className="wizard-option-check"><Check size={20} /></span>}
-                    </button>
+            <div className="wizard-step wizard-step--quick">
+              <label className="quick-field quick-state-field">
+                <span className="quick-field__label">1. State where you live <small lang="hi">आपका राज्य</small></span>
+                <select value={stateCode} onChange={(event) => setStateCode(event.target.value as StateCode | '')}>
+                  <option value="">Choose a state or union territory</option>
+                  <option value="national">Anywhere in India · पूरा भारत</option>
+                  {STATES.map((state) => (
+                    <option key={state.id} value={state.id}>{state.name} · {STATE_LOCAL_NAME[state.id]}</option>
                   ))}
-                </div>
-              </fieldset>
+                </select>
+              </label>
 
-              <fieldset className="wizard-question">
-                <legend>2. Who is this for?<small>यह किसके लिए है?</small></legend>
-                <div className="wizard-group-grid">
+              <fieldset className="quick-group-field">
+                <legend>2. Who is this for? <small lang="hi">यह किसके लिए है?</small></legend>
+                <div className="quick-group-grid">
                   {TARGET_GROUPS.map((group) => {
                     const Icon = groupIcon(group.id);
                     return (
                       <button
-                        className={`wizard-group-option${targetGroup === group.id ? ' is-selected' : ''}`}
+                        className={`quick-group-option${targetGroup === group.id ? ' is-selected' : ''}`}
                         type="button"
                         key={group.id}
-                        onClick={() => setTargetGroup(group.id)}
                         aria-pressed={targetGroup === group.id}
+                        onClick={() => setTargetGroup(group.id)}
                       >
-                        <span className="wizard-group-option__icon"><Icon size={30} strokeWidth={2} /></span>
-                        <span className="wizard-group-option__label">
-                          {group.label}
-                          <small>{GROUP_LOCAL_NAME[group.id]}</small>
-                        </span>
-                        {targetGroup === group.id && <span className="wizard-option-check"><Check size={20} /></span>}
+                        <Icon size={19} aria-hidden="true" />
+                        <span>{group.label}<small lang="hi">{GROUP_LOCAL_NAME[group.id]}</small></span>
                       </button>
                     );
                   })}
                 </div>
               </fieldset>
-            </div>
-          )}
 
-          {step === 2 && (
-            <div className="wizard-step">
-              <p className="profile-recap">
-                <MapPin size={22} aria-hidden="true" />
-                {stateCode ? (STATE_LOCAL_NAME[stateCode] || stateName) : ''} · {GROUP_LOCAL_NAME[targetGroup as TargetGroup] || ''}
-                <button type="button" onClick={() => setStep(1)}>Change</button>
-              </p>
+              <div className="quick-number-grid">
+                <label className="quick-field">
+                  <span className="quick-field__label">3. Age <small lang="hi">उम्र</small></span>
+                  <input
+                    type="number" min="0" max="150" step="1" inputMode="numeric"
+                    value={age} onChange={(event) => setAge(event.target.value)} placeholder="e.g. 35"
+                  />
+                </label>
+                <label className="quick-field">
+                  <span className="quick-field__label">4. Yearly family income <small lang="hi">परिवार की सालाना आय</small></span>
+                  <span className="quick-income-input"><b aria-hidden="true">₹</b>
+                    <input
+                      type="number" min="0" step="10000" inputMode="numeric"
+                      value={income} onChange={(event) => setIncome(event.target.value)} placeholder="e.g. 250000"
+                    />
+                  </span>
+                  <small className="quick-field__hint">Quick estimate · मोटा अनुमान</small>
+                  <span className="income-presets" aria-label="Common annual income estimates">
+                    {[
+                      { label: '₹1L', value: 100000 },
+                      { label: '₹2.5L', value: 250000 },
+                      { label: '₹5L', value: 500000 },
+                      { label: '₹10L', value: 1000000 },
+                    ].map((preset) => (
+                      <button
+                        type="button"
+                        key={preset.value}
+                        aria-pressed={income === String(preset.value)}
+                        onClick={() => setIncome(String(preset.value))}
+                      >{preset.label}</button>
+                    ))}
+                  </span>
+                </label>
+              </div>
 
-              <label className="form-field">
-                <span className="form-field__label">3. How old are you?<small>आपकी उम्र कितनी है?</small></span>
-                <input
-                  type="number"
-                  min="0"
-                  max="150"
-                  inputMode="numeric"
-                  value={age}
-                  onChange={(event) => setAge(event.target.value)}
-                  placeholder="For example: 45"
-                />
-              </label>
-
-              <label className="form-field">
-                <span className="form-field__label">4. Yearly family income (₹)<small>परिवार की सालाना आय</small></span>
-                <input
-                  type="number"
-                  min="0"
-                  step="1000"
-                  inputMode="numeric"
-                  value={income}
-                  onChange={(event) => setIncome(event.target.value)}
-                  placeholder="For example: 120000"
-                />
-                <small className="form-field__hint">Add all income in one year. A rough number is fine.</small>
-              </label>
-
-              <fieldset className="wizard-question">
-                <legend>5. What work do you do?<small>आप क्या काम करते हैं? (ज़रूरी नहीं)</small></legend>
-                <div className="wizard-chip-grid">
-                  {OCCUPATIONS.map((option) => (
-                    <button
-                      key={option.id}
-                      className={`wizard-chip${occupation === option.id ? ' is-selected' : ''}`}
-                      type="button"
-                      aria-pressed={occupation === option.id}
-                      onClick={() => setOccupation(occupation === option.id ? '' : option.id)}
-                    >
-                      {option.label}
-                      <small>{OCCUPATION_LOCAL_NAME[option.id]}</small>
-                    </button>
-                  ))}
+              <details className="quick-advanced">
+                <summary>Improve matches (optional) · बेहतर मिलान (ज़रूरी नहीं)</summary>
+                <div className="quick-advanced__body">
+                  <fieldset className="quick-extra-field">
+                    <legend>Work · काम</legend>
+                    <div className="wizard-chip-grid">
+                      {OCCUPATIONS.map((option) => (
+                        <button
+                          key={option.id} className={`wizard-chip${occupation === option.id ? ' is-selected' : ''}`}
+                          type="button" aria-pressed={occupation === option.id}
+                          onClick={() => setOccupation(occupation === option.id ? '' : option.id)}
+                        >{option.label}<small>{OCCUPATION_LOCAL_NAME[option.id]}</small></button>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <fieldset className="quick-extra-field">
+                    <legend>Gender · लिंग</legend>
+                    <div className="wizard-chip-grid wizard-chip-grid--three">
+                      {GENDERS.map((option) => (
+                        <button
+                          key={option.id} className={`wizard-chip${gender === option.id ? ' is-selected' : ''}`}
+                          type="button" aria-pressed={gender === option.id}
+                          onClick={() => setGender(gender === option.id ? '' : option.id)}
+                        >{option.label}<small>{GENDER_LOCAL_NAME[option.id]}</small></button>
+                      ))}
+                    </div>
+                  </fieldset>
                 </div>
-              </fieldset>
-
-              <fieldset className="wizard-question">
-                <legend>6. Gender<small>लिंग (ज़रूरी नहीं)</small></legend>
-                <div className="wizard-chip-grid wizard-chip-grid--three">
-                  {GENDERS.map((option) => (
-                    <button
-                      key={option.id}
-                      className={`wizard-chip${gender === option.id ? ' is-selected' : ''}`}
-                      type="button"
-                      aria-pressed={gender === option.id}
-                      onClick={() => setGender(gender === option.id ? '' : option.id)}
-                    >
-                      {option.label}
-                      <small>{GENDER_LOCAL_NAME[option.id]}</small>
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-
-              <p className="privacy-note">
-                <BadgeCheck size={22} aria-hidden="true" />
-                We never ask for Aadhaar, bank details or ID numbers. Occupation and gender are optional.
-              </p>
-
-              {!stepTwoValid && (age.trim() !== '' || income.trim() !== '') && (
-                <p className="field-validation" role="status">
-                  Please enter your age (0–150) and income as plain numbers.
-                </p>
+              </details>
+              <p className="quick-privacy">Free · No account · आपके जवाब यहीं रहते हैं</p>
+              {!formValid && (age.trim() !== '' || income.trim() !== '') && (
+                <p className="field-validation" role="status">Enter age from 0–150 and income as a non-negative number.</p>
               )}
             </div>
           )}
@@ -430,64 +376,81 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
                 </div>
               ) : hasResults ? (
                 <>
-                  <label className="preferred-language">
-                    <span>Preferred language <small lang="hi">पसंदीदा भाषा</small></span>
-                    <select
-                      value={preferredLanguage}
-                      onChange={(event) => {
-                        const language = event.target.value as PreferredLanguage;
-                        setPreferredLanguage(language);
-                        try { window.localStorage.setItem('yojana-preferred-language', language); } catch { /* Keep the in-session choice if storage is unavailable. */ }
-                      }}
-                    >
-                      <option value="en">English</option>
-                      <option value="hi">हिन्दी</option>
-                    </select>
-                  </label>
-                  <p className="matches-intro">
-                    <BadgeCheck size={26} aria-hidden="true" />
-                    <span>
-                      <strong>{result.eligible.length} possible matches</strong>
-                      <small>आपके लिए {result.eligible.length} योजनाएँ हो सकती हैं</small>
-                    </span>
+                  <p className="matches-total" lang={preferredLanguage === 'hi' ? 'hi' : 'en'}>
+                    {preferredLanguage === 'hi'
+                      ? `${result.eligible.length} संभावित योजनाएँ मिलीं · आवेदन से पहले शर्तें देखें।`
+                      : `${result.eligible.length} possible matches · Check each scheme’s conditions before applying.`}
                   </p>
-
-                  <p className="matches-note">
-                    We checked your state, who the scheme is for, your age and income. Every card lists
-                    the remaining conditions — please read them before applying.
-                    <small>बाकी शर्तें हर कार्ड पर लिखी हैं, आवेदन से पहले पढ़ें।</small>
-                  </p>
-
-                  {result.eligible.length > 0 && (
-                    <section className="eligibility-result-section" aria-labelledby="eligible-title">
-                      <h3 id="eligible-title">Possible matches</h3>
-                      <div className="match-list">
-                        {result.eligible.map((match) => <MatchCard match={match} preferredLanguage={preferredLanguage} key={match.id} />)}
-                      </div>
-                    </section>
-                  )}
-
+                  <section className="eligibility-result-section" aria-labelledby="eligible-title">
+                    <h3 id="eligible-title" className="sr-only">Possible matches</h3>
+                    <div className="match-list">
+                      {result.eligible.slice(0, 2).map((match) => (
+                        <MatchCard
+                          match={match}
+                          preferredLanguage={preferredLanguage}
+                          age={ageNumber}
+                          annualIncomeInr={incomeNumber}
+                          key={match.id}
+                        />
+                      ))}
+                    </div>
+                    {result.eligible.length > 2 && (
+                      <details className="more-matches">
+                        <summary>
+                          {preferredLanguage === 'hi'
+                            ? `बाकी ${result.eligible.length - 2} संभावित योजनाएँ देखें`
+                            : `See ${result.eligible.length - 2} more possible matches`}
+                        </summary>
+                        <div className="match-list">
+                          {result.eligible.slice(2).map((match) => (
+                            <MatchCard
+                              match={match}
+                              preferredLanguage={preferredLanguage}
+                              age={ageNumber}
+                              annualIncomeInr={incomeNumber}
+                              key={match.id}
+                            />
+                          ))}
+                        </div>
+                      </details>
+                    )}
+                  </section>
                   {result.ineligible.length > 0 && (
                     <details className="ineligible-details">
                       <summary>
-                        <strong>Why {result.ineligible.length} other schemes did not match</strong>
-                        <small>बाकी {result.ineligible.length} योजनाएँ क्यों नहीं मिलीं</small>
+                        {preferredLanguage === 'hi'
+                          ? `${result.ineligible.length} अन्य योजनाएँ क्यों नहीं मिलीं`
+                          : `Why ${result.ineligible.length} other schemes did not match`}
                       </summary>
-                      <div className="match-list">
-                        {result.ineligible.map(({ scheme, reasons }) => (
-                          <IneligibleCard scheme={scheme} reasons={reasons} key={scheme.id} />
+                      <ul className="ineligible-reason-list">
+                        {result.ineligible.slice(0, 8).map(({ scheme, reasons }) => (
+                          <li key={scheme.id}><strong>{preferredLanguage === 'hi' ? scheme.nameHi || scheme.name : scheme.name}</strong> — {reasons[0]}</li>
                         ))}
-                      </div>
+                      </ul>
                     </details>
                   )}
                 </>
               ) : (
                 <div className="no-matches">
                   <HandCoins size={34} aria-hidden="true" />
-                  <h3>Nothing matched this time</h3>
-                  <p>Try a different group, or browse every scheme.</p>
-                  <button className="button button-outline" type="button" onClick={() => setStep(1)}>
-                    Change my answers
+                  <h3 lang={preferredLanguage === 'hi' ? 'hi' : 'en'}>
+                    {preferredLanguage === 'hi' ? 'अभी कोई योजना नहीं मिली' : 'No possible matches yet'}
+                  </h3>
+                  <p lang={preferredLanguage === 'hi' ? 'hi' : 'en'}>
+                    {preferredLanguage === 'hi' ? 'राज्य, आय या समूह बदलकर फिर देखें।' : 'Try changing your state, income or group and check again.'}
+                  </p>
+                  {result.ineligible.length > 0 && (
+                    <details className="ineligible-details">
+                      <summary>{preferredLanguage === 'hi' ? 'देखें, क्यों नहीं मिलीं' : 'See why schemes did not match'}</summary>
+                      <ul className="ineligible-reason-list">
+                        {result.ineligible.slice(0, 8).map(({ scheme, reasons }) => (
+                          <li key={scheme.id}><strong>{preferredLanguage === 'hi' ? scheme.nameHi || scheme.name : scheme.name}</strong> — {reasons[0]}</li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                  <button className="button button-outline" type="button" onClick={backToAnswers}>
+                    {preferredLanguage === 'hi' ? 'जवाब बदलें' : 'Edit answers'}
                   </button>
                 </div>
               )}
@@ -495,40 +458,33 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
           )}
         </div>
 
-        <div className="wizard-footer">
+        <div className="wizard-footer wizard-footer--quick">
           {step === 1 && (
             <>
-              <span className="wizard-footer__hint">No account needed</span>
-              <button className="button button-primary" type="button" disabled={!stepOneValid} onClick={() => setStep(2)}>
-                Continue
-                <small>आगे</small>
-                <ArrowRight size={22} aria-hidden="true" />
+              <span className="wizard-footer__hint">Free · no account</span>
+              <button className="button button-primary" type="button" disabled={!formValid} onClick={findMatches}>
+                {preferredLanguage === 'hi' ? 'योजनाएँ देखें' : 'Find my schemes'}
+                <small>{preferredLanguage === 'hi' ? 'लगभग 10 सेकंड' : 'About 10 seconds'}</small>
+                <ArrowRight size={20} aria-hidden="true" />
               </button>
             </>
           )}
-          {step === 2 && (
+          {step === 3 && (
             <>
-              <button className="wizard-back" type="button" onClick={() => setStep(1)}>
-                <ArrowLeft size={20} aria-hidden="true" /> Back
+              <button className="wizard-back" type="button" onClick={backToAnswers}>
+                {preferredLanguage === 'hi' ? 'जवाब बदलें' : 'Edit answers'}
               </button>
-              <button className="button button-primary" type="button" disabled={!stepTwoValid} onClick={findMatches}>
-                Show my schemes
-                <ArrowRight size={22} aria-hidden="true" />
-              </button>
-            </>
-          )}
-          {step === 3 && !loading && !error && (
-            <button className="button button-primary" type="button" onClick={onClose}>
-              Done
-              <Check size={22} aria-hidden="true" />
-            </button>
-          )}
-          {step === 3 && (loading || error) && (
-            <>
-              <button className="wizard-back" type="button" disabled={loading} onClick={() => setStep(2)}>
-                <ArrowLeft size={20} aria-hidden="true" /> Back
-              </button>
-              <button className="button button-quiet" type="button" onClick={onClose}>Close</button>
+              {!loading && !error && (
+                <button className="button button-primary" type="button" onClick={onClose}>
+                  {preferredLanguage === 'hi' ? 'हो गया' : 'Done'}
+                  <Check size={20} aria-hidden="true" />
+                </button>
+              )}
+              {(loading || error) && (
+                <button className="button button-quiet" type="button" onClick={onClose}>
+                  {preferredLanguage === 'hi' ? 'बंद करें' : 'Close'}
+                </button>
+              )}
             </>
           )}
         </div>
@@ -537,136 +493,99 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
   );
 }
 
-function MatchCard({ match, preferredLanguage }: { match: Scheme; preferredLanguage: PreferredLanguage }) {
-  const Icon = groupIcon(match.targetGroup);
+function MatchCard({
+  match,
+  preferredLanguage,
+  age,
+  annualIncomeInr,
+}: {
+  match: Scheme;
+  preferredLanguage: PreferredLanguage;
+  age: number;
+  annualIncomeInr: number;
+}) {
   const action = applyAction(match);
-  const conditions = match.eligibility;
-  const hindi = hindiSummary(GROUP_LOCAL_NAME[match.targetGroup], STATE_LOCAL_NAME[match.stateCode] ?? '');
-  const englishMeta = [TARGET_GROUPS.find((group) => group.id === match.targetGroup)?.label, stateLabel(match.stateCode)].filter(Boolean).join(' · ');
   const nameCopy = preferredCopy(preferredLanguage, match.name, match.nameHi);
   const benefitCopy = preferredCopy(preferredLanguage, match.benefit, match.benefitHi);
+  const group = TARGET_GROUPS.find((option) => option.id === match.targetGroup);
+  const state = preferredLanguage === 'hi'
+    ? STATE_LOCAL_NAME[match.stateCode] || stateLabel(match.stateCode)
+    : stateLabel(match.stateCode);
+  const localGroup = GROUP_LOCAL_NAME[match.targetGroup];
+  const formatRupees = (value: number) => new Intl.NumberFormat('en-IN', {
+    style: 'currency', currency: 'INR', maximumFractionDigits: 0,
+  }).format(value);
+  const whyMatched = preferredLanguage === 'hi'
+    ? `योजना ${state} में उपलब्ध · ${localGroup} के लिए${match.minAge !== null || match.maxAge !== null ? ` · आपकी उम्र (${age}) पात्रता सीमा में` : ''}${match.maxAnnualIncomeInr !== null ? ' · आपकी आय योजना की सीमा में' : ''}`
+    : `Available in ${state} · For ${group?.label.toLowerCase() ?? 'you'}${match.minAge !== null || match.maxAge !== null ? ` · Age ${age} fits the scheme limit` : ''}${match.maxAnnualIncomeInr !== null ? ` · Income is within ${formatRupees(match.maxAnnualIncomeInr)}` : ''}`;
+  const descriptionCopy = preferredCopy(preferredLanguage, match.description, match.descriptionHi);
 
   return (
-    <article className="match-card">
-      <span className="match-card__icon" aria-hidden="true"><Icon size={26} strokeWidth={2} /></span>
+    <article className="match-card match-card--scan">
       <div className="match-card__main">
-        <span className="match-card__status"><Check size={16} />
-          <span><span lang="hi">संभावित योजना</span><small lang="en">Possible match</small></span>
-        </span>
         <h3 lang={nameCopy.lang}>{nameCopy.text}</h3>
         <p className={`match-card__benefit${benefitCopy.lang === 'hi' ? '-hi' : ''}`} lang={benefitCopy.lang}>
           {benefitCopy.text}
           {benefitCopy.fallback && (
             <small className="match-card__fallback">
-              <span lang="en">Hindi benefit unavailable</span> · <span lang="hi">हिन्दी लाभ उपलब्ध नहीं</span>
+              {preferredLanguage === 'hi' ? 'हिन्दी लाभ उपलब्ध नहीं · English benefit' : 'Hindi benefit unavailable'}
             </small>
           )}
         </p>
-        <p className="match-card__meta">
-          <MapPin size={18} aria-hidden="true" />
-          <span className="match-card__hindi-inline" lang={preferredLanguage === 'hi' ? 'hi' : 'en'}>
-            {preferredLanguage === 'hi' ? hindi : englishMeta}
-          </span>
+        <p className="match-card__why">
+          <strong>{preferredLanguage === 'hi' ? 'क्यों मिलती है' : 'Why it may fit'}</strong>
+          <span lang={preferredLanguage === 'hi' ? 'hi' : 'en'}>{whyMatched}</span>
         </p>
-
+        {action.href ? (
+          <a href={action.href} target="_blank" rel="noreferrer" className="match-card__next-step">
+            <BadgeCheck size={19} aria-hidden="true" />
+            <span>
+              <small>{preferredLanguage === 'hi' ? 'सरकारी वेबसाइट पर अगला कदम' : 'OFFICIAL NEXT STEP'}</small>
+              <strong>{preferredLanguage === 'hi' ? action.hindi : action.label}</strong>
+            </span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </a>
+        ) : (
+          <p className="match-card__next-step match-card__next-step--text">
+            {preferredLanguage === 'hi' ? 'आवेदन के लिए नीचे जानकारी देखें' : 'See next-step details below'}
+          </p>
+        )}
         <details className="match-card__details">
-          <summary>
-            <span lang="hi">पात्रता और आवेदन की जानकारी</span>
-            <small lang="en">Eligibility and application details</small>
-          </summary>
+          <summary>{preferredLanguage === 'hi' ? 'पात्रता और दस्तावेज़' : 'Eligibility & documents'}</summary>
           <div className="match-card__details-body">
-            <div className="match-card__alternate" lang="en">
-              <strong>English title{match.benefit !== benefitCopy.text ? ' and benefit' : ''}</strong>
-              <p>{match.name}</p>
-              {match.benefit !== benefitCopy.text && <p>{match.benefit}</p>}
-            </div>
-            {match.description && (
-              <p className="match-card__description">
-                {match.descriptionHi && <span lang="hi">{match.descriptionHi}</span>}
-                <small lang="en">{match.description}</small>
-              </p>
-            )}
-
-            {conditions.length > 0 && (
+            <p className="match-card__description" lang={descriptionCopy.lang}>
+              {descriptionCopy.text}
+              {descriptionCopy.fallback && <small className="match-card__fallback">Hindi details unavailable</small>}
+            </p>
+            {match.eligibility.length > 0 && (
               <div className="match-card__conditions">
-                <strong><span lang="hi">आवेदन से पहले ये शर्तें जाँचें</span><small lang="en">Check these before you apply</small></strong>
+                <strong>{preferredLanguage === 'hi' ? 'जाँचने वाली शर्तें' : 'Check these conditions'}</strong>
                 <ul>
-                  {conditions.map((condition, index) => (
-                    <li key={`${index}-${condition}`}>
-                      {match.eligibilityHi?.[index] && <span lang="hi">{match.eligibilityHi[index]}</span>}
-                      <small lang="en">{condition}</small>
-                    </li>
-                  ))}
+                  {match.eligibility.map((condition, index) => {
+                    const localCondition = match.eligibilityHi?.[index];
+                    return <li key={`${index}-${condition}`}>{preferredLanguage === 'hi' && localCondition ? localCondition : condition}</li>;
+                  })}
                 </ul>
               </div>
             )}
-
-            <p className="match-card__howto">
-              <strong><span lang="hi">आवेदन कैसे करें</span><small lang="en">How to apply</small></strong>
-              {match.howToApplyHi && <span lang="hi">{match.howToApplyHi}</span>}
-              <small lang="en">{match.howToApply}</small>
-            </p>
-
-            {match.applySteps?.length ? (
-              <div className="match-card__apply-steps">
-                <strong><span lang="hi">कदम</span><small lang="en">Steps</small></strong>
-                <ol>
-                  {match.applySteps.map((stepText, index) => (
-                    <li key={`${index}-${stepText}`}>
-                      {match.applyStepsHi?.[index] && <span lang="hi">{match.applyStepsHi[index]}</span>}
-                      <small lang="en">{stepText}</small>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            ) : null}
-
             {match.documents.length > 0 && (
               <div className="match-card__docs">
-                <strong><span lang="hi">ज़रूरी दस्तावेज़ ({match.documents.length})</span><small lang="en">Documents you may need</small></strong>
+                <strong>{preferredLanguage === 'hi' ? 'ज़रूरी दस्तावेज़' : 'Documents you may need'}</strong>
                 <ul>
-                  {match.documents.map((document, index) => (
-                    <li key={`${index}-${document}`}>
-                      {match.documentsHi?.[index] && <span lang="hi">{match.documentsHi[index]}</span>}
-                      <small lang="en">{document}</small>
-                    </li>
-                  ))}
+                  {match.documents.map((document, index) => {
+                    const localDocument = match.documentsHi?.[index];
+                    return <li key={`${index}-${document}`}>{preferredLanguage === 'hi' && localDocument ? localDocument : document}</li>;
+                  })}
                 </ul>
               </div>
             )}
+            <p className="match-card__howto" lang={preferredLanguage === 'hi' && match.howToApplyHi ? 'hi' : 'en'}>
+              <strong>{preferredLanguage === 'hi' ? 'कैसे आवेदन करें' : 'How to apply'}</strong>
+              <span>{preferredLanguage === 'hi' && match.howToApplyHi ? match.howToApplyHi : match.howToApply}</span>
+            </p>
           </div>
         </details>
       </div>
-      {action.href && (
-        <a href={action.href} target="_blank" rel="noreferrer" className="button button-outline match-card__link">
-          {action.label}
-          <small>{action.hindi}</small>
-          <ArrowRight size={20} aria-hidden="true" />
-        </a>
-      )}
-    </article>
-  );
-}
-
-function IneligibleCard({ scheme, reasons }: { scheme: Scheme; reasons: string[] }) {
-  const Icon = groupIcon(scheme.targetGroup);
-  return (
-    <article className="match-card match-card--muted">
-      <span className="match-card__icon" aria-hidden="true"><Icon size={26} strokeWidth={2} /></span>
-      <div className="match-card__main">
-        <span className="match-card__status match-card__status--muted">Needs a closer look</span>
-        <h3>{scheme.name}</h3>
-        {reasons.length > 0 && (
-          <ul className="ineligible-card__reasons">
-            {reasons.map((reason, index) => <li key={`${scheme.id}-reason-${index}`}>{reason}</li>)}
-          </ul>
-        )}
-      </div>
-      {scheme.officialUrl && (
-        <a href={scheme.officialUrl} target="_blank" rel="noreferrer" className="match-card__external">
-          Official site
-        </a>
-      )}
     </article>
   );
 }

@@ -42,6 +42,16 @@ async function checkAgainstSnapshot(input: EligibilityInput): Promise<Eligibilit
   return evaluateEligibilityLocally(snapshot.map(normalizeScheme), input);
 }
 
+/** Warm the bundled catalogue while the user reads the landing page. */
+export function warmEligibilitySnapshot(): void {
+  void loadStatic('schemes').catch(() => undefined);
+}
+
+/** Fast local first paint; the live API response can refine the same result afterwards. */
+export function checkEligibilityLocally(input: EligibilityInput): Promise<EligibilityResult> {
+  return checkAgainstSnapshot(input);
+}
+
 function loadStatic(name: 'schemes' | 'rules'): Promise<unknown[]> {
   if (!staticCache[name]) {
     staticCache[name] = fetch(`${BASE}/data/${name}.json`, {

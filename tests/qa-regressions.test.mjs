@@ -103,7 +103,10 @@ test('Hindi card copy clearly falls back to English when a Hindi benefit is miss
   assert.equal(benefit.fallback, true);
   assert.match(wizard, /Hindi benefit unavailable/);
   assert.match(wizard, /हिन्दी लाभ उपलब्ध नहीं/);
-  assert.match(wizard, /match\.benefit !== benefitCopy\.text/);
+  assert.match(wizard, /benefitCopy\.fallback/);
+  assert.match(wizard, /Hindi benefit unavailable/);
+  const matchCard = wizard.slice(wizard.indexOf('function MatchCard'), wizard.indexOf('function groupIcon'));
+  assert.doesNotMatch(matchCard, /<p>\{match\.benefit\}<\/p>/, 'expanded details must not repeat the collapsed benefit');
 });
 
 test('UP farmer accident and Rashtriya Vayoshri benefits have Hindi copy in each shipped catalogue', () => {
@@ -114,36 +117,51 @@ test('UP farmer accident and Rashtriya Vayoshri benefits have Hindi copy in each
   }
 });
 
-test('eligibility results disclose bilingual details progressively', () => {
-  assert.match(wizard, /Check these before you apply/);
+test('result cards show why a scheme may fit and progressively disclose checks', () => {
   assert.match(wizard, /match\.eligibility/);
-  assert.match(wizard, /Documents you may need/);
-  assert.match(wizard, /How to apply/);
+  assert.match(wizard, /match\.documents/);
+  assert.match(wizard, /match\.howToApply/);
   assert.match(wizard, /match\.eligibilityHi/);
+  assert.match(wizard, /match\.documentsHi/);
   assert.match(wizard, /match\.howToApplyHi/);
   assert.match(wizard, /<details className="match-card__details">/);
-  assert.match(wizard, /applyAction\(match\)/);
-  assert.match(wizard, /<details className="ineligible-details">/, 'the ineligible list must be collapsed');
+  assert.match(wizard, /Why it may fit/);
+  assert.match(wizard, /OFFICIAL NEXT STEP/);
+  assert.match(wizard, /<details className="ineligible-details">/, 'the ineligible reasons stay collapsed');
   assert.doesNotMatch(wizard, /May qualify/, 'the card must not claim eligibility the app cannot check');
   assert.match(wizard, /possible matches/);
 });
 
-test('mobile result metadata wraps by word and details can be disclosed on demand', () => {
-  assert.match(css, /\.match-card__meta \{[^}]*flex-wrap:\s*wrap/s);
-  assert.match(css, /\.match-card__hindi-inline[^}]*overflow-wrap:\s*normal;[^}]*word-break:\s*normal;/s);
-  assert.match(css, /\.match-card__details > summary \{[^}]*min-height:/s);
-  const compactPhoneRules = css.slice(css.indexOf('@media (max-width: 520px)'), css.indexOf('@media (max-width: 380px)'));
-  assert.match(compactPhoneRules, /\.match-card \{[^}]*padding: 0\.65rem 0\.75rem/);
-  assert.match(compactPhoneRules, /\.match-card__icon \{ display: none; \}/);
-  assert.match(compactPhoneRules, /\.match-card__main \{ flex-basis: 100%; gap: 0\.16rem; \}/);
-  assert.match(wizard, /Preferred language/);
-  const matchCard = wizard.slice(wizard.indexOf('function MatchCard'), wizard.indexOf('function IneligibleCard'));
-  const compactCard = matchCard.slice(0, matchCard.indexOf('<details className="match-card__details">'));
-  assert.match(compactCard, /<h3 lang=\{nameCopy\.lang\}>\{nameCopy\.text\}<\/h3>/);
-  assert.match(compactCard, /\{benefitCopy\.text\}/);
-  assert.match(compactCard, /benefitCopy\.fallback && \([\s\S]*?<small className="match-card__fallback">/);
-  assert.doesNotMatch(compactCard, />\s*\{match\.benefit\}\s*<\/p>/, 'English benefit should not be repeated in the compact scan');
-  assert.match(matchCard, /<div className="match-card__alternate" lang="en">[\s\S]*?\{match\.name\}[\s\S]*?match\.benefit !== benefitCopy\.text && <p>\{match\.benefit\}<\/p>/);
+test('the results pane is glanceable on 360px and 390px phones, with details on demand', () => {
+  assert.match(css, /\.match-card--scan \{ display: block;[^}]*padding: 0\.75rem/);
+  assert.match(css, /\.match-card__why \{ display: flex; flex-direction: column/);
+  assert.match(css, /\.match-card__next-step \{ display: flex; align-items: center/);
+  assert.match(css, /@media \(max-width: 600px\)[\s\S]*?\.match-list \{ grid-template-columns: 1fr;/);
+  assert.match(css, /@media \(max-width: 360px\)[\s\S]*?\.quick-group-option/);
+  assert.match(wizard, /role="group" aria-label="Preferred language/);
+  assert.match(wizard, /result\.eligible\.slice\(0, 2\)/);
+  assert.match(wizard, /See \$\{result\.eligible\.length - 2\} more possible matches/);
+  const matchCard = wizard.slice(wizard.indexOf('function MatchCard'), wizard.indexOf('function groupIcon'));
+  assert.match(matchCard, /<h3 lang=\{nameCopy\.lang\}>\{nameCopy\.text\}<\/h3>/);
+  assert.match(matchCard, /\{benefitCopy\.text\}/);
+  assert.match(matchCard, /Why it may fit/);
+  assert.match(matchCard, /OFFICIAL NEXT STEP/);
+  assert.match(matchCard, /<details className="match-card__details">/);
+});
+
+test('the short finder keeps the four required answers together and makes refinements optional', () => {
+  assert.match(wizard, /1\. State where you live/);
+  assert.match(wizard, /2\. Who is this for/);
+  assert.match(wizard, /3\. Age/);
+  assert.match(wizard, /4\. Yearly family income/);
+  assert.match(wizard, /label: '₹2\.5L'/);
+  assert.match(wizard, /<details className="quick-advanced">/);
+  assert.match(wizard, /disabled=\{!formValid\} onClick=\{findMatches\}/);
+  assert.doesNotMatch(wizard, /step === 2/);
+  assert.match(wizard, /checkEligibilityLocally\(input\)/);
+  assert.match(api, /export function checkEligibilityLocally/);
+  assert.match(api, /export function warmEligibilitySnapshot/);
+  assert.match(read('client/src/App.tsx'), /warmEligibilitySnapshot\(\)/);
 });
 
 test('scheme cards describe the destination honestly and show instructions', () => {
@@ -159,16 +177,13 @@ test('client-side navigation honours a hash instead of jumping to the top', () =
   assert.match(router, /requestAnimationFrame/);
 });
 
-test('the copy does not promise fewer questions than the wizard asks', () => {
-  assert.doesNotMatch(nationalHub, /three easy questions/i);
-  assert.doesNotMatch(nationalHub, /three simple questions/i);
-  assert.doesNotMatch(howItWorks, /Answer 3 questions/);
-  assert.match(nationalHub, /four quick questions/i);
-  assert.match(howItWorks, /other three required questions/i);
-  assert.doesNotMatch(howItWorks, /Answer four required questions/i);
-  // Work and gender are optional in the wizard, so the copy has to say so.
-  assert.match(nationalHub, /Work and gender are optional/i);
-  assert.match(howItWorks, /if you wish to share them/i);
+test('landing page leads with the single quick-check action and truthful timing', () => {
+  assert.match(nationalHub, /Find schemes for you/);
+  assert.match(nationalHub, /Find my schemes/);
+  assert.match(nationalHub, /About 10 seconds/);
+  assert.doesNotMatch(nationalHub, /takes about a minute/i);
+  assert.match(howItWorks, /Four answers\. Clear next steps/);
+  assert.doesNotMatch(howItWorks, /description/);
 });
 
 test('a failed feed is described with its own noun and count', () => {
@@ -284,9 +299,11 @@ test('initial deep links and hash changes scroll after their targets render', ()
   assert.match(router, /nextFrame\(\(\) => scrollToHash\(window\.location\.hash\)\)/);
 });
 
-test('How it works counts the three answers after the separate state step', () => {
-  assert.match(howItWorks, /Answer the other three required questions/);
-  assert.match(howItWorks, /बाकी तीन ज़रूरी सवाल/);
+test('How it works mirrors the four required answers and compact next-step flow', () => {
+  assert.match(howItWorks, /State \+ who it’s for/);
+  assert.match(howItWorks, /Age \+ yearly income/);
+  assert.match(howItWorks, /Matches \+ next step/);
+  assert.match(howItWorks, /चार जवाब/);
 });
 
 test('the wizard failure state is plain language and really retries', () => {
