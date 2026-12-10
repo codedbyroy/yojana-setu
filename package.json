@@ -5,9 +5,18 @@
   "type": "module",
   "scripts": {
     "test": "echo \"Add vitest tests\" && exit 0",
-    "build": "tsc --noEmit"
+    "build": "tsc --noEmit && vite build client",
+    "dev": "vite client",
+    "gate": "npm run build"
   },
   "devDependencies": {
-    "typescript": "^5.7.3"
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "^5.7.3",
+    "vite": "6.4.6"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }

@@ -5,7 +5,13 @@
     "moduleResolution": "Bundler",
     "strict": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    "jsx": "react-jsx"
   },
-  "include": ["src", "server", "worker", "client/src"]
+  "include": [
+    "src",
+    "server",
+    "worker",
+    "client/src"
+  ]
 }
