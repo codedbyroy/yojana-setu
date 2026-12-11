@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type Ref } from 'react';
 import { schemes, sectors, states } from './schemes';
+import { AiAssistantModal } from './AiAssistantModal';
+import { Bot } from 'lucide-react';
 
 type Filters = {
   state: keyof typeof states;
@@ -61,6 +63,7 @@ function Picker<Option extends string>({
 
 export default function App() {
   const [filters, setFilters] = useState(readFilters);
+  const [isAiOpen, setIsAiOpen] = useState(false);
   const allStatesButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -104,7 +107,16 @@ export default function App() {
   return (
     <>
       <header className="site-header">
-        <div className="frame brand">YojanaSetu</div>
+        <div className="frame brand flex items-center justify-between w-full">
+          <span>YojanaSetu</span>
+          <button
+            type="button"
+            onClick={() => setIsAiOpen(true)}
+            className="flex items-center gap-2 rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-1.5 text-xs font-bold text-amber-400 hover:bg-amber-500/20 transition cursor-pointer"
+          >
+            <Bot className="h-4 w-4" /> AI Advisor
+          </button>
+        </div>
       </header>
       <main className="frame">
         <h1>Find government schemes</h1>
@@ -155,6 +167,12 @@ export default function App() {
           )}
         </section>
       </main>
+      <AiAssistantModal
+        isOpen={isAiOpen}
+        onClose={() => setIsAiOpen(false)}
+        currentState={filters.state}
+        currentSector={filters.sector}
+      />
     </>
   );
 }
