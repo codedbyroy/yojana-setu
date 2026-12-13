@@ -1,21 +1,16 @@
-import express from 'express';
-import cors from 'cors';
+import express, { type ErrorRequestHandler } from 'express';
 import path from 'node:path';
-import { schemes, states, sectors } from '../client/src/schemes.js';
+import { fileURLToPath } from 'node:url';
+import { schemes, states, sectors, schemeSearchText } from '../client/src/schemes.ts';
 
 const app = express();
-app.use(cors());
-app.use(express.json());
+app.disable('x-powered-by');
+app.use(express.json({ limit: '4kb' }));
 
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
     counts: { schemes: schemes.length },
-    providers: {
-      groq: Boolean(process.env.GROQ_API_KEY || process.env.GROq_API_KEY),
-      gemini: Boolean(process.env.GEMINI_API_KEY),
-      openrouter: Boolean(process.env.OPENROUTER_API_KEY),
-    },
   });
 });
 
@@ -47,7 +42,7 @@ function primaryAndFailover(available: ProviderConfig[]): ProviderConfig[] {
 }
 
 export function searchTerms(query: string): string[] {
-  const words = query.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+  const words = query.normalize('NFC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
   return [...new Set(words.filter((word) => word.length >= 3 && !STOP_WORDS.has(word)))].slice(0, 6);
 }
 
@@ -56,28 +51,20 @@ export function groundSchemes(input: AssistInput) {
   return schemes.filter((s) => {
     if (input.state && input.state !== 'all' && s.state !== input.state) return false;
     if (input.sector && input.sector !== 'all' && s.sector !== input.sector) return false;
-    if (!terms.length) return true;
-    const text = `${s.name} ${s.summary} ${states[s.state]} ${sectors[s.sector]}`.toLowerCase();
+    if (!terms.length) return false;
+    const text = schemeSearchText(s);
     return terms.some((t) => text.includes(t));
   }).slice(0, 5);
 }
 
-export function offlineAnswer(input: AssistInput, matched: typeof schemes) {
-  if (!matched.length) {
-    return {
-      answerEn: `No specific welfare schemes in the YojanaSetu catalog matched your query "${input.query}". Please check the filter selections or try another state/sector.`,
-      answerHi: `योजनासेतु सूची में आपके प्रश्न "${input.query}" से मेल खाने वाली कोई योजना नहीं मिली। कृपया फ़िल्टर बदलें या अन्य राज्य/क्षेत्र का प्रयास करें।`,
-    };
-  }
-  const titles = matched.map((s) => `- ${s.name} (${states[s.state]} · ${sectors[s.sector]}): ${s.summary}`).join('\n');
-  return {
-    answerEn: `Here are the matching welfare schemes based on your query:\n${titles}\nVisit official links for eligibility and application details.`,
-    answerHi: `आपके प्रश्न के आधार पर कल्याणकारी योजनाएँ:\n${titles}\nपात्रता और आवेदन विवरण हेतु आधिकारिक लिंक देखें।`,
+function catalogAnswer(matched: typeof schemes) {
+  return matched.length ? {
+    answerEn: 'These catalog entries might help. Use the linked sources to check the published criteria.',
+    answerHi: 'सूची की ये योजनाएँ उपयोगी हो सकती हैं। पात्रता की शर्तें जानने के लिए दिए गए स्रोत देखें।',
+  } : {
+    answerEn: 'No matching catalog entries. Try a scheme name, a topic, or different filters.',
+    answerHi: 'सूची में कोई योजना नहीं मिली। योजना का नाम, विषय या अलग फ़िल्टर आज़माएँ।',
   };
-}
-
-function promptFor(input: AssistInput, groundingText: string): string {
-  return `You are YojanaSetu, a helpful Indian welfare scheme guide. Answer the user's query in both English and Hindi. Ground every claim only in the supplied scheme JSON. Return only a JSON object with string fields answerEn and answerHi.\nUser query: ${input.query}\nPreferred language: ${input.lang ?? 'en'}\nScheme JSON: ${groundingText}`;
 }
 
 async function providerText(config: ProviderConfig, prompt: string): Promise<string> {
@@ -107,51 +94,71 @@ async function providerText(config: ProviderConfig, prompt: string): Promise<str
   return choices?.[0]?.message?.content ?? '';
 }
 
-function parseAnswer(text: string): { answerEn: string; answerHi: string } | null {
-  const cleaned = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
-  try {
-    const parsed = JSON.parse(cleaned) as Record<string, unknown>;
-    if (typeof parsed.answerEn === 'string' && typeof parsed.answerHi === 'string') {
-      return { answerEn: parsed.answerEn, answerHi: parsed.answerHi };
-    }
-  } catch {}
-  return null;
+function rankedSchemes(raw: string, matched: typeof schemes) {
+  const order: unknown = JSON.parse(raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
+  if (!Array.isArray(order) || order.length !== matched.length || new Set(order).size !== order.length ||
+      !order.every((index) => Number.isInteger(index) && index >= 0 && index < matched.length)) return null;
+  return order.map((index) => matched[index]);
 }
 
-app.post('/api/assist', async (req, res, next) => {
-  try {
-    const body = req.body;
-    if (!body || typeof body !== 'object' || typeof body.query !== 'string' || !body.query.trim()) {
-      return res.status(400).json({ error: 'query required' });
-    }
-    const input: AssistInput = {
-      query: body.query,
-      state: typeof body.state === 'string' ? body.state : undefined,
-      sector: typeof body.sector === 'string' ? body.sector : undefined,
-      lang: body.lang === 'hi' ? 'hi' : 'en',
-    };
-    const matched = groundSchemes(input);
-    const groundingText = JSON.stringify(matched.map((s) => ({ name: s.name, state: states[s.state], sector: sectors[s.sector], summary: s.summary, url: s.url })));
-    const offline = offlineAnswer(input, matched);
-    const available = configs();
-    for (const config of primaryAndFailover(available)) {
+function validFilter(value: unknown, options: Record<string, string>) {
+  return value === undefined || (typeof value === 'string' && Object.hasOwn(options, value));
+}
+
+app.post('/api/assist', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const body = req.body;
+  if (!body || typeof body.query !== 'string' || !body.query.trim() || body.query.length > 300 ||
+      !validFilter(body.state, states) || !validFilter(body.sector, sectors) ||
+      (body.lang !== undefined && body.lang !== 'en' && body.lang !== 'hi')) {
+    return res.status(400).json({ error: 'Provide a query of 1 to 300 characters and valid catalog filters.' });
+  }
+
+  const matched = groundSchemes(body);
+  let ordered = matched;
+  let providerUsed: Provider | null = null;
+  // Only send public catalog data. Raw questions and profile details stay out of provider requests.
+  if (matched.length > 1) {
+    const entries = matched.map(({ name, summary }, index) => ({ index, name, summary }));
+    const prompt = `Rank these public catalog entries by how descriptive they are. Return only a JSON array containing all indexes once. ${JSON.stringify(entries)}`;
+    for (const config of primaryAndFailover(configs())) {
+      if (activeCalls[config.name] >= 2) continue;
       activeCalls[config.name] += 1;
       try {
-        const raw = await providerText(config, promptFor(input, groundingText));
-        const parsed = parseAnswer(raw);
-        if (!parsed) continue;
-        return res.json({ ...parsed, providerUsed: config.name, fallbackUsed: false, matchedSchemes: matched.map((s) => s.name) });
+        const ranked = rankedSchemes(await providerText(config, prompt), matched);
+        if (!ranked) continue;
+        ordered = ranked;
+        providerUsed = config.name;
+        break;
       } catch {
+        // Try the next configured provider, then use the catalog order.
       } finally {
         activeCalls[config.name] -= 1;
       }
     }
-    res.json({ ...offline, providerUsed: null, fallbackUsed: true, matchedSchemes: matched.map((s) => s.name) });
-  } catch (error) { next(error); }
+  }
+  res.json({
+    ...catalogAnswer(ordered),
+    providerUsed,
+    fallbackUsed: providerUsed === null,
+    matchedSchemes: ordered.map((scheme) => scheme.name),
+    sources: ordered.map(({ name, url }) => ({ name, url })),
+  });
 });
 
-const clientDist = path.resolve('dist');
+const clientDist = fileURLToPath(new URL('../client/dist/', import.meta.url));
 app.use(express.static(clientDist));
 app.get(/^(?!\/api(?:\/|$)).*/, (_req, res) => res.sendFile(path.join(clientDist, 'index.html')));
 
-app.listen(Number(process.env.PORT) || 3002, () => console.log(`YojanaSetu server listening on port ${process.env.PORT || 3002}`));
+const handleError: ErrorRequestHandler = (error, _req, res, next) => {
+  if (res.headersSent) return next(error);
+  const status = error.status === 400 || error.status === 413 ? error.status : 500;
+  res.status(status).json({ error: status === 500 ? 'Request failed' : 'Invalid request body' });
+};
+app.use(handleError);
+
+const server = app.listen(Number(process.env.PORT ?? 3002), process.env.HOST ?? '127.0.0.1', (error) => {
+  if (error) throw error;
+  const address = server.address();
+  if (address && typeof address !== 'string') console.log(`YojanaSetu listening on port ${address.port}`);
+});

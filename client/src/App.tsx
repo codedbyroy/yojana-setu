@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type Ref } from 'react';
-import { schemes, sectors, states } from './schemes';
+import { searchCatalog, sectors, states } from './schemes';
+import { SchemeDetails } from './SchemeDetails';
 import { AiAssistantModal } from './AiAssistantModal';
-import { Bot } from 'lucide-react';
 
 type Filters = {
   state: keyof typeof states;
@@ -63,6 +63,7 @@ function Picker<Option extends string>({
 
 export default function App() {
   const [filters, setFilters] = useState(readFilters);
+  const [query, setQuery] = useState('');
   const [isAiOpen, setIsAiOpen] = useState(false);
   const allStatesButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -98,7 +99,7 @@ export default function App() {
     allStatesButtonRef.current?.focus();
   }
 
-  const matches = schemes.filter(
+  const matches = searchCatalog(query).filter(
     (scheme) =>
       (filters.state === 'all' || scheme.state === filters.state) &&
       (filters.sector === 'all' || scheme.sector === filters.sector),
@@ -107,19 +108,18 @@ export default function App() {
   return (
     <>
       <header className="site-header">
-        <div className="frame brand flex items-center justify-between w-full">
+        <div className="frame brand">
           <span>YojanaSetu</span>
-          <button
-            type="button"
-            onClick={() => setIsAiOpen(true)}
-            className="flex items-center gap-2 rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-1.5 text-xs font-bold text-amber-400 hover:bg-amber-500/20 transition cursor-pointer"
-          >
-            <Bot className="h-4 w-4" /> AI Advisor
-          </button>
+          <button type="button" onClick={() => setIsAiOpen(true)}>Scheme assistant</button>
         </div>
       </header>
       <main className="frame">
         <h1>Find government schemes</h1>
+        <label className="catalog-search">
+          Search schemes
+          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)}
+            placeholder="Try Ujjwala or LPG" />
+        </label>
         <div className="filters" aria-label="Filter schemes" role="group">
           <Picker
             label="State"
@@ -155,15 +155,14 @@ export default function App() {
                   <p className="scheme-meta">
                     {states[scheme.state]} · {sectors[scheme.sector]}
                   </p>
-                  <h3>
-                    <a href={scheme.url}>{scheme.name}</a>
-                  </h3>
+                  <h3>{scheme.name}</h3>
                   <p>{scheme.summary}</p>
+                  <SchemeDetails scheme={scheme} />
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="empty">No schemes in this catalog match these filters. Try another state or sector.</p>
+            <p className="empty">No schemes match. Try a shorter search or change the state and sector filters.</p>
           )}
         </section>
       </main>

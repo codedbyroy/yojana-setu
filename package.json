@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "echo \"Add vitest tests\" && exit 0",
+    "test": "node --experimental-strip-types --test",
     "build": "tsc --noEmit && vite build client",
     "dev": "vite client",
-    "gate": "npm run build"
+    "start": "node --experimental-strip-types server/index.ts",
+    "gate": "npm test && npm run build"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",

@@ -15,12 +15,20 @@ export const sectors = {
   family: 'Family welfare',
 };
 
-type Scheme = {
+export type Scheme = {
   name: string;
   state: Exclude<keyof typeof states, 'all'>;
   sector: Exclude<keyof typeof sectors, 'all'>;
   summary: string;
   url: string;
+  applicationUrl?: string;
+  applicationNote?: string;
+  relatedSource?: { title: string; url: string };
+  aliases?: string;
+  eligibility?: {
+    reviewedOn: string;
+    criteria: readonly string[];
+  };
 };
 
 export const schemes: readonly Scheme[] = [
@@ -37,9 +45,12 @@ export const schemes: readonly Scheme[] = [
     sector: 'family',
     summary: 'Financial assistance for eligible women in Maharashtra.',
     url: 'https://ladakibahin.maharashtra.gov.in/dashboard',
+    applicationNote: 'If your annual household income is exactly ₹2.5 lakh, confirm with the scheme office. The dashboard includes that amount, while the documents page uses both “less than” and “up to”.',
+    relatedSource: { title: 'Maharashtra required documents', url: 'https://ladakibahin.maharashtra.gov.in/required_documents' },
   },
   {
     name: 'CM KISAN',
+    aliases: 'सीएम किसान किसान खेती',
     state: 'odisha',
     sector: 'agriculture',
     summary: 'Support for small and marginal farmers and landless agricultural households in Odisha.',
@@ -61,10 +72,12 @@ export const schemes: readonly Scheme[] = [
   },
   {
     name: 'PM-KISAN',
+    aliases: 'पीएम किसान किसान खेती',
     state: 'national',
     sector: 'agriculture',
     summary: 'Income support for eligible farming families.',
     url: 'https://www.pmkisan.gov.in/',
+    applicationUrl: 'https://www.pmkisan.gov.in/RegistrationFormupdated.aspx',
   },
   {
     name: 'National Scholarship for Post Graduate Studies',
@@ -78,6 +91,44 @@ export const schemes: readonly Scheme[] = [
     state: 'national',
     sector: 'family',
     summary: 'LPG connections for eligible households.',
-    url: 'https://www.pmuy.gov.in/',
+    url: 'https://pmuy.gov.in/ujjwala2.html',
+    applicationUrl: 'https://pmuy.gov.in/ujjwala2.html',
+    aliases: 'PMUY Ujjwala cooking gas उज्ज्वला रसोई गैस एलपीजी',
+    eligibility: {
+      reviewedOn: '2026-12-11',
+      criteria: [
+        'Is the applicant a woman aged 18 or older?',
+        'Is the household free of any existing LPG connection from an oil marketing company?',
+        'Can the applicant declare that her household meets the official deprivation declaration?',
+      ],
+    },
   },
 ];
+
+export function schemeSearchText(scheme: Scheme): string {
+  return `${scheme.name} ${scheme.summary} ${states[scheme.state]} ${sectors[scheme.sector]} ${scheme.aliases ?? ''}`
+    .normalize('NFC').toLowerCase();
+}
+
+export function searchCatalog(query: string): Scheme[] {
+  const terms = query.normalize('NFC').toLowerCase().trim().split(/\s+/);
+  return schemes.filter((scheme) => terms.every((term) => schemeSearchText(scheme).includes(term)));
+}
+
+export type Answer = 'yes' | 'no' | 'unsure';
+
+export function checkCriteria(
+  eligibility: Scheme['eligibility'],
+  answers: readonly Answer[],
+  today = Date.now(),
+): 'unverified' | 'incomplete' | 'criterion-not-met' | 'criteria-met' {
+  if (!eligibility?.criteria.length || new Set(eligibility.criteria).size !== eligibility.criteria.length) {
+    return 'unverified';
+  }
+  const reviewed = Date.parse(eligibility.reviewedOn);
+  const age = today - reviewed;
+  if (!Number.isFinite(age) || age < 0 || age > 90 * 86_400_000) return 'unverified';
+  if (answers.length !== eligibility.criteria.length) return 'incomplete';
+  if (answers.includes('no')) return 'criterion-not-met';
+  return answers.every((answer) => answer === 'yes') ? 'criteria-met' : 'incomplete';
+}
