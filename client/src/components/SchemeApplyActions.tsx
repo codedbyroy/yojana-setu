@@ -4,6 +4,8 @@ import { GENDER_LOCAL_NAME, OCCUPATION_LOCAL_NAME, STATE_LOCAL_NAME } from '../d
 import { stateLabel } from '../data/catalog';
 import { useLocalProfile } from '../context/LocalProfileContext';
 import { copyText } from '../lib/clipboard';
+import { SchemeFreshnessNote } from './SchemeFreshnessNote';
+import { SchemeStatusBadges } from './SchemeStatusBadges';
 import type { LocalProfile, ProfileField, Scheme } from '../types';
 
 interface SchemeApplyActionsProps {
@@ -73,12 +75,7 @@ export function SchemeApplyActions({ scheme }: SchemeApplyActionsProps) {
         </a>
       )}
 
-      {scheme.linkCheckedAt && (
-        <p className="scheme-apply-actions__checked">
-          Link checked {formatCheckedDate(scheme.linkCheckedAt)}
-          <small>लिंक जाँचने की तारीख · {formatCheckedDate(scheme.linkCheckedAt)}</small>
-        </p>
-      )}
+      <SchemeFreshnessNote scheme={scheme} />
 
       {sheetOpen && <BeforeYouApplySheet scheme={scheme} onClose={closeSheet} />}
     </div>
@@ -179,12 +176,8 @@ function BeforeYouApplySheet({ scheme, onClose }: { scheme: Scheme; onClose: () 
           </button>
         </header>
 
-        {scheme.linkCheckedAt && (
-          <p className="apply-sheet__link-date">
-            Link checked {formatCheckedDate(scheme.linkCheckedAt)}
-            <small>लिंक जाँचने की तारीख · {formatCheckedDate(scheme.linkCheckedAt)}</small>
-          </p>
-        )}
+        <SchemeStatusBadges scheme={scheme} />
+        <SchemeFreshnessNote scheme={scheme} />
 
         <div className="apply-sheet__tabs" role="group" aria-label="Before you apply sections">
           <button
@@ -470,17 +463,6 @@ function safeHttpsUrl(value: string | null | undefined): string | null {
   } catch {
     return null;
   }
-}
-
-function formatCheckedDate(value: string): string {
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return value;
-  return new Intl.DateTimeFormat('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(date);
 }
 
 function formatIndianNumber(value: number): string {

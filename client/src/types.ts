@@ -14,6 +14,7 @@ export type Occupation = 'farmer' | 'student' | 'salaried' | 'self-employed' | '
 export type Gender = 'male' | 'female' | 'other';
 export type ProfileField = 'stateCode' | 'age' | 'annualIncomeInr' | 'occupation' | 'gender';
 export type SchemeLinkStatus = 'ok' | 'redirected' | 'stale' | 'dead' | 'unchecked' | 'current';
+export type SchemeApplicationStatus = 'open' | 'closed' | 'unknown';
 
 /** Personal eligibility answers stored only in this browser's local storage. */
 export interface LocalProfile {
@@ -40,6 +41,8 @@ export interface Scheme {
   /** Public scheme information page. */
   schemeUrl?: string | null;
   applyMode?: 'online' | 'csc' | 'offline' | 'unknown';
+  /** Explicit application-window state; unknown is preferred to inferring from link availability. */
+  applicationStatus?: SchemeApplicationStatus;
   applySteps?: string[];
   helpline?: string | null;
   linkCheckedAt?: string | null;

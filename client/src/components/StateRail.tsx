@@ -21,13 +21,14 @@ export function StateRail({ activeState, compact = false }: StateRailProps) {
     { id: 'uts', label: 'Union Territories', localLabel: 'केंद्र शासित प्रदेश', items: STATE_GROUPS.uts.filter(matchesSearch) },
   ];
   const matchCount = groups.reduce((total, group) => total + group.items.length, 0);
+  const regionCount = STATE_GROUPS.states.length + STATE_GROUPS.uts.length;
 
   return (
     <section className="state-section state-rail page-section scroll-mt-24" id="states" aria-labelledby="state-section-title">
       <PageContainer>
         <div className="state-rail__intro">
-          <h2 id="state-section-title" className="section-title section-heading">Choose a state or union territory</h2>
-          {!compact && <p className="section-sub">अपना राज्य या केंद्र शासित प्रदेश चुनें।</p>}
+          <h2 id="state-section-title" className="section-title section-heading">States &amp; UTs ({regionCount})</h2>
+          {!compact && <p className="section-sub">Choose a state or union territory · अपना राज्य या केंद्र शासित प्रदेश चुनें।</p>}
         </div>
 
         <div className="state-rail__search" role="search">

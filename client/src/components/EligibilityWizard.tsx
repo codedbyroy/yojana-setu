@@ -21,6 +21,8 @@ import { useLocalProfile, readLocalProfile } from '../context/LocalProfileContex
 import { clearProfile as clearStoredProfile, saveProfile as saveStoredProfile } from '../lib/profile';
 import { checkEligibilityLocally } from '../lib/api';
 import { SchemeApplyActions } from './SchemeApplyActions';
+import { SchemeFreshnessNote } from './SchemeFreshnessNote';
+import { SchemeStatusBadges } from './SchemeStatusBadges';
 import type {
   EligibilityInput,
   EligibilityLaunch,
@@ -426,12 +428,12 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
                   <span>आपके लिए योजनाएँ देखी जा रही हैं…</span>
                 </div>
               ) : error ? (
-                <div className="eligibility-error" role="alert">
+                <div className="eligibility-error" role="status" aria-live="polite">
                   <CircleAlert size={30} aria-hidden="true" />
                   <strong>We could not finish the check.<small>जाँच पूरी नहीं हो सकी</small></strong>
                   <p>{error}<small>कृपया थोड़ी देर बाद फिर कोशिश करें।</small></p>
                   <button className="button button-outline" type="button" onClick={tryAgain}>
-                    <RotateCcw size={20} aria-hidden="true" /><span>Try again<small>फिर से कोशिश करें</small></span>
+                    <RotateCcw size={20} aria-hidden="true" /><span>Retry<small>फिर से कोशिश करें</small></span>
                   </button>
                 </div>
               ) : hasResults ? (
@@ -529,11 +531,9 @@ function MatchCard({ match }: { match: Scheme }) {
       <div className="match-card__main">
         <span className="match-card__status"><Check size={16} /><span>May qualify<small>आप पात्र हो सकते हैं</small></span></span>
         <h3>{match.name}</h3>
+        <SchemeStatusBadges scheme={match} />
         <p className="match-card__benefit">{match.benefit}</p>
-        <p className="match-card__meta">
-          <MapPin size={18} aria-hidden="true" />
-          <span className="match-card__state">{stateLabel(match.stateCode)}<small>{STATE_LOCAL_NAME[match.stateCode]}</small></span>
-        </p>
+        <SchemeFreshnessNote scheme={match} />
       </div>
       {applicationUrl ? (
         <a
@@ -566,6 +566,7 @@ function IneligibleCard({ scheme, reasons }: { scheme: Scheme; reasons: string[]
       <div className="match-card__main">
         <span className="match-card__status match-card__status--muted"><span>Needs a closer look<small>थोड़ी और जाँच ज़रूरी है</small></span></span>
         <h3>{scheme.name}</h3>
+        <SchemeStatusBadges scheme={scheme} />
         {reasons.length > 0 && (
           <ul className="ineligible-card__reasons">
             {reasons.map((reason, index) => <li key={`${scheme.id}-reason-${index}`}>{reason}</li>)}

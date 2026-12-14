@@ -6,6 +6,7 @@ import type {
   GovtRule,
   ProfileField,
   Scheme,
+  SchemeApplicationStatus,
   SchemeLinkStatus,
   StateFilter,
   TargetGroup,
@@ -199,6 +200,10 @@ export function normalizeScheme(value: unknown, index = 0): Scheme {
   const applyMode = rawApplyMode === 'online' || rawApplyMode === 'csc' || rawApplyMode === 'offline' || rawApplyMode === 'unknown'
     ? rawApplyMode
     : 'unknown';
+  const applicationsOpen = record.applicationsOpen ?? record.applications_open;
+  const applicationStatus = typeof applicationsOpen === 'boolean'
+    ? applicationsOpen ? 'open' : 'closed'
+    : normalizeApplicationStatus(record.applicationStatus ?? record.application_status);
   const rawLinkStatus = nullableStringValue(record.linkStatus ?? record.link_status);
   const normalizedLinkStatus = normalizeLinkStatus(rawLinkStatus);
   const linkStatus: Exclude<SchemeLinkStatus, 'current'> = rawLinkStatus === 'ok' || rawLinkStatus === 'redirected' || rawLinkStatus === 'unchecked'
@@ -235,6 +240,7 @@ export function normalizeScheme(value: unknown, index = 0): Scheme {
     applyUrl,
     schemeUrl,
     applyMode,
+    applicationStatus,
     linkStatus,
     departmentPath: nullableString(record.departmentPath ?? record.department_path),
     helpline: normalizeHelpline(record.helpline ?? record.helplineNumber ?? record.helpline_number),
@@ -419,6 +425,14 @@ function normalizeHelpline(value: unknown): string | null {
 
 function normalizeLinkStatus(value: unknown): SchemeLinkStatus | undefined {
   return value === 'current' || value === 'stale' || value === 'dead' ? value : undefined;
+}
+
+function normalizeApplicationStatus(value: unknown): SchemeApplicationStatus {
+  if (typeof value !== 'string') return 'unknown';
+  const normalized = value.trim().toLocaleLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+  if (['open', 'applications open', 'application open', 'accepting applications'].includes(normalized)) return 'open';
+  if (['closed', 'applications closed', 'application closed', 'not accepting applications'].includes(normalized)) return 'closed';
+  return 'unknown';
 }
 
 function normalizePrefillSchema(value: unknown): Scheme['prefillSchema'] {

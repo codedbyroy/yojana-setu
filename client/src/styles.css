@@ -1309,3 +1309,147 @@ body .app-shell .scheme-card__badge small, body .app-shell .feed-tab small { fon
 @media (max-width: 639px) {
   body .app-shell .display-heading { font-size: var(--type-30); line-height: var(--line-36); }
 }
+
+/* Round 2 polish: full-script stack, clearer region and application state, and precise interaction targets. */
+@font-face {
+  font-family: "Noto Sans Devanagari";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./assets/noto-sans-devanagari-variable.woff2") format("woff2");
+  unicode-range: U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A;
+}
+:root,
+.dark { --font-sans: Inter, "Noto Sans", "Noto Sans Devanagari", system-ui, sans-serif; }
+body,
+button,
+input,
+select,
+textarea { font-family: var(--font-sans); }
+
+.header-state-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: auto;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+}
+.header-state-picker__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.header-state-picker__viewing { display: inline-flex; align-items: baseline; gap: 4px; }
+.header-state-picker__change-label { color: var(--brand-600); font-weight: 700; text-decoration: underline; }
+.header-state-picker__select-wrap {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: 0;
+  z-index: 90;
+  display: flex;
+  width: min(22rem, calc(100vw - 32px));
+  padding: var(--space-2);
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--white);
+  box-shadow: var(--shadow-lg);
+}
+.header-state-picker__select-wrap select {
+  width: 100%;
+  max-width: none;
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--ink);
+}
+@media (max-width: 1100px) {
+  .header-state-picker { width: 100%; flex-direction: column; align-items: stretch; gap: var(--space-2); }
+  .header-state-picker__trigger { width: 100%; justify-content: space-between; }
+  .header-state-picker__select-wrap { position: static; width: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; }
+}
+
+.scheme-card__top { justify-content: flex-start; flex-wrap: wrap; }
+.scheme-card__top .scheme-status-badges { flex: 1 1 12rem; }
+.scheme-card__save { margin-left: auto; }
+.scheme-status-badges { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
+.scheme-status-badge {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink-soft);
+  font-size: var(--type-12);
+  line-height: var(--line-16);
+  font-weight: 700;
+}
+.scheme-status-badge small { color: var(--muted); font-size: var(--type-12); line-height: var(--line-16); font-weight: 500; }
+.scheme-status-badge--region { border-color: var(--brand-600); background: var(--brand-50); color: var(--brand-700); }
+.scheme-status-badge--region small { color: var(--brand-700); }
+.scheme-status-badge--open { border-color: var(--success-700); background: color-mix(in srgb, var(--success-700) 10%, var(--white)); color: var(--success-700); }
+.scheme-status-badge--closed { border-color: var(--danger-700); background: color-mix(in srgb, var(--danger-700) 8%, var(--white)); color: var(--danger-700); }
+.scheme-status-badge--unknown { border-color: var(--warning-700); background: color-mix(in srgb, var(--warning-700) 8%, var(--white)); color: var(--warning-700); }
+.match-card__main .scheme-status-badges { margin-block: var(--space-2); }
+.scheme-freshness-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--info-600);
+  border-radius: 8px;
+  background: var(--brand-50);
+  color: var(--ink-soft);
+  font-size: var(--type-14);
+  line-height: var(--line-20);
+}
+.scheme-freshness-note small { color: var(--muted); font-size: var(--type-12); line-height: var(--line-16); }
+
+/* Comfortable controls, visible focus, and short interaction feedback. */
+body .app-shell :is(button, a.button, a.scheme-apply-actions__details, .scheme-support__phone, .scheme-support__department, select, .site-nav__link, .state-rail__chip) {
+  min-height: 48px;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+body .app-shell :is(button, a.button, a.scheme-apply-actions__details, .scheme-support__phone, .scheme-support__department) svg {
+  width: 20px;
+  height: 20px;
+}
+body .app-shell :is(button, a.button):active:not(:disabled) { transform: scale(0.98); }
+body .app-shell :focus-visible { outline: 3px solid #93C5FD; outline-offset: 2px; }
+body .app-shell .wizard-modal,
+body .app-shell .apply-sheet,
+body .app-shell .apply-sheet__panel {
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+}
+
+.header-state-picker__trigger { font-size: var(--type-14); line-height: var(--line-20); }
+.apply-sheet > .scheme-status-badges,
+.apply-sheet__panel > .scheme-status-badges { margin: var(--space-2) var(--space-4) 0; }
+.apply-sheet > .scheme-freshness-note,
+.apply-sheet__panel > .scheme-freshness-note { width: auto; margin-inline: var(--space-4); }
+
+body .app-shell :is(button, a.button, a.site-nav__link, a.state-rail__chip, a.scheme-apply-actions__details, a.scheme-support__phone, a.scheme-support__department):active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.98);
+}

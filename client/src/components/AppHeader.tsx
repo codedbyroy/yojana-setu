@@ -21,14 +21,20 @@ const SCALES: { id: TextScale; label: string; title: string; localTitle: string 
 
 export function AppHeader({ onCheckEligibility, currentPath, eligibilityOpen }: AppHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [regionPickerOpen, setRegionPickerOpen] = useState(false);
   const [scale, setScale] = useState<TextScale>(readTextScale);
   const navRef = useRef<HTMLElement | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const regionTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const regionSelectRef = useRef<HTMLSelectElement | null>(null);
   const isStateRoute = currentPath.startsWith('/state/');
+  const currentState = STATES.find((state) => state.route === currentPath);
+  const currentRegion = currentState?.name ?? 'National';
   const howItWorksHref = isStateRoute ? `${import.meta.env.BASE_URL}#how-it-works` : '#how-it-works';
 
   function closeMenu() {
     setMenuOpen(false);
+    setRegionPickerOpen(false);
   }
 
   function changeScale(next: TextScale) {
@@ -80,6 +86,21 @@ export function AppHeader({ onCheckEligibility, currentPath, eligibilityOpen }: 
     };
   }, [menuOpen]);
 
+  useEffect(() => {
+    if (!regionPickerOpen) return;
+    regionSelectRef.current?.focus();
+    if (menuOpen) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      setRegionPickerOpen(false);
+      regionTriggerRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [regionPickerOpen, menuOpen]);
+
   return (
     <header className="site-header">
       <PageContainer className="site-header__inner">
@@ -114,25 +135,45 @@ export function AppHeader({ onCheckEligibility, currentPath, eligibilityOpen }: 
           <a href="#explore" onClick={closeMenu} className="site-nav__link">
             All schemes<small>सभी योजनाएँ</small>
           </a>
-          <label className="header-state-picker" title="Choose a state · राज्य चुनें">
-            <span className="sr-only">Choose a state · राज्य चुनें</span>
-            <span className="header-state-picker__control">
+          <div className={`header-state-picker${regionPickerOpen ? ' header-state-picker--open' : ''}`}>
+            <button
+              ref={regionTriggerRef}
+              className="header-state-picker__trigger"
+              type="button"
+              aria-label={`Viewing ${currentRegion}. Change region · ${STATE_LOCAL_NAME[currentState?.id ?? 'national']}`}
+              aria-expanded={regionPickerOpen}
+              aria-controls={regionPickerOpen ? 'header-state-select' : undefined}
+              onClick={() => setRegionPickerOpen((open) => !open)}
+            >
               <MapPin size={20} aria-hidden="true" />
-              <select
-                aria-label="Choose a state · राज्य चुनें"
-                value={currentPath}
-                onChange={(event) => { navigate(event.currentTarget.value); closeMenu(); }}
-              >
-                <option value="/">National · {STATE_LOCAL_NAME.national}</option>
-                {STATES.map((state) => (
-                  <option key={state.id} value={state.route}>
-                    {state.name} · {STATE_LOCAL_NAME[state.id]}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={20} aria-hidden="true" />
-            </span>
-          </label>
+              <span className="header-state-picker__viewing">Viewing: <strong>{currentRegion}</strong></span>
+              <span className="header-state-picker__change-label">Change</span>
+              <ChevronDown size={18} aria-hidden="true" />
+            </button>
+            {regionPickerOpen && (
+              <label className="header-state-picker__select-wrap" htmlFor="header-state-select">
+                <span className="sr-only">Choose a state or union territory · राज्य चुनें</span>
+                <select
+                  ref={regionSelectRef}
+                  id="header-state-select"
+                  aria-label="Choose a state or union territory · राज्य चुनें"
+                  value={currentPath}
+                  onChange={(event) => {
+                    navigate(event.currentTarget.value);
+                    closeMenu();
+                    regionTriggerRef.current?.focus();
+                  }}
+                >
+                  <option value="/">National · {STATE_LOCAL_NAME.national}</option>
+                  {STATES.map((state) => (
+                    <option key={state.id} value={state.route}>
+                      {state.name} · {STATE_LOCAL_NAME[state.id]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
         </nav>
 
         <div className="header-tools">
@@ -172,7 +213,7 @@ export function AppHeader({ onCheckEligibility, currentPath, eligibilityOpen }: 
             aria-label={menuOpen ? 'Close navigation menu · मेन्यू बंद करें' : 'Open navigation menu · मेन्यू खोलें'}
             aria-expanded={menuOpen}
             aria-controls="site-primary-navigation"
-            onClick={() => setMenuOpen((open) => !open)}
+            onClick={() => { if (menuOpen) closeMenu(); else setMenuOpen(true); }}
           >
             {menuOpen ? <X size={26} aria-hidden="true" /> : <Menu size={26} aria-hidden="true" />}
           </button>

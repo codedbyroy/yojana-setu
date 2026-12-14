@@ -243,10 +243,12 @@ function SchemeSkeletonGrid() {
 
 function FeedErrorPanel({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div className="feed-error" role="alert">
+    <div className="feed-error" role="status" aria-live="polite">
       <h3>We couldn’t load this list<small>सूची लोड नहीं हो सकी</small></h3>
       <p>{message}</p>
-      <button className="button button-outline" type="button" onClick={onRetry}>Try again<small>फिर से कोशिश करें</small></button>
+      <button className="button button-outline" type="button" onClick={onRetry}>
+        <span>Retry<small>फिर से कोशिश करें</small></span>
+      </button>
     </div>
   );
 }

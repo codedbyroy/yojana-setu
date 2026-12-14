@@ -3,6 +3,8 @@ import { X } from 'lucide-react';
 import { GENDER_LOCAL_NAME, OCCUPATION_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
 import { stateLabel } from '../data/catalog';
 import { copyText } from '../lib/clipboard';
+import { SchemeFreshnessNote } from './SchemeFreshnessNote';
+import { SchemeStatusBadges } from './SchemeStatusBadges';
 import type { Profile } from '../lib/profile';
 import type { Scheme } from '../types';
 
@@ -105,6 +107,8 @@ export function ApplySheet({ scheme, profile, onClose }: ApplySheetProps) {
           </button>
         </header>
 
+        <SchemeStatusBadges scheme={scheme} />
+        <SchemeFreshnessNote scheme={scheme} />
         <main className="apply-sheet__content">
           <section className="apply-sheet__section" aria-labelledby="apply-documents-title">
             <h3 id="apply-documents-title">What to carry · क्या साथ रखें</h3>

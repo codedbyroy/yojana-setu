@@ -11,10 +11,10 @@ import {
   Users,
 } from 'lucide-react';
 import { TARGET_GROUPS } from '../data/catalog';
-import { GROUP_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
-import { getStateDisplay } from '../lib/api';
+import { GROUP_LOCAL_NAME } from '../data/labels';
 import { readProfile, type Profile } from '../lib/profile';
 import { ApplySheet } from './ApplySheet';
+import { SchemeStatusBadges } from './SchemeStatusBadges';
 import { announceToast } from './ToastStack';
 import type { OpenEligibility, Scheme, TargetGroup } from '../types';
 
@@ -60,10 +60,7 @@ export function SchemeCard({ scheme, onCheckEligibility }: SchemeCardProps) {
     <article className="scheme-card">
       <div className="scheme-card__top">
         <span className="scheme-card__icon" aria-hidden="true"><Icon size={26} strokeWidth={2} /></span>
-        <span className="scheme-card__badge">
-          <span>{getStateDisplay(scheme.stateCode)}</span>
-          <small>{STATE_LOCAL_NAME[scheme.stateCode]}</small>
-        </span>
+        <SchemeStatusBadges scheme={scheme} />
         <button
           className={`scheme-card__save${saved ? ' is-saved' : ''}`}
           type="button"

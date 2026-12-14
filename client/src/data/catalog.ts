@@ -246,6 +246,7 @@ function previewScheme(
     eligibility: scheme.eligibility ?? [],
     documents: scheme.documents ?? [],
     howToApply: scheme.howToApply ?? 'See official portal',
+    applicationStatus: scheme.applicationStatus ?? 'unknown',
     officialUrl: scheme.officialUrl ?? null,
     minAge: scheme.minAge ?? null,
     maxAge: scheme.maxAge ?? null,
