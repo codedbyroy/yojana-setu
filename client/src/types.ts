@@ -55,7 +55,11 @@ export interface Scheme {
   officialUrl: string | null;
   minAge: number | null;
   maxAge: number | null;
+  /** Optional income lower bound when the official criteria specify one. */
+  minAnnualIncomeInr?: number | null;
   maxAnnualIncomeInr: number | null;
+  /** Optional application deadline supplied by the scheme record. */
+  applicationDeadline?: string | null;
   requiresFarmer: boolean;
   gender: Gender | null;
   createdAt: string;
@@ -71,6 +75,8 @@ export interface GovtRule {
   stateCode: StateCode;
   category: string;
   effectiveDate: string | null;
+  /** Optional application or response deadline from the notice. */
+  deadline?: string | null;
   sourceUrl: string | null;
   createdAt: string;
   updatedAt: string;

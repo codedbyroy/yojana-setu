@@ -1,5 +1,6 @@
-import { ArrowUpRight, CalendarDays, ExternalLink, FileText, MapPin } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, FileText } from 'lucide-react';
 import { STATE_LOCAL_NAME } from '../data/labels';
+import { formatDate, formatDeadline, formatEligibilityCopy } from '../lib/format';
 import { getStateDisplay } from '../lib/api';
 import type { GovtRule } from '../types';
 
@@ -19,24 +20,31 @@ export function RuleCard({ rule }: RuleCardProps) {
       </div>
 
       <h3>{rule.title}</h3>
-      <p>{rule.summary}</p>
+      <p>{formatEligibilityCopy(rule.summary)}</p>
 
-      <p className="rule-card__meta">
-        <MapPin size={18} aria-hidden="true" />
-        <span className="rule-card__meta-label">{getStateDisplay(rule.stateCode)}<small>{STATE_LOCAL_NAME[rule.stateCode]}</small></span>
+      <dl className="metadata-definition-list rule-card__metadata">
+        <div className="metadata-definition-list__row">
+          <dt>Jurisdiction<small>क्षेत्र</small></dt>
+          <dd>{getStateDisplay(rule.stateCode)} · {STATE_LOCAL_NAME[rule.stateCode]}</dd>
+        </div>
         {rule.effectiveDate && (
-          <>
-            <span aria-hidden="true">·</span>
-            <CalendarDays size={18} aria-hidden="true" />
-            <span className="rule-card__meta-label">From {rule.effectiveDate}<small>लागू होने की तारीख</small></span>
-          </>
+          <div className="metadata-definition-list__row">
+            <dt>Effective date<small>लागू होने की तारीख</small></dt>
+            <dd>{formatDate(rule.effectiveDate)}</dd>
+          </div>
         )}
-      </p>
+        {rule.deadline && (
+          <div className="metadata-definition-list__row">
+            <dt>Deadline<small>अंतिम तिथि</small></dt>
+            <dd>{formatDeadline(rule.deadline)}</dd>
+          </div>
+        )}
+      </dl>
 
       {rule.details && (
         <details className="rule-card__more">
           <summary><span>Read the full note</span><small>पूरी जानकारी पढ़ें</small></summary>
-          <p>{rule.details}</p>
+          <p>{formatEligibilityCopy(rule.details)}</p>
         </details>
       )}
 

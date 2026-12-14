@@ -20,6 +20,7 @@ import { GENDER_LOCAL_NAME, GROUP_LOCAL_NAME, OCCUPATION_LOCAL_NAME, STATE_LOCAL
 import { useLocalProfile, readLocalProfile } from '../context/LocalProfileContext';
 import { clearProfile as clearStoredProfile, saveProfile as saveStoredProfile } from '../lib/profile';
 import { checkEligibilityLocally } from '../lib/api';
+import { formatAnnualBenefit, formatEligibilityCopy } from '../lib/format';
 import { SchemeApplyActions } from './SchemeApplyActions';
 import { SchemeFreshnessNote } from './SchemeFreshnessNote';
 import { SchemeStatusBadges } from './SchemeStatusBadges';
@@ -67,6 +68,8 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
   const [targetGroup, setTargetGroup] = useState<TargetGroup | ''>('');
   const [age, setAge] = useState('');
   const [income, setIncome] = useState('');
+  const [ageTouched, setAgeTouched] = useState(false);
+  const [incomeTouched, setIncomeTouched] = useState(false);
   const [occupation, setOccupation] = useState<Occupation | ''>('');
   const [gender, setGender] = useState<Gender | ''>('');
   const [rememberDetails, setRememberDetails] = useState(true);
@@ -90,6 +93,8 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
     setTargetGroup(initial?.targetGroup ?? '');
     setAge(savedProfile ? String(savedProfile.age) : '');
     setIncome(savedProfile ? String(savedProfile.annualIncomeInr) : '');
+    setAgeTouched(false);
+    setIncomeTouched(false);
     setOccupation(savedProfile?.occupation ?? '');
     setGender(savedProfile?.gender ?? '');
     setRememberDetails(true);
@@ -147,8 +152,15 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
   const ageNumber = Number(age);
   const incomeNumber = Number(income);
   const stepOneValid = Boolean(stateCode && targetGroup);
-  const stepTwoValid = age.trim() !== '' && Number.isInteger(ageNumber) && ageNumber >= 0 && ageNumber <= 150
-    && income.trim() !== '' && Number.isFinite(incomeNumber) && incomeNumber >= 0;
+  const ageIsValid = age.trim() !== '' && Number.isInteger(ageNumber) && ageNumber >= 18 && ageNumber <= 100;
+  const incomeIsValid = income.trim() !== '' && Number.isInteger(incomeNumber) && Number.isFinite(incomeNumber) && incomeNumber >= 0;
+  const stepTwoValid = ageIsValid && incomeIsValid;
+  const ageError = (ageTouched || age.trim() !== '') && !ageIsValid
+    ? 'Enter your age between 18 and 100.'
+    : '';
+  const incomeError = (incomeTouched || income.trim() !== '') && !incomeIsValid
+    ? income.trim() === '' ? 'Enter your annual family income.' : 'Enter annual income as a whole number of ₹0 or more.'
+    : '';
   const stateName = stateCode ? stateLabel(stateCode) : '';
   const hasResults = result.eligible.length > 0 || result.ineligible.length > 0;
 
@@ -217,6 +229,8 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
     setStateCode('');
     setAge('');
     setIncome('');
+    setAgeTouched(false);
+    setIncomeTouched(false);
     setOccupation('');
     setGender('');
     setRememberDetails(true);
@@ -259,8 +273,8 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
         <div className="wizard-body">
           {step === 1 && (
             <div className="wizard-step">
-              <fieldset className="wizard-question">
-                <legend>1. Choose your state<small>अपना राज्य चुनें</small></legend>
+              <fieldset className="wizard-question" aria-required="true">
+                <legend><span>1. Choose your state <span className="required-label">(required)</span></span><small>अपना राज्य चुनें</small></legend>
                 <div className="wizard-state-grid">
                   <button
                     className={`wizard-state-option${stateCode === 'national' ? ' is-selected' : ''}`}
@@ -291,8 +305,8 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
                 </div>
               </fieldset>
 
-              <fieldset className="wizard-question">
-                <legend>2. Who is this for?<small>यह किसके लिए है?</small></legend>
+              <fieldset className="wizard-question" aria-required="true">
+                <legend><span>2. Who is this for? <span className="required-label">(required)</span></span><small>यह किसके लिए है?</small></legend>
                 <div className="wizard-group-grid">
                   {TARGET_GROUPS.map((group) => {
                     const Icon = groupIcon(group.id);
@@ -327,30 +341,57 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
               </p>
 
               <label className="form-field">
-                <span className="form-field__label">3. How old are you?<small>आपकी उम्र कितनी है?</small></span>
+                <span className="form-field__label">
+                  <span>3. How old are you? <span className="required-label">(required)</span></span>
+                  <small>आपकी उम्र कितनी है?</small>
+                </span>
                 <input
+                  id="applicant-age"
                   type="number"
-                  min="0"
-                  max="150"
+                  min="18"
+                  max="100"
+                  step="1"
                   inputMode="numeric"
+                  required
+                  aria-invalid={Boolean(ageError)}
+                  aria-describedby={ageError ? 'applicant-age-error' : undefined}
                   value={age}
                   onChange={(event) => setAge(event.target.value)}
+                  onBlur={() => setAgeTouched(true)}
                   placeholder="For example: 45"
                 />
+                {ageError && (
+                  <span id="applicant-age-error" className="field-validation" role="alert">
+                    {ageError}<small>18 से 100 के बीच उम्र लिखें।</small>
+                  </span>
+                )}
               </label>
 
               <label className="form-field">
-                <span className="form-field__label">4. Yearly family income (₹)<small>परिवार की सालाना आय</small></span>
+                <span className="form-field__label">
+                  <span>4. Yearly family income (₹) <span className="required-label">(required)</span></span>
+                  <small>परिवार की सालाना आय</small>
+                </span>
                 <input
+                  id="family-income"
                   type="number"
                   min="0"
-                  step="1000"
+                  step="1"
                   inputMode="numeric"
+                  required
+                  aria-invalid={Boolean(incomeError)}
+                  aria-describedby={incomeError ? 'family-income-hint family-income-error' : 'family-income-hint'}
                   value={income}
                   onChange={(event) => setIncome(event.target.value)}
+                  onBlur={() => setIncomeTouched(true)}
                   placeholder="For example: 120000"
                 />
-                <small className="form-field__hint">Add all income in one year. A rough number is fine.<br />एक साल की पूरी आय लिखें। अनुमानित रकम भी ठीक है।</small>
+                <small id="family-income-hint" className="form-field__hint">Add all income in one year. A rough number is fine.<br />एक साल की पूरी आय लिखें। अनुमानित रकम भी ठीक है।</small>
+                {incomeError && (
+                  <span id="family-income-error" className="field-validation" role="alert">
+                    {incomeError}<small>एक साल की पारिवारिक आय अंकों में लिखें।</small>
+                  </span>
+                )}
               </label>
 
               <fieldset className="wizard-question">
@@ -410,11 +451,6 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
               )}
               {profileNotice && <p className="profile-storage-status" role="status">{profileNotice}</p>}
 
-              {!stepTwoValid && (age.trim() !== '' || income.trim() !== '') && (
-                <p className="field-validation" role="status">
-                  Please enter your age (0–150) and income as plain numbers.<small>कृपया उम्र और सालाना आय अंकों में लिखें।</small>
-                </p>
-              )}
             </div>
           )}
 
@@ -532,7 +568,7 @@ function MatchCard({ match }: { match: Scheme }) {
         <span className="match-card__status"><Check size={16} /><span>May qualify<small>आप पात्र हो सकते हैं</small></span></span>
         <h3>{match.name}</h3>
         <SchemeStatusBadges scheme={match} />
-        <p className="match-card__benefit">{match.benefit}</p>
+        <p className="match-card__benefit">{formatAnnualBenefit(match.benefit)}</p>
         <SchemeFreshnessNote scheme={match} />
       </div>
       {applicationUrl ? (
@@ -569,7 +605,7 @@ function IneligibleCard({ scheme, reasons }: { scheme: Scheme; reasons: string[]
         <SchemeStatusBadges scheme={scheme} />
         {reasons.length > 0 && (
           <ul className="ineligible-card__reasons">
-            {reasons.map((reason, index) => <li key={`${scheme.id}-reason-${index}`}>{reason}</li>)}
+            {reasons.map((reason, index) => <li key={`${scheme.id}-reason-${index}`}>{formatEligibilityCopy(reason)}</li>)}
           </ul>
         )}
       </div>

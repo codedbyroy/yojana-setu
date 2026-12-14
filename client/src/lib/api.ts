@@ -250,7 +250,11 @@ export function normalizeScheme(value: unknown, index = 0): Scheme {
     officialUrl: applyUrl ?? schemeUrl,
     minAge: nullableNumber(record, 'minAge', ['min_age']),
     maxAge: nullableNumber(record, 'maxAge', ['max_age']),
+    minAnnualIncomeInr: nullableNumber(record, 'minAnnualIncomeInr', ['min_annual_income_inr', 'minIncomeInr', 'min_income_inr']),
     maxAnnualIncomeInr: nullableNumber(record, 'maxAnnualIncomeInr', ['max_annual_income_inr']),
+    applicationDeadline: recordString(record, [
+      'applicationDeadline', 'application_deadline', 'applyBy', 'apply_by', 'deadline', 'deadlineDate', 'deadline_date',
+    ]) || null,
     requiresFarmer: typeof record.requiresFarmer === 'boolean'
       ? record.requiresFarmer
       : record.requires_farmer === true || record.requires_farmer === 1,
@@ -278,6 +282,9 @@ export function normalizeRule(value: unknown, index = 0): GovtRule {
       : effectiveDateValue === null
         ? null
         : recordString(record, ['effective_date', 'date']) || null,
+    deadline: recordString(record, [
+      'deadline', 'applicationDeadline', 'application_deadline', 'applyBy', 'apply_by', 'dueDate', 'due_date',
+    ]) || null,
     sourceUrl: typeof sourceUrlValue === 'string'
       ? sourceUrlValue
       : sourceUrlValue === null

@@ -85,14 +85,22 @@ export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEl
     };
   }, []);
 
-  const feed = useGovernmentFeed({ state, targetGroup, search: debouncedSearch }, retryKey);
+  const feed = useGovernmentFeed({ state, targetGroup: 'all', search: debouncedSearch }, retryKey);
   const activeFeed = tab === 'schemes' ? feed.schemes : feed.rules;
+  const availableSchemes = filterSchemes(feed.schemes.items, state, 'all', search);
+  const countableSchemes = savedOnly
+    ? availableSchemes.filter((scheme) => savedSchemeIds.includes(scheme.id))
+    : availableSchemes;
   const filteredSchemes = filterSchemes(feed.schemes.items, state, targetGroup, search);
   const visibleSchemes = savedOnly
     ? filteredSchemes.filter((scheme) => savedSchemeIds.includes(scheme.id))
     : filteredSchemes;
+  const availableRules = filterRules(feed.rules.items, state, 'all', search);
   const visibleRules = filterRules(feed.rules.items, state, targetGroup, search);
+  const categoryTotal = tab === 'schemes' ? countableSchemes.length : availableRules.length;
+  const categoryCountsReady = !activeFeed.loading && debouncedSearch === search;
   const visibleCount = tab === 'schemes' ? visibleSchemes.length : visibleRules.length;
+  const hasActiveFilters = state !== (initialState ?? 'all') || targetGroup !== 'all' || Boolean(search.trim()) || savedOnly;
   const jurisdiction = state === 'all' || state === 'national' ? null : state;
   const hasNoJurisdictionSchemes = tab === 'schemes'
     && jurisdiction !== null
@@ -163,19 +171,25 @@ export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEl
               aria-pressed={targetGroup === 'all'}
               onClick={() => setTargetGroup('all')}
             >
-              Everyone<small>सबके लिए</small>
+              Everyone ({categoryTotal})<small>सबके लिए</small>
             </button>
-            {TARGET_GROUPS.map((group) => (
-              <button
-                className={`audience-chip${targetGroup === group.id ? ' audience-chip--active' : ''}`}
-                type="button"
-                key={group.id}
-                aria-pressed={targetGroup === group.id}
-                onClick={() => setTargetGroup(group.id)}
-              >
-                {group.label}<small>{GROUP_LOCAL_NAME[group.id]}</small>
-              </button>
-            ))}
+            {TARGET_GROUPS.map((group) => {
+              const count = tab === 'schemes'
+                ? countableSchemes.filter((scheme) => scheme.targetGroup === group.id).length
+                : filterRules(feed.rules.items, state, group.id, search).length;
+              return (
+                <button
+                  className={`audience-chip${targetGroup === group.id ? ' audience-chip--active' : ''}`}
+                  type="button"
+                  key={group.id}
+                  aria-pressed={targetGroup === group.id}
+                  disabled={categoryCountsReady && count === 0}
+                  onClick={() => setTargetGroup(group.id)}
+                >
+                  {group.label} ({count})<small>{GROUP_LOCAL_NAME[group.id]}</small>
+                </button>
+              );
+            })}
           </div>
 
           <div className="filter-row">
@@ -193,9 +207,9 @@ export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEl
               <span className="select-chevron" aria-hidden="true">⌄</span>
             </label>
 
-            {(state !== 'all' || targetGroup !== 'all' || search) && (
-              <button className="reset-filters" type="button" onClick={clearFilters}>
-                <span>Clear filters<small>फ़िल्टर हटाएँ</small></span>
+            {hasActiveFilters && (
+              <button className="button button-ghost clear-all-filters" type="button" onClick={clearFilters}>
+                Clear all
               </button>
             )}
           </div>

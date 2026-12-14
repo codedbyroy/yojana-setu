@@ -13,6 +13,7 @@ import {
 import { TARGET_GROUPS } from '../data/catalog';
 import { GROUP_LOCAL_NAME } from '../data/labels';
 import { readSavedSchemeIds, SAVED_SCHEMES_CHANGED_EVENT, writeSavedSchemeIds } from '../lib/savedSchemes';
+import { formatAgeRange, formatAnnualBenefit, formatDeadline, formatEligibilityCopy, formatIncomeRange } from '../lib/format';
 import { readProfile, type Profile } from '../lib/profile';
 import { ApplySheet } from './ApplySheet';
 import { SchemeStatusBadges } from './SchemeStatusBadges';
@@ -27,6 +28,10 @@ interface SchemeCardProps {
 export function SchemeCard({ scheme, onCheckEligibility }: SchemeCardProps) {
   const Icon = iconFor(scheme.targetGroup);
   const groupLabel = TARGET_GROUPS.find((group) => group.id === scheme.targetGroup)?.label ?? scheme.targetGroup;
+  const ageRange = formatAgeRange(scheme.minAge, scheme.maxAge);
+  const incomeRange = formatIncomeRange(scheme.minAnnualIncomeInr, scheme.maxAnnualIncomeInr);
+  const eligibilityItems = scheme.eligibility.map(formatEligibilityCopy);
+  const hasEligibilityMetadata = Boolean(ageRange || incomeRange || eligibilityItems.length || scheme.applicationDeadline);
   const applicationUrl = scheme.applyUrl ?? scheme.schemeUrl;
   const [applySheetOpen, setApplySheetOpen] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -90,7 +95,7 @@ export function SchemeCard({ scheme, onCheckEligibility }: SchemeCardProps) {
 
       <p className="scheme-card__benefit">
         <HandCoins size={20} aria-hidden="true" />
-        <span>{scheme.benefit}</span>
+        <span>{formatAnnualBenefit(scheme.benefit)}</span>
       </p>
 
       <h3>{scheme.name}</h3>
@@ -99,6 +104,39 @@ export function SchemeCard({ scheme, onCheckEligibility }: SchemeCardProps) {
         For {groupLabel}
         <small>{GROUP_LOCAL_NAME[scheme.targetGroup]} के लिए</small>
       </p>
+
+      {hasEligibilityMetadata && (
+        <dl className="metadata-definition-list scheme-card__metadata">
+          {ageRange && (
+            <div className="metadata-definition-list__row">
+              <dt>Age<small>उम्र</small></dt>
+              <dd>{ageRange}</dd>
+            </div>
+          )}
+          {incomeRange && (
+            <div className="metadata-definition-list__row">
+              <dt>Annual family income<small>सालाना पारिवारिक आय</small></dt>
+              <dd>{incomeRange}</dd>
+            </div>
+          )}
+          {eligibilityItems.length > 0 && (
+            <div className="metadata-definition-list__row">
+              <dt>Eligibility<small>पात्रता</small></dt>
+              <dd>
+                <ul className="scheme-card__eligibility-list">
+                  {eligibilityItems.map((item, index) => <li key={`${scheme.id}-eligibility-${index}`}>{item}</li>)}
+                </ul>
+              </dd>
+            </div>
+          )}
+          {scheme.applicationDeadline && (
+            <div className="metadata-definition-list__row">
+              <dt>Deadline<small>आवेदन की अंतिम तिथि</small></dt>
+              <dd>{formatDeadline(scheme.applicationDeadline)}</dd>
+            </div>
+          )}
+        </dl>
+      )}
 
       <div className="scheme-card__actions">
         <button
