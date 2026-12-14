@@ -8,9 +8,25 @@ interface ToastMessage {
   message: string;
 }
 
-export function announceToast(message: string) {
+interface ToastPayload {
+  message: string;
+  durationMs: number;
+}
+
+function isToastPayload(value: unknown): value is ToastPayload {
+  if (typeof value !== 'object' || value === null) return false;
+  const payload = value as Partial<ToastPayload>;
+  return typeof payload.message === 'string'
+    && typeof payload.durationMs === 'number'
+    && Number.isFinite(payload.durationMs);
+}
+
+export function announceToast(message: string, durationMs = 4000) {
   if (typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent<string>(TOAST_EVENT, { detail: message }));
+  const duration = Number.isFinite(durationMs) ? Math.min(Math.max(durationMs, 1000), 10000) : 4000;
+  window.dispatchEvent(new CustomEvent<ToastPayload>(TOAST_EVENT, {
+    detail: { message, durationMs: duration },
+  }));
 }
 
 export function ToastStack() {
@@ -19,14 +35,19 @@ export function ToastStack() {
   useEffect(() => {
     const timers = new Map<string, number>();
     const onToast = (event: Event) => {
-      const message = (event as CustomEvent<unknown>).detail;
-      if (typeof message !== 'string' || !message.trim()) return;
+      const detail = (event as CustomEvent<unknown>).detail;
+      const payload = typeof detail === 'string'
+        ? { message: detail, durationMs: 4000 }
+        : isToastPayload(detail)
+          ? detail
+          : null;
+      if (!payload?.message.trim()) return;
       const id = `${Date.now()}-${Math.random()}`;
-      setToasts((current) => [...current, { id, message: message.trim() }].slice(-4));
+      setToasts((current) => [...current, { id, message: payload.message.trim() }].slice(-4));
       timers.set(id, window.setTimeout(() => {
         setToasts((current) => current.filter((toast) => toast.id !== id));
         timers.delete(id);
-      }, 4000));
+      }, payload.durationMs));
     };
 
     window.addEventListener(TOAST_EVENT, onToast);

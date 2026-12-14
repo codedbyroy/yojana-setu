@@ -12,13 +12,12 @@ import {
 } from 'lucide-react';
 import { TARGET_GROUPS } from '../data/catalog';
 import { GROUP_LOCAL_NAME } from '../data/labels';
+import { readSavedSchemeIds, SAVED_SCHEMES_CHANGED_EVENT, writeSavedSchemeIds } from '../lib/savedSchemes';
 import { readProfile, type Profile } from '../lib/profile';
 import { ApplySheet } from './ApplySheet';
 import { SchemeStatusBadges } from './SchemeStatusBadges';
 import { announceToast } from './ToastStack';
 import type { OpenEligibility, Scheme, TargetGroup } from '../types';
-
-const SAVED_SCHEMES_KEY = 'yojanasetu-saved-schemes';
 
 interface SchemeCardProps {
   scheme: Scheme;
@@ -34,7 +33,20 @@ export function SchemeCard({ scheme, onCheckEligibility }: SchemeCardProps) {
   const [saved, setSaved] = useState(() => readSavedSchemeIds().includes(scheme.id));
 
   useEffect(() => {
-    setSaved(readSavedSchemeIds().includes(scheme.id));
+    const syncSavedState = (event?: Event) => {
+      const detail = event instanceof CustomEvent ? event.detail : undefined;
+      const ids = Array.isArray(detail)
+        ? detail.filter((id): id is string => typeof id === 'string')
+        : readSavedSchemeIds();
+      setSaved(ids.includes(scheme.id));
+    };
+    syncSavedState();
+    window.addEventListener(SAVED_SCHEMES_CHANGED_EVENT, syncSavedState);
+    window.addEventListener('storage', syncSavedState);
+    return () => {
+      window.removeEventListener(SAVED_SCHEMES_CHANGED_EVENT, syncSavedState);
+      window.removeEventListener('storage', syncSavedState);
+    };
   }, [scheme.id]);
 
   function toggleSaved() {
@@ -42,13 +54,9 @@ export function SchemeCard({ scheme, onCheckEligibility }: SchemeCardProps) {
     const nextSaved = !saved;
     if (nextSaved) ids.add(scheme.id);
     else ids.delete(scheme.id);
-    try {
-      window.localStorage.setItem(SAVED_SCHEMES_KEY, JSON.stringify(Array.from(ids)));
-    } catch {
-      // The toggle remains usable in this view even if storage is unavailable.
-    }
+    writeSavedSchemeIds(Array.from(ids));
     setSaved(nextSaved);
-    announceToast(nextSaved ? `${scheme.name} saved.` : `${scheme.name} removed from saved schemes.`);
+    announceToast(nextSaved ? `${scheme.name} bookmarked.` : `${scheme.name} removed from bookmarks.`);
   }
 
   function openApplySheet() {
@@ -62,16 +70,23 @@ export function SchemeCard({ scheme, onCheckEligibility }: SchemeCardProps) {
         <span className="scheme-card__icon" aria-hidden="true"><Icon size={26} strokeWidth={2} /></span>
         <SchemeStatusBadges scheme={scheme} />
         <button
-          className={`scheme-card__save${saved ? ' is-saved' : ''}`}
+          className={`scheme-card__bookmark${saved ? ' is-saved' : ''}`}
           type="button"
-          aria-label={saved ? 'Remove saved scheme' : 'Save scheme'}
+          aria-label={saved ? `Remove ${scheme.name} from bookmarks` : `Bookmark ${scheme.name}`}
           aria-pressed={saved}
           onClick={toggleSaved}
         >
           {saved ? <Check size={18} aria-hidden="true" /> : <Bookmark size={18} aria-hidden="true" />}
-          <span>{saved ? 'Saved' : 'Save scheme'}</span>
+          <span>{saved ? 'Bookmarked' : 'Bookmark'}</span>
         </button>
       </div>
+
+      {hasDirectBenefitTransfer(scheme) && (
+        <p className="scheme-card__direct-benefit" role="note">
+          <Check size={15} aria-hidden="true" />
+          <span>Direct Benefit Transfer</span>
+        </p>
+      )}
 
       <p className="scheme-card__benefit">
         <HandCoins size={20} aria-hidden="true" />
@@ -143,12 +158,9 @@ function iconFor(group: TargetGroup) {
   }
 }
 
-function readSavedSchemeIds(): string[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const value: unknown = JSON.parse(window.localStorage.getItem(SAVED_SCHEMES_KEY) ?? '[]');
-    return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
-  } catch {
-    return [];
-  }
+function hasDirectBenefitTransfer(scheme: Scheme): boolean {
+  const details = `${scheme.description} ${scheme.benefit}`;
+  return /direct benefit(?: transfer)?/i.test(details)
+    || /\bDBT\b/i.test(details)
+    || /MahaDBT/i.test(scheme.name);
 }

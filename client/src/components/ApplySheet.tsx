@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { GENDER_LOCAL_NAME, OCCUPATION_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
 import { stateLabel } from '../data/catalog';
 import { copyText } from '../lib/clipboard';
+import { SchemeApplyBar } from './SchemeApplyBar';
 import { SchemeFreshnessNote } from './SchemeFreshnessNote';
 import { SchemeStatusBadges } from './SchemeStatusBadges';
 import type { Profile } from '../lib/profile';
@@ -176,15 +177,11 @@ export function ApplySheet({ scheme, profile, onClose }: ApplySheetProps) {
             <p className="apply-sheet__copy-status" aria-live="polite" role="status">{copyStatus}</p>
           </section>
 
-          {scheme.applyUrl && (
-            <>
-              <p className="apply-sheet__note">This opens the official portal. Nothing is sent from this page.</p>
-              <a className="apply-sheet__apply-link" href={scheme.applyUrl} target="_blank" rel="noopener noreferrer">
-                Apply on official site · सरकारी वेबसाइट पर आवेदन करें
-              </a>
-            </>
+          {(scheme.applyUrl || scheme.schemeUrl || scheme.officialUrl) && (
+            <p className="apply-sheet__note">The official portal opens in a new tab. Nothing is sent from this page.</p>
           )}
         </main>
+        <SchemeApplyBar scheme={scheme} onClose={onClose} />
       </section>
     </div>
   );

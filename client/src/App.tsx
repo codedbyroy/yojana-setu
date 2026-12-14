@@ -1,12 +1,13 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { ArrowRight, LoaderCircle } from 'lucide-react';
+import { ArrowRight, Bookmark, FileText, LoaderCircle, MapPin, Search } from 'lucide-react';
 import { AppHeader } from './components/AppHeader';
 import { EligibilityWizard } from './components/EligibilityWizard';
 import { PageContainer } from './components/PageContainer';
 import { ToastStack } from './components/ToastStack';
 import { NationalHub } from './pages/NationalHub';
 import { AppLink, usePathname } from './lib/router';
-import { isStateId } from './data/catalog';
+import { requestExploreTab, requestSavedSchemes } from './lib/exploreNavigation';
+import { isStateId, STATE_GROUPS } from './data/catalog';
 import type { EligibilityLaunch, OpenEligibility } from './types';
 
 const StateLanding = lazy(() => import('./components/StateLanding'));
@@ -57,8 +58,34 @@ export default function App() {
       </main>
       <ToastStack />
       <SiteFooter />
+      <MobileBottomNav />
       <EligibilityWizard open={wizardOpen} initial={eligibilityInitial} onClose={closeEligibility} />
     </div>
+  );
+}
+
+function MobileBottomNav() {
+  const regionCount = STATE_GROUPS.states.length + STATE_GROUPS.uts.length;
+
+  return (
+    <nav className="mobile-bottom-nav" aria-label="Quick navigation">
+      <a href="#explore" className="mobile-bottom-nav__link" onClick={() => requestExploreTab('schemes')}>
+        <Search size={19} aria-hidden="true" />
+        <span>Discover</span>
+      </a>
+      <a href="#states" className="mobile-bottom-nav__link">
+        <MapPin size={19} aria-hidden="true" />
+        <span>States ({regionCount})</span>
+      </a>
+      <a href="#explore" className="mobile-bottom-nav__link" onClick={() => requestExploreTab('rules')}>
+        <FileText size={19} aria-hidden="true" />
+        <span>Rules</span>
+      </a>
+      <a href="#explore" className="mobile-bottom-nav__link" onClick={requestSavedSchemes}>
+        <Bookmark size={19} aria-hidden="true" />
+        <span>Saved</span>
+      </a>
+    </nav>
   );
 }
 

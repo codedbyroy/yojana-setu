@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
-import { ArrowRight, Info, Search } from 'lucide-react';
-import { normalizeStateCode, SAMPLE_SCHEMES, STATES, TARGET_GROUPS } from '../data/catalog';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Bookmark, Info, Search } from 'lucide-react';
+import { STATES, TARGET_GROUPS } from '../data/catalog';
 import { GROUP_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
-import { filterRules, filterSchemes, getStateDisplay, normalizeScheme } from '../lib/api';
+import { filterRules, filterSchemes, getStateDisplay } from '../lib/api';
+import { EXPLORE_TAB_EVENT, SHOW_SAVED_SCHEMES_EVENT, type ExploreTab } from '../lib/exploreNavigation';
+import { readSavedSchemeIds, SAVED_SCHEMES_CHANGED_EVENT } from '../lib/savedSchemes';
 import { useGovernmentFeed } from '../hooks/useGovernmentFeed';
-import type { OpenEligibility, Scheme, StateFilter, StateId, TargetGroupFilter } from '../types';
+import { useStateSchemeCounts } from '../hooks/useStateSchemeCounts';
+import type { OpenEligibility, StateFilter, StateId, TargetGroupFilter } from '../types';
 import { RuleCard } from './RuleCard';
 import { SchemeCard } from './SchemeCard';
 import { PageContainer } from './PageContainer';
@@ -15,19 +18,19 @@ interface ExploreSectionProps {
   onCheckEligibility: OpenEligibility;
 }
 
-type FeedTab = 'schemes' | 'rules';
-
 const NATIONAL_EXPLORE_HREF = `${(import.meta.env.BASE_URL ?? '/').replace(/\/+$/, '')}/#explore`;
 
 export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEligibility }: ExploreSectionProps) {
-  const [tab, setTab] = useState<FeedTab>(initialTab);
+  const [tab, setTab] = useState<ExploreTab>(initialTab);
   const [state, setState] = useState<StateFilter>(initialState ?? 'all');
   const [targetGroup, setTargetGroup] = useState<TargetGroupFilter>('all');
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [stateCounts, setStateCounts] = useState<Record<StateId, number>>(getCatalogStateCounts);
-  const [stateCountsReady, setStateCountsReady] = useState(false);
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [savedSchemeIds, setSavedSchemeIds] = useState<string[]>(readSavedSchemeIds);
   const [retryKey, setRetryKey] = useState(0);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const { stateCounts, stateCountsReady } = useStateSchemeCounts();
 
   useEffect(() => {
     const timeout = window.setTimeout(() => setDebouncedSearch(search), 260);
@@ -37,23 +40,57 @@ export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEl
   useEffect(() => setTab(initialTab), [initialTab]);
 
   useEffect(() => {
-    const controller = new AbortController();
-    let active = true;
-    void fetchStateCounts(controller.signal).then((counts) => {
-      if (active) {
-        setStateCounts(counts);
-        setStateCountsReady(true);
-      }
-    });
+    const onShortcut = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k' || event.altKey || event.shiftKey) return;
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      event.preventDefault();
+      searchInputRef.current?.focus();
+    };
+    document.addEventListener('keydown', onShortcut);
+    return () => document.removeEventListener('keydown', onShortcut);
+  }, []);
+
+  useEffect(() => {
+    const onExploreTab = (event: Event) => {
+      const nextTab = (event as CustomEvent<unknown>).detail;
+      if (nextTab !== 'schemes' && nextTab !== 'rules') return;
+      setSavedOnly(false);
+      setTab(nextTab);
+    };
+    const onShowSaved = () => {
+      setSavedSchemeIds(readSavedSchemeIds());
+      setSavedOnly(true);
+      setTab('schemes');
+      setState('all');
+      setTargetGroup('all');
+      setSearch('');
+    };
+    const onSavedSchemesChanged = (event: Event) => {
+      const detail = (event as CustomEvent<unknown>).detail;
+      const ids = Array.isArray(detail)
+        ? detail.filter((id): id is string => typeof id === 'string')
+        : readSavedSchemeIds();
+      setSavedSchemeIds(ids);
+    };
+
+    window.addEventListener(EXPLORE_TAB_EVENT, onExploreTab);
+    window.addEventListener(SHOW_SAVED_SCHEMES_EVENT, onShowSaved);
+    window.addEventListener(SAVED_SCHEMES_CHANGED_EVENT, onSavedSchemesChanged);
+    window.addEventListener('storage', onSavedSchemesChanged);
     return () => {
-      active = false;
-      controller.abort();
+      window.removeEventListener(EXPLORE_TAB_EVENT, onExploreTab);
+      window.removeEventListener(SHOW_SAVED_SCHEMES_EVENT, onShowSaved);
+      window.removeEventListener(SAVED_SCHEMES_CHANGED_EVENT, onSavedSchemesChanged);
+      window.removeEventListener('storage', onSavedSchemesChanged);
     };
   }, []);
 
   const feed = useGovernmentFeed({ state, targetGroup, search: debouncedSearch }, retryKey);
   const activeFeed = tab === 'schemes' ? feed.schemes : feed.rules;
-  const visibleSchemes = filterSchemes(feed.schemes.items, state, targetGroup, search);
+  const filteredSchemes = filterSchemes(feed.schemes.items, state, targetGroup, search);
+  const visibleSchemes = savedOnly
+    ? filteredSchemes.filter((scheme) => savedSchemeIds.includes(scheme.id))
+    : filteredSchemes;
   const visibleRules = filterRules(feed.rules.items, state, targetGroup, search);
   const visibleCount = tab === 'schemes' ? visibleSchemes.length : visibleRules.length;
   const jurisdiction = state === 'all' || state === 'national' ? null : state;
@@ -65,6 +102,7 @@ export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEl
     && !feed.schemes.loading;
 
   function clearFilters() {
+    setSavedOnly(false);
     setState(initialState ?? 'all');
     setTargetGroup('all');
     setSearch('');
@@ -83,7 +121,7 @@ export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEl
               type="button"
               role="tab"
               aria-selected={tab === 'schemes'}
-              onClick={() => setTab('schemes')}
+              onClick={() => { setSavedOnly(false); setTab('schemes'); }}
             >
               <strong>Schemes</strong>
               <small>योजनाएँ · {visibleSchemes.length}</small>
@@ -93,7 +131,7 @@ export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEl
               type="button"
               role="tab"
               aria-selected={tab === 'rules'}
-              onClick={() => setTab('rules')}
+              onClick={() => { setSavedOnly(false); setTab('rules'); }}
             >
               <strong>Rules &amp; updates</strong>
               <small>नियम · {visibleRules.length}</small>
@@ -104,18 +142,21 @@ export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEl
             <Search className="search-field__icon" size={24} aria-hidden="true" />
             <label className="sr-only" htmlFor="scheme-search">Search schemes and updates · योजनाएँ और अपडेट खोजें</label>
             <input
+              ref={searchInputRef}
               id="scheme-search"
               type="search"
+              aria-keyshortcuts="Control+K Meta+K"
               autoComplete="off"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search by name · नाम से खोजें"
             />
             {search && <button className="search-clear" type="button" onClick={() => setSearch('')} aria-label="Clear search · खोज मिटाएँ">×</button>}
+            <span className="search-field__shortcut" title="Press Command+K or Ctrl+K" aria-hidden="true"><kbd>⌘K</kbd></span>
           </form>
 
-          <div className="audience-filter" role="group" aria-label="Filter by who the scheme is for">
-            <span className="audience-filter__label">Who is it for?<small>यह किसके लिए है?</small></span>
+          <div className="audience-filter quick-filter-rail" role="group" aria-label="Quick filters by category">
+            <span className="audience-filter__label">Categories<small>श्रेणियाँ</small></span>
             <button
               className={`audience-chip${targetGroup === 'all' ? ' audience-chip--active' : ''}`}
               type="button"
@@ -160,6 +201,14 @@ export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEl
           </div>
         </div>
 
+        {savedOnly && (
+          <div className="saved-schemes-banner" role="status">
+            <Bookmark size={20} aria-hidden="true" />
+            <span>Saved schemes<small>{savedSchemeIds.length} bookmarked on this device</small></span>
+            <button type="button" onClick={() => setSavedOnly(false)}>Show all</button>
+          </div>
+        )}
+
         <p className="feed-results-bar" role="status" aria-live="polite">
           <strong>{visibleCount}</strong> {tab === 'schemes' ? 'schemes' : 'updates'} found
           <small>{tab === 'schemes' ? 'योजनाएँ मिलीं' : 'जानकारी मिली'}</small>
@@ -184,7 +233,7 @@ export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEl
             <div className="scheme-grid">
               {visibleSchemes.map((scheme) => <SchemeCard key={scheme.id} scheme={scheme} onCheckEligibility={onCheckEligibility} />)}
             </div>
-          ) : <EmptyResults onReset={clearFilters} />
+          ) : <EmptyResults onReset={clearFilters} savedOnly={savedOnly} />
         ) : feed.rules.loading ? (
           <p className="feed-loading" role="status">Loading government updates…<small>सरकारी अपडेट लोड हो रहे हैं…</small></p>
         ) : feed.rules.error ? (
@@ -214,12 +263,18 @@ export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEl
   );
 }
 
-function EmptyResults({ onReset }: { onReset: () => void }) {
+function EmptyResults({ onReset, savedOnly = false }: { onReset: () => void; savedOnly?: boolean }) {
   return (
     <div className="empty-state" role="status">
-      <h3>Nothing matched<small>कुछ नहीं मिला</small></h3>
-      <p>Try a shorter word, or choose “Everyone”.<small>छोटा शब्द लिखें या “सबके लिए” चुनें।</small></p>
-      <button className="button button-outline" type="button" onClick={onReset}>Show everything<small>सभी योजनाएँ दिखाएँ</small></button>
+      <h3>{savedOnly ? 'No bookmarks yet' : 'Nothing matched'}<small>{savedOnly ? 'अभी कोई योजना बुकमार्क नहीं है' : 'कुछ नहीं मिला'}</small></h3>
+      <p>
+        {savedOnly ? 'Bookmark a scheme to keep it close by.' : 'Try a shorter word, or choose “Everyone”.'}
+        <small>{savedOnly ? 'किसी योजना को बाद के लिए सेव करें।' : 'छोटा शब्द लिखें या “सबके लिए” चुनें।'}</small>
+      </p>
+      <button className="button button-outline" type="button" onClick={onReset}>
+        {savedOnly ? 'Browse schemes' : 'Show everything'}
+        <small>{savedOnly ? 'योजनाएँ देखें' : 'सभी योजनाएँ दिखाएँ'}</small>
+      </button>
     </div>
   );
 }
@@ -264,110 +319,4 @@ function NoJurisdictionSchemes({ stateId }: { stateId: StateId }) {
       </a>
     </div>
   );
-}
-
-function getCatalogStateCounts(): Record<StateId, number> {
-  return countStateSchemes(SAMPLE_SCHEMES);
-}
-
-async function fetchStateCounts(signal: AbortSignal): Promise<Record<StateId, number>> {
-  try {
-    const response = await fetch('/api/states', {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      signal,
-    });
-    if (!response.ok) throw new Error(`State counts unavailable (${response.status})`);
-    const payload: unknown = await response.json();
-    const counts = parseStateCounts(payload);
-    if (!counts) throw new Error('The state-count response was not recognized');
-    return counts;
-  } catch {
-    return fetchCatalogStateCounts(signal);
-  }
-}
-
-async function fetchCatalogStateCounts(signal: AbortSignal): Promise<Record<StateId, number>> {
-  try {
-    const base = (import.meta.env.BASE_URL ?? '/').replace(/\/+$/, '');
-    const response = await fetch(`${base}/data/schemes.json`, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      signal,
-    });
-    if (!response.ok) throw new Error(`Static scheme catalog unavailable (${response.status})`);
-    const payload: unknown = await response.json();
-    if (!Array.isArray(payload)) throw new Error('The static scheme catalog is not a list');
-    return countStateSchemes(payload.map((scheme, index) => normalizeScheme(scheme, index)));
-  } catch {
-    return getCatalogStateCounts();
-  }
-}
-
-function countStateSchemes(schemes: Scheme[]): Record<StateId, number> {
-  const counts = Object.fromEntries(STATES.map(({ id }) => [id, 0])) as Record<StateId, number>;
-  for (const scheme of schemes) {
-    if (scheme.stateCode !== 'national') counts[scheme.stateCode] += 1;
-  }
-  return counts;
-}
-
-function parseStateCounts(payload: unknown): Record<StateId, number> | null {
-  const rows = getStateCountRows(payload);
-  if (!rows) return null;
-  const counts = Object.fromEntries(STATES.map(({ id }) => [id, 0])) as Record<StateId, number>;
-  let recognized = 0;
-  for (const row of rows) {
-    if (!isRecord(row)) continue;
-    const rawCode = firstValue(row, ['stateCode', 'state_code', 'stateId', 'state_id', 'stateName', 'state_name', 'code', 'id', 'slug', 'state']);
-    if (typeof rawCode !== 'string' && typeof rawCode !== 'number') continue;
-    const stateCode = normalizeStateCode(String(rawCode));
-    if (!stateCode || stateCode === 'national') continue;
-    const rawCount = firstValue(row, ['schemeCount', 'scheme_count', 'schemesCount', 'schemes_count', 'totalSchemes', 'total_schemes', 'count', 'total']);
-    const count = toCount(rawCount)
-      ?? (Array.isArray(row.schemes) ? row.schemes.length : toCount(row.schemes));
-    if (count === null) continue;
-    counts[stateCode] = count;
-    recognized += 1;
-  }
-  return recognized > 0 || rows.length === 0 ? counts : null;
-}
-
-function getStateCountRows(payload: unknown): unknown[] | null {
-  if (Array.isArray(payload)) return payload;
-  if (!isRecord(payload)) return null;
-  for (const key of ['states', 'items', 'results', 'data', 'counts']) {
-    const value = payload[key];
-    if (Array.isArray(value)) return value;
-    if (isRecord(value)) {
-      const nested = getStateCountRows(value);
-      if (nested) return nested;
-      const stateRows = Object.entries(value)
-        .filter(([state]) => {
-          const code = normalizeStateCode(state);
-          return code !== undefined && code !== 'national';
-        })
-        .map(([stateCode, count]) => isRecord(count)
-          ? { stateCode, ...count }
-          : { stateCode, schemeCount: count });
-      if (stateRows.length > 0) return stateRows;
-    }
-  }
-  return null;
-}
-
-function firstValue(record: Record<string, unknown>, keys: string[]): unknown {
-  for (const key of keys) {
-    if (record[key] !== undefined && record[key] !== null) return record[key];
-  }
-  return undefined;
-}
-
-function toCount(value: unknown): number | null {
-  const count = typeof value === 'number' ? value : typeof value === 'string' && value.trim() ? Number(value) : NaN;
-  return Number.isFinite(count) && count >= 0 ? Math.floor(count) : null;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

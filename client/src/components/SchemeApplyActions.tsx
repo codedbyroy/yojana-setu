@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, Check, Copy, ExternalLink, Phone, X } from 'lucide-react';
+import { ArrowUpRight, Copy, ExternalLink, Phone, X } from 'lucide-react';
 import { GENDER_LOCAL_NAME, OCCUPATION_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
 import { stateLabel } from '../data/catalog';
 import { useLocalProfile } from '../context/LocalProfileContext';
 import { copyText } from '../lib/clipboard';
+import { SchemeApplyBar } from './SchemeApplyBar';
 import { SchemeFreshnessNote } from './SchemeFreshnessNote';
 import { SchemeStatusBadges } from './SchemeStatusBadges';
 import type { LocalProfile, ProfileField, Scheme } from '../types';
@@ -268,12 +269,9 @@ function BeforeYouApplySheet({ scheme, onClose }: { scheme: Scheme; onClose: () 
           </div>
         </details>
 
-        <footer className="apply-sheet__footer">
+        <SchemeApplyBar scheme={scheme} onClose={onClose}>
           <SupportPath scheme={scheme} departmentUrl={departmentUrl} inSheet />
-          <button className="button button-outline" type="button" onClick={onClose}>
-            <Check size={19} aria-hidden="true" /><span>Done<small>हो गया</small></span>
-          </button>
-        </footer>
+        </SchemeApplyBar>
       </section>
     </div>
   );
