@@ -120,9 +120,8 @@ function SiteFooter() {
           <p className="site-footer__hindi">आपके हक़ की योजनाएँ, आसान भाषा में।</p>
         </div>
         <p className="site-footer__disclaimer">
-          This is an independent guide, not a government website. Always confirm the final details on the
-          official scheme website before you apply.
-          <small>यह सरकारी वेबसाइट नहीं, एक स्वतंत्र मार्गदर्शिका है। आवेदन से पहले सरकारी वेबसाइट पर पूरी जानकारी जाँचें।</small>
+          Yojana Setu is an informational directory and is not a Government of India website.
+          <small>यह योजनाओं की जानकारी देने वाली निर्देशिका है, भारत सरकार की वेबसाइट नहीं है।</small>
         </p>
         <a
           className="button button-outline"

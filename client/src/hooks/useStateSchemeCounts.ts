@@ -1,62 +1,73 @@
 import { useEffect, useState } from 'react';
-import { normalizeStateCode, SAMPLE_SCHEMES, STATES } from '../data/catalog';
+import { normalizeStateCode, STATES } from '../data/catalog';
 import { normalizeScheme } from '../lib/api';
 import type { Scheme, StateId } from '../types';
 
 export type StateSchemeCounts = Record<StateId, number>;
 
-let stateCountsRequest: Promise<StateSchemeCounts> | null = null;
+interface StateSchemeCountResult {
+  counts: StateSchemeCounts;
+  available: boolean;
+}
+
+let stateCountsRequest: Promise<StateSchemeCountResult> | null = null;
 
 export function useStateSchemeCounts() {
-  const [stateCounts, setStateCounts] = useState<StateSchemeCounts>(() => countStateSchemes(SAMPLE_SCHEMES));
+  const [stateCounts, setStateCounts] = useState<StateSchemeCounts>(emptyStateCounts);
   const [stateCountsReady, setStateCountsReady] = useState(false);
+  const [stateCountsAvailable, setStateCountsAvailable] = useState(false);
 
   useEffect(() => {
     let active = true;
-    void loadStateCounts().then((counts) => {
+    void loadStateCounts().then((result) => {
       if (!active) return;
-      setStateCounts(counts);
+      setStateCounts(result.counts);
+      setStateCountsAvailable(result.available);
       setStateCountsReady(true);
     });
     return () => { active = false; };
   }, []);
 
-  return { stateCounts, stateCountsReady };
+  return { stateCounts, stateCountsReady, stateCountsAvailable };
 }
 
-function loadStateCounts(): Promise<StateSchemeCounts> {
+function loadStateCounts(): Promise<StateSchemeCountResult> {
   stateCountsRequest ??= fetchStateCounts();
   return stateCountsRequest;
 }
 
-async function fetchStateCounts(): Promise<StateSchemeCounts> {
+async function fetchStateCounts(): Promise<StateSchemeCountResult> {
   try {
     const response = await fetch('/api/states', { headers: { Accept: 'application/json' } });
     if (!response.ok) throw new Error(`State counts unavailable (${response.status})`);
     const counts = parseStateCounts(await response.json());
     if (!counts) throw new Error('The state-count response was not recognized');
-    return counts;
+    return { counts, available: true };
   } catch {
     stateCountsRequest = null;
     return fetchCatalogStateCounts();
   }
 }
 
-async function fetchCatalogStateCounts(): Promise<StateSchemeCounts> {
+async function fetchCatalogStateCounts(): Promise<StateSchemeCountResult> {
   try {
     const base = (import.meta.env.BASE_URL ?? '/').replace(/\/+$/, '');
     const response = await fetch(`${base}/data/schemes.json`, { headers: { Accept: 'application/json' } });
     if (!response.ok) throw new Error(`Static scheme catalog unavailable (${response.status})`);
     const payload: unknown = await response.json();
     if (!Array.isArray(payload)) throw new Error('The static scheme catalog is not a list');
-    return countStateSchemes(payload.map((scheme, index) => normalizeScheme(scheme, index)));
+    return { counts: countStateSchemes(payload.map((scheme, index) => normalizeScheme(scheme, index))), available: true };
   } catch {
-    return countStateSchemes(SAMPLE_SCHEMES);
+    return { counts: emptyStateCounts(), available: false };
   }
 }
 
+function emptyStateCounts(): StateSchemeCounts {
+  return Object.fromEntries(STATES.map(({ id }) => [id, 0])) as StateSchemeCounts;
+}
+
 function countStateSchemes(schemes: Scheme[]): StateSchemeCounts {
-  const counts = Object.fromEntries(STATES.map(({ id }) => [id, 0])) as StateSchemeCounts;
+  const counts = emptyStateCounts();
   for (const scheme of schemes) {
     if (scheme.stateCode !== 'national') counts[scheme.stateCode] += 1;
   }
@@ -67,7 +78,7 @@ function parseStateCounts(payload: unknown): StateSchemeCounts | null {
   const rows = getStateCountRows(payload);
   if (!rows) return null;
   const counts = Object.fromEntries(STATES.map(({ id }) => [id, 0])) as StateSchemeCounts;
-  let recognized = 0;
+  const recognizedStateIds = new Set<StateId>();
   for (const row of rows) {
     if (!isRecord(row)) continue;
     const rawCode = firstValue(row, ['stateCode', 'state_code', 'stateId', 'state_id', 'stateName', 'state_name', 'code', 'id', 'slug', 'state']);
@@ -78,9 +89,9 @@ function parseStateCounts(payload: unknown): StateSchemeCounts | null {
     const count = toCount(rawCount) ?? (Array.isArray(row.schemes) ? row.schemes.length : toCount(row.schemes));
     if (count === null) continue;
     counts[stateCode] = count;
-    recognized += 1;
+    recognizedStateIds.add(stateCode);
   }
-  return recognized > 0 || rows.length === 0 ? counts : null;
+  return recognizedStateIds.size === STATES.length ? counts : null;
 }
 
 function getStateCountRows(payload: unknown): unknown[] | null {

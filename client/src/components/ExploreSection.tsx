@@ -30,10 +30,10 @@ export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEl
   const [savedSchemeIds, setSavedSchemeIds] = useState<string[]>(readSavedSchemeIds);
   const [retryKey, setRetryKey] = useState(0);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const { stateCounts, stateCountsReady } = useStateSchemeCounts();
+  const { stateCounts, stateCountsReady, stateCountsAvailable } = useStateSchemeCounts();
 
   useEffect(() => {
-    const timeout = window.setTimeout(() => setDebouncedSearch(search), 260);
+    const timeout = window.setTimeout(() => setDebouncedSearch(search), 300);
     return () => window.clearTimeout(timeout);
   }, [search]);
 
@@ -87,24 +87,28 @@ export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEl
 
   const feed = useGovernmentFeed({ state, targetGroup: 'all', search: debouncedSearch }, retryKey);
   const activeFeed = tab === 'schemes' ? feed.schemes : feed.rules;
-  const availableSchemes = filterSchemes(feed.schemes.items, state, 'all', search);
+  const availableSchemes = filterSchemes(feed.schemes.items, state, 'all', debouncedSearch);
   const countableSchemes = savedOnly
     ? availableSchemes.filter((scheme) => savedSchemeIds.includes(scheme.id))
     : availableSchemes;
-  const filteredSchemes = filterSchemes(feed.schemes.items, state, targetGroup, search);
+  const filteredSchemes = filterSchemes(feed.schemes.items, state, targetGroup, debouncedSearch);
   const visibleSchemes = savedOnly
     ? filteredSchemes.filter((scheme) => savedSchemeIds.includes(scheme.id))
     : filteredSchemes;
-  const availableRules = filterRules(feed.rules.items, state, 'all', search);
-  const visibleRules = filterRules(feed.rules.items, state, targetGroup, search);
+  const availableRules = filterRules(feed.rules.items, state, 'all', debouncedSearch);
+  const visibleRules = filterRules(feed.rules.items, state, targetGroup, debouncedSearch);
   const categoryTotal = tab === 'schemes' ? countableSchemes.length : availableRules.length;
-  const categoryCountsReady = !activeFeed.loading && debouncedSearch === search;
+  const categoryCountsReady = !activeFeed.loading
+    && !activeFeed.error
+    && activeFeed.source === 'live'
+    && debouncedSearch === search;
   const visibleCount = tab === 'schemes' ? visibleSchemes.length : visibleRules.length;
   const hasActiveFilters = state !== (initialState ?? 'all') || targetGroup !== 'all' || Boolean(search.trim()) || savedOnly;
   const jurisdiction = state === 'all' || state === 'national' ? null : state;
   const hasNoJurisdictionSchemes = tab === 'schemes'
     && jurisdiction !== null
     && stateCountsReady
+    && stateCountsAvailable
     && stateCounts[jurisdiction] === 0
     && visibleSchemes.length === 0
     && !feed.schemes.loading;
@@ -132,7 +136,7 @@ export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEl
               onClick={() => { setSavedOnly(false); setTab('schemes'); }}
             >
               <strong>Schemes</strong>
-              <small>योजनाएँ · {visibleSchemes.length}</small>
+              <small>योजनाएँ{categoryCountsReady ? ` · ${visibleSchemes.length}` : ''}</small>
             </button>
             <button
               className={`feed-tab${tab === 'rules' ? ' feed-tab--active' : ''}`}
@@ -142,7 +146,7 @@ export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEl
               onClick={() => { setSavedOnly(false); setTab('rules'); }}
             >
               <strong>Rules &amp; updates</strong>
-              <small>नियम · {visibleRules.length}</small>
+              <small>नियम{categoryCountsReady ? ` · ${visibleRules.length}` : ''}</small>
             </button>
           </div>
 
@@ -159,7 +163,19 @@ export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEl
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search by name · नाम से खोजें"
             />
-            {search && <button className="search-clear" type="button" onClick={() => setSearch('')} aria-label="Clear search · खोज मिटाएँ">×</button>}
+            {search && (
+              <button
+                className="search-clear"
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  searchInputRef.current?.focus();
+                }}
+                aria-label="Clear search · खोज मिटाएँ"
+              >
+                ×
+              </button>
+            )}
             <span className="search-field__shortcut" title="Press Command+K or Ctrl+K" aria-hidden="true"><kbd>⌘K</kbd></span>
           </form>
 
@@ -171,12 +187,12 @@ export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEl
               aria-pressed={targetGroup === 'all'}
               onClick={() => setTargetGroup('all')}
             >
-              Everyone ({categoryTotal})<small>सबके लिए</small>
+              {categoryCountsReady ? `Everyone (${categoryTotal})` : 'Everyone'}<small>सबके लिए</small>
             </button>
             {TARGET_GROUPS.map((group) => {
               const count = tab === 'schemes'
                 ? countableSchemes.filter((scheme) => scheme.targetGroup === group.id).length
-                : filterRules(feed.rules.items, state, group.id, search).length;
+                : filterRules(feed.rules.items, state, group.id, debouncedSearch).length;
               return (
                 <button
                   className={`audience-chip${targetGroup === group.id ? ' audience-chip--active' : ''}`}
@@ -186,7 +202,7 @@ export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEl
                   disabled={categoryCountsReady && count === 0}
                   onClick={() => setTargetGroup(group.id)}
                 >
-                  {group.label} ({count})<small>{GROUP_LOCAL_NAME[group.id]}</small>
+                  {categoryCountsReady ? `${group.label} (${count})` : group.label}<small>{GROUP_LOCAL_NAME[group.id]}</small>
                 </button>
               );
             })}
@@ -223,16 +239,28 @@ export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEl
           </div>
         )}
 
-        <p className="feed-results-bar" role="status" aria-live="polite">
-          <strong>{visibleCount}</strong> {tab === 'schemes' ? 'schemes' : 'updates'} found
-          <small>{tab === 'schemes' ? 'योजनाएँ मिलीं' : 'जानकारी मिली'}</small>
-          {activeFeed.loading ? <small>Loading · लोड हो रहा है</small> : null}
+        <p className="feed-results-bar" role="status" aria-live="polite" aria-atomic="true">
+          {categoryCountsReady ? (
+            <>
+              <strong>{visibleCount}</strong> {tab === 'schemes' ? 'schemes' : 'updates'} found
+              <small>{tab === 'schemes' ? 'योजनाएँ मिलीं' : 'जानकारी मिली'}</small>
+            </>
+          ) : (
+            <span>
+              {activeFeed.error
+                ? 'Result count unavailable'
+                : activeFeed.loading
+                  ? 'Loading results…'
+                  : 'Updating results…'}
+              <small>{activeFeed.error ? 'परिणामों की संख्या उपलब्ध नहीं है' : 'परिणाम अपडेट हो रहे हैं…'}</small>
+            </span>
+          )}
         </p>
 
         {activeFeed.source === 'preview' && !activeFeed.loading && (
           <p className="preview-notice" role="note">
             <Info size={20} aria-hidden="true" />
-            <span>Always confirm the final details on the official government website before applying.<small>आवेदन से पहले सरकारी वेबसाइट पर पूरी जानकारी जाँचें।</small></span>
+            <span>Confirm eligibility, deadlines, and rules on the official website before applying.<small>आवेदन से पहले आधिकारिक वेबसाइट पर पात्रता, अंतिम तिथियाँ और नियम जाँचें।</small></span>
           </p>
         )}
 
@@ -295,8 +323,8 @@ function EmptyResults({ onReset, savedOnly = false }: { onReset: () => void; sav
 
 function SchemeSkeletonGrid() {
   return (
-    <div className="scheme-grid" role="status" aria-label="Loading schemes">
-      {Array.from({ length: 3 }, (_, index) => (
+    <div className="scheme-grid" role="status" aria-label="Loading schemes" aria-busy="true">
+      {Array.from({ length: 6 }, (_, index) => (
         <div className="scheme-skeleton animate-pulse" key={index} aria-hidden="true">
           <span className="scheme-skeleton__line scheme-skeleton__line--short" />
           <span className="scheme-skeleton__line" />

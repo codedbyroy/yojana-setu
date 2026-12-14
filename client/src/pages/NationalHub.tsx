@@ -32,7 +32,7 @@ export function NationalHub({ onCheckEligibility }: { onCheckEligibility: OpenEl
 
           <ul className="hero__facts">
             <li><CheckCircle2 size={22} aria-hidden="true" /><span>No account needed<small>खाता ज़रूरी नहीं</small></span></li>
-            <li><CheckCircle2 size={22} aria-hidden="true" /><span>Takes one minute<small>एक मिनट में</small></span></li>
+            <li><CheckCircle2 size={22} aria-hidden="true" /><span>No Aadhaar for this check<small>इस जाँच के लिए आधार नहीं चाहिए</small></span></li>
             <li><CheckCircle2 size={22} aria-hidden="true" /><span>Works on a phone<small>फोन पर चलता है</small></span></li>
           </ul>
         </PageContainer>
@@ -48,8 +48,7 @@ export function NationalHub({ onCheckEligibility }: { onCheckEligibility: OpenEl
             <h2 className="section-heading">Not sure where to start?</h2>
             <p className="closing-card__hindi">समझ नहीं आ रहा कहाँ से शुरू करें?</p>
             <p>
-              Answer three simple questions. We show the schemes that may fit you and the reasons
-              the others do not.
+              Share a few details. We show schemes that may fit you and why others may not.
             </p>
           </div>
           <button className="button button-light button-xl" type="button" onClick={() => onCheckEligibility()}>

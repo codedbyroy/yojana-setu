@@ -13,8 +13,8 @@ const steps = [
   {
     number: '2',
     icon: BadgeCheck,
-    title: 'Answer 3 questions',
-    local: 'तीन सवाल',
+    title: 'Share a few details',
+    local: 'कुछ जानकारी दें',
     description: 'Your age, yearly income, and what you do.',
     descriptionLocal: 'आपकी उम्र, सालाना आय और आपका काम।',
   },
@@ -23,8 +23,8 @@ const steps = [
     icon: ArrowDown,
     title: 'See your schemes',
     local: 'अपनी योजनाएँ देखें',
-    description: 'A simple list with a link to apply.',
-    descriptionLocal: 'आवेदन के लिंक के साथ आसान सूची।',
+    description: 'Review schemes and available application links.',
+    descriptionLocal: 'योजनाएँ और उपलब्ध आवेदन लिंक देखें।',
   },
 ];
 

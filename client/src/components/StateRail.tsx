@@ -23,7 +23,7 @@ export function StateRail({ activeState, compact = false }: StateRailProps) {
   const [jurisdictionView, setJurisdictionView] = useState<JurisdictionView>(() => (
     activeState || (typeof window !== 'undefined' && window.location.hash === '#states') ? 'regions' : 'national'
   ));
-  const { stateCounts, stateCountsReady } = useStateSchemeCounts();
+  const { stateCounts, stateCountsReady, stateCountsAvailable } = useStateSchemeCounts();
   const needle = search.trim().toLocaleLowerCase();
   const matchesSearch = (state: StateInfo) => !needle
     || `${state.name} ${state.abbreviation} ${state.id} ${STATE_LOCAL_NAME[state.id]}`.toLocaleLowerCase().includes(needle);
@@ -186,9 +186,18 @@ export function StateRail({ activeState, compact = false }: StateRailProps) {
                     >
                       <span className="state-rail__chip-name">{state.name}</span>
                       <span className="state-rail__chip-local">{STATE_LOCAL_NAME[state.id]}</span>
-                      <span className="state-rail__chip-count" title={`${stateCounts[state.id]} schemes listed`}>
-                        <strong>{stateCounts[state.id]}</strong><span>schemes</span>
-                      </span>
+                      {stateCountsReady && stateCountsAvailable ? (
+                        <span className="state-rail__chip-count" title={`${stateCounts[state.id]} schemes listed`}>
+                          <strong>{stateCounts[state.id]}</strong><span>schemes</span>
+                        </span>
+                      ) : (
+                        <span className="state-rail__chip-count">
+                          <span aria-hidden="true">{stateCountsReady ? '—' : '…'}</span>
+                          <span className="sr-only">
+                            {stateCountsReady ? 'Scheme count unavailable' : 'Loading scheme count'}
+                          </span>
+                        </span>
+                      )}
                       {activeState === state.id && (
                         <span className="state-rail__chip-check">
                           <Check size={14} aria-hidden="true" />

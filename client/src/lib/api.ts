@@ -259,8 +259,8 @@ export function normalizeScheme(value: unknown, index = 0): Scheme {
       ? record.requiresFarmer
       : record.requires_farmer === true || record.requires_farmer === 1,
     gender: normalizeGender(genderValue ?? record.gender_code),
-    createdAt: canonicalOrFallbackString(record, 'createdAt', ['created_at']) || '2026-01-01T00:00:00.000Z',
-    updatedAt: canonicalOrFallbackString(record, 'updatedAt', ['updated_at']) || '2026-01-01T00:00:00.000Z',
+    createdAt: canonicalOrFallbackString(record, 'createdAt', ['created_at']),
+    updatedAt: canonicalOrFallbackString(record, 'updatedAt', ['updated_at']),
   };
 }
 
@@ -290,8 +290,8 @@ export function normalizeRule(value: unknown, index = 0): GovtRule {
       : sourceUrlValue === null
         ? null
         : recordString(record, ['source_url', 'url', 'link']) || null,
-    createdAt: canonicalOrFallbackString(record, 'createdAt', ['created_at']) || '2026-01-01T00:00:00.000Z',
-    updatedAt: canonicalOrFallbackString(record, 'updatedAt', ['updated_at']) || '2026-01-01T00:00:00.000Z',
+    createdAt: canonicalOrFallbackString(record, 'createdAt', ['created_at']),
+    updatedAt: canonicalOrFallbackString(record, 'updatedAt', ['updated_at']),
   };
 }
 

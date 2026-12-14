@@ -1,7 +1,5 @@
 import type { GovtRule, Scheme, StateCode, StateId, StateInfo, TargetGroup, TargetGroupInfo } from '../types';
 
-const PREVIEW_TIMESTAMP = '2026-01-01T00:00:00.000Z';
-
 export const STATES: StateInfo[] = [
   { id: 'up', route: '/state/up', name: 'Uttar Pradesh', abbreviation: 'UP', region: 'North India', description: 'Explore state support and central schemes for residents of Uttar Pradesh.', accent: '#c98645', kind: 'state' },
   { id: 'bihar', route: '/state/bihar', name: 'Bihar', abbreviation: 'BR', region: 'East India', description: 'Find public benefit schemes and guidance for people across Bihar.', accent: '#418671', kind: 'state' },
@@ -255,8 +253,8 @@ function previewScheme(
     applicationDeadline: scheme.applicationDeadline ?? null,
     requiresFarmer: scheme.requiresFarmer ?? false,
     gender: scheme.gender ?? null,
-    createdAt: scheme.createdAt ?? PREVIEW_TIMESTAMP,
-    updatedAt: scheme.updatedAt ?? PREVIEW_TIMESTAMP,
+    createdAt: scheme.createdAt ?? '',
+    updatedAt: scheme.updatedAt ?? '',
   };
 }
 
@@ -271,7 +269,7 @@ function previewRule(rule: Pick<GovtRule, 'id' | 'title' | 'summary' | 'details'
     effectiveDate: rule.effectiveDate ?? null,
     deadline: rule.deadline ?? null,
     sourceUrl: rule.sourceUrl ?? null,
-    createdAt: rule.createdAt ?? PREVIEW_TIMESTAMP,
-    updatedAt: rule.updatedAt ?? PREVIEW_TIMESTAMP,
+    createdAt: rule.createdAt ?? '',
+    updatedAt: rule.updatedAt ?? '',
   };
 }

@@ -1,19 +1,25 @@
 import type { Scheme } from '../types';
 
 export function SchemeFreshnessNote({ scheme }: { scheme: Scheme }) {
-  const date = formatInformationDate(scheme.linkCheckedAt ?? scheme.updatedAt);
+  const linkCheckedAt = scheme.linkCheckedAt?.trim();
+  const date = formatInformationDate(linkCheckedAt || scheme.updatedAt);
+  if (!date) return null;
+
+  const label = linkCheckedAt ? 'Link last checked' : 'Information last updated';
+  const localLabel = linkCheckedAt ? 'लिंक की आख़िरी जाँच' : 'जानकारी आख़िरी बार अपडेट';
 
   return (
     <p className="scheme-freshness-note" role="note">
-      Information last checked: {date}. Confirm eligibility, dates and documents on the official department website.
-      <small>जानकारी जाँचने की तारीख: {date}। पात्रता, तारीख़ों और दस्तावेज़ों की पुष्टि आधिकारिक विभाग की वेबसाइट पर करें।</small>
+      {label}: {date}.
+      <small>{localLabel}: {date}।</small>
     </p>
   );
 }
 
-function formatInformationDate(value: string): string {
+function formatInformationDate(value: string | null | undefined): string | null {
+  if (!value?.trim()) return null;
   const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return 'Not confirmed';
+  if (!Number.isFinite(date.getTime())) return null;
   return new Intl.DateTimeFormat('en-IN', {
     day: 'numeric',
     month: 'short',

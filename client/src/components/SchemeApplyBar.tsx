@@ -37,6 +37,10 @@ export function SchemeApplyBar({ scheme, onClose, children }: SchemeApplyBarProp
   return (
     <footer className="scheme-apply-bar">
       {children && <div className="scheme-apply-bar__support">{children}</div>}
+      <p className="scheme-apply-bar__disclaimer" role="note">
+        Confirm eligibility, deadlines, and rules on the official website before applying.
+        <small>आवेदन से पहले आधिकारिक वेबसाइट पर पात्रता, अंतिम तिथियाँ और नियम जाँचें।</small>
+      </p>
       <div className="scheme-apply-bar__actions">
         <button className="scheme-apply-bar__close" type="button" onClick={onClose}>
           <Check size={18} aria-hidden="true" />

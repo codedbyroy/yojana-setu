@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -77,9 +77,11 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
   const [result, setResult] = useState<EligibilityResult>(EMPTY_RESULT);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [submitAttemptCount, setSubmitAttemptCount] = useState(0);
   const requestController = useRef<AbortController | null>(null);
   const dialogRef = useRef<HTMLElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const errorSummaryRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!open) {
@@ -102,6 +104,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
     setResult(EMPTY_RESULT);
     setError('');
     setLoading(false);
+    setSubmitAttemptCount(0);
     return () => requestController.current?.abort();
   }, [open, initial?.stateCode, initial?.targetGroup]);
 
@@ -147,6 +150,10 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
     };
   }, [open, onClose]);
 
+  useEffect(() => {
+    if (submitAttemptCount > 0) errorSummaryRef.current?.focus();
+  }, [submitAttemptCount]);
+
   if (!open) return null;
 
   const ageNumber = Number(age);
@@ -163,6 +170,18 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
     : '';
   const stateName = stateCode ? stateLabel(stateCode) : '';
   const hasResults = result.eligible.length > 0 || result.ineligible.length > 0;
+
+  function submitStepTwo(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAgeTouched(true);
+    setIncomeTouched(true);
+    if (!stepTwoValid) {
+      setSubmitAttemptCount((count) => count + 1);
+      return;
+    }
+    setSubmitAttemptCount(0);
+    void findMatches();
+  }
 
   async function findMatches() {
     if (!stateCode || !targetGroup || !stepTwoValid) return;
@@ -333,7 +352,44 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
           )}
 
           {step === 2 && (
-            <div className="wizard-step">
+            <form id="eligibility-step-two" className="wizard-step" noValidate onSubmit={submitStepTwo}>
+              {submitAttemptCount > 0 && (ageError || incomeError) && (
+                <div
+                  ref={errorSummaryRef}
+                  className="wizard-error-summary"
+                  role="group"
+                  aria-labelledby="wizard-error-summary-title"
+                  tabIndex={-1}
+                >
+                  <h3 id="wizard-error-summary-title">
+                    There’s a problem with your answers
+                    <small>आपके जवाबों में कुछ जानकारी ठीक करें</small>
+                  </h3>
+                  <p>Review these fields:<small>इन जानकारी वाले स्थानों को देखें:</small></p>
+                  <ul>
+                    {ageError && (
+                      <li>
+                        <a href="#applicant-age" onClick={(event) => {
+                          event.preventDefault();
+                          document.getElementById('applicant-age')?.focus();
+                        }}>
+                          Age · उम्र: {ageError}
+                        </a>
+                      </li>
+                    )}
+                    {incomeError && (
+                      <li>
+                        <a href="#family-income" onClick={(event) => {
+                          event.preventDefault();
+                          document.getElementById('family-income')?.focus();
+                        }}>
+                          Yearly family income · सालाना आय: {incomeError}
+                        </a>
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              )}
               <p className="profile-recap">
                 <MapPin size={22} aria-hidden="true" />
                 {stateCode ? (STATE_LOCAL_NAME[stateCode] || stateName) : ''} · {GROUP_LOCAL_NAME[targetGroup as TargetGroup] || ''}
@@ -450,8 +506,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
                 </button>
               )}
               {profileNotice && <p className="profile-storage-status" role="status">{profileNotice}</p>}
-
-            </div>
+            </form>
           )}
 
           {step === 3 && (
@@ -532,7 +587,7 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
               <button className="wizard-back" type="button" onClick={() => setStep(1)}>
                 <ArrowLeft size={20} aria-hidden="true" /><span>Back<small>वापस</small></span>
               </button>
-              <button className="button button-primary" type="button" disabled={!stepTwoValid} onClick={findMatches}>
+              <button className="button button-primary" type="submit" form="eligibility-step-two">
                 <span className="button__label">Show my schemes<small>मेरी योजनाएँ दिखाएँ</small></span>
                 <ArrowRight size={22} aria-hidden="true" />
               </button>
