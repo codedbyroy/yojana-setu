@@ -2,6 +2,8 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { ArrowRight, LoaderCircle } from 'lucide-react';
 import { AppHeader } from './components/AppHeader';
 import { EligibilityWizard } from './components/EligibilityWizard';
+import { PageContainer } from './components/PageContainer';
+import { ToastStack } from './components/ToastStack';
 import { NationalHub } from './pages/NationalHub';
 import { AppLink, usePathname } from './lib/router';
 import { isStateId } from './data/catalog';
@@ -39,9 +41,10 @@ export default function App() {
   }, [routePath]);
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" id="top">
+      <a className="skip-link" href="#main-content">Skip to main content<small>मुख्य सामग्री पर जाएँ</small></a>
       <AppHeader onCheckEligibility={openEligibility} currentPath={routePath} eligibilityOpen={wizardOpen} />
-      <main>
+      <main id="main-content" className="scroll-mt-24" tabIndex={-1}>
         {routePath === '/' ? (
           <NationalHub onCheckEligibility={openEligibility} />
         ) : stateId && isStateId(stateId) ? (
@@ -52,6 +55,7 @@ export default function App() {
           <NotFound />
         )}
       </main>
+      <ToastStack />
       <SiteFooter />
       <EligibilityWizard open={wizardOpen} initial={eligibilityInitial} onClose={closeEligibility} />
     </div>
@@ -83,7 +87,7 @@ function NotFound() {
 function SiteFooter() {
   return (
     <footer className="site-footer">
-      <div className="container site-footer__inner">
+      <PageContainer className="site-footer__inner">
         <div>
           <strong className="site-footer__brand">YojanaSetu</strong>
           <p className="site-footer__hindi">आपके हक़ की योजनाएँ, आसान भाषा में।</p>
@@ -103,7 +107,7 @@ function SiteFooter() {
         >
           <span className="button__label">Back to top<small>ऊपर जाएँ</small></span>
         </a>
-      </div>
+      </PageContainer>
     </footer>
   );
 }

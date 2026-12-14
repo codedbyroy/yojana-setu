@@ -1,4 +1,5 @@
 import { ArrowDown, BadgeCheck, Search } from 'lucide-react';
+import { PageContainer } from './PageContainer';
 
 const steps = [
   {
@@ -29,9 +30,9 @@ const steps = [
 
 export function HowItWorks() {
   return (
-    <section className="how-section" id="how-it-works" aria-labelledby="how-title">
-      <div className="container">
-        <h2 id="how-title" className="section-title">How it works</h2>
+    <section className="how-section page-section scroll-mt-24" id="how-it-works" aria-labelledby="how-title">
+      <PageContainer>
+        <h2 id="how-title" className="section-title section-heading">How it works</h2>
         <p className="section-sub">कैसे काम करता है — बस तीन आसान कदम।</p>
 
         <div className="how-steps">
@@ -46,7 +47,7 @@ export function HowItWorks() {
             </article>
           ))}
         </div>
-      </div>
+      </PageContainer>
     </section>
   );
 }

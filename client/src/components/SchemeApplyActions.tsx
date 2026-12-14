@@ -47,8 +47,8 @@ export function SchemeApplyActions({ scheme }: SchemeApplyActionsProps) {
           onClick={() => setSheetOpen(true)}
         >
           <span className="button__label">
-            {directApplyUrl ? 'Apply on official site' : 'Official scheme page'}
-            <small>{directApplyUrl ? 'सरकारी वेबसाइट पर आवेदन करें' : 'योजना का सरकारी पेज खोलें'}</small>
+            Apply on official portal
+            <small>सरकारी वेबसाइट पर आवेदन करें</small>
           </span>
           <ArrowUpRight size={21} aria-hidden="true" />
         </a>

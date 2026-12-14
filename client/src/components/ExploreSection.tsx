@@ -7,9 +7,11 @@ import { useGovernmentFeed } from '../hooks/useGovernmentFeed';
 import type { OpenEligibility, Scheme, StateFilter, StateId, TargetGroupFilter } from '../types';
 import { RuleCard } from './RuleCard';
 import { SchemeCard } from './SchemeCard';
+import { PageContainer } from './PageContainer';
 
 interface ExploreSectionProps {
   initialState?: StateId;
+  initialTab?: 'schemes' | 'rules';
   onCheckEligibility: OpenEligibility;
 }
 
@@ -17,19 +19,22 @@ type FeedTab = 'schemes' | 'rules';
 
 const NATIONAL_EXPLORE_HREF = `${(import.meta.env.BASE_URL ?? '/').replace(/\/+$/, '')}/#explore`;
 
-export function ExploreSection({ initialState, onCheckEligibility }: ExploreSectionProps) {
-  const [tab, setTab] = useState<FeedTab>('schemes');
+export function ExploreSection({ initialState, initialTab = 'schemes', onCheckEligibility }: ExploreSectionProps) {
+  const [tab, setTab] = useState<FeedTab>(initialTab);
   const [state, setState] = useState<StateFilter>(initialState ?? 'all');
   const [targetGroup, setTargetGroup] = useState<TargetGroupFilter>('all');
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [stateCounts, setStateCounts] = useState<Record<StateId, number>>(getCatalogStateCounts);
   const [stateCountsReady, setStateCountsReady] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => setDebouncedSearch(search), 260);
     return () => window.clearTimeout(timeout);
   }, [search]);
+
+  useEffect(() => setTab(initialTab), [initialTab]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -46,7 +51,7 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
     };
   }, []);
 
-  const feed = useGovernmentFeed({ state, targetGroup, search: debouncedSearch });
+  const feed = useGovernmentFeed({ state, targetGroup, search: debouncedSearch }, retryKey);
   const activeFeed = tab === 'schemes' ? feed.schemes : feed.rules;
   const visibleSchemes = filterSchemes(feed.schemes.items, state, targetGroup, search);
   const visibleRules = filterRules(feed.rules.items, state, targetGroup, search);
@@ -66,9 +71,9 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
   }
 
   return (
-    <section className="explore-section" id="explore" aria-labelledby="explore-title">
-      <div className="container">
-        <h2 id="explore-title" className="section-title">All schemes and updates</h2>
+    <section className="explore-section page-section scroll-mt-24" id="explore" aria-labelledby="explore-title">
+      <PageContainer>
+        <h2 id="explore-title" className="section-title section-heading">All schemes and updates</h2>
         <p className="section-sub">सभी योजनाएँ और सरकारी जानकारी।</p>
 
         <div className="feed-toolbar">
@@ -95,17 +100,19 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
             </button>
           </div>
 
-          <label className="search-field">
-            <Search size={24} aria-hidden="true" />
-            <span className="sr-only">Search schemes and updates · योजनाएँ और अपडेट खोजें</span>
+          <form className="search-field" role="search" aria-label="Search schemes and updates · योजनाएँ और अपडेट खोजें" onSubmit={(event) => event.preventDefault()}>
+            <Search className="search-field__icon" size={24} aria-hidden="true" />
+            <label className="sr-only" htmlFor="scheme-search">Search schemes and updates · योजनाएँ और अपडेट खोजें</label>
             <input
+              id="scheme-search"
               type="search"
+              autoComplete="off"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search by name · नाम से खोजें"
             />
             {search && <button className="search-clear" type="button" onClick={() => setSearch('')} aria-label="Clear search · खोज मिटाएँ">×</button>}
-          </label>
+          </form>
 
           <div className="audience-filter" role="group" aria-label="Filter by who the scheme is for">
             <span className="audience-filter__label">Who is it for?<small>यह किसके लिए है?</small></span>
@@ -153,7 +160,7 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
           </div>
         </div>
 
-        <p className="feed-results-bar" aria-live="polite">
+        <p className="feed-results-bar" role="status" aria-live="polite">
           <strong>{visibleCount}</strong> {tab === 'schemes' ? 'schemes' : 'updates'} found
           <small>{tab === 'schemes' ? 'योजनाएँ मिलीं' : 'जानकारी मिली'}</small>
           {activeFeed.loading ? <small>Loading · लोड हो रहा है</small> : null}
@@ -167,20 +174,26 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
         )}
 
         {tab === 'schemes' ? (
-          hasNoJurisdictionSchemes && jurisdiction ? (
+          feed.schemes.loading ? (
+            <SchemeSkeletonGrid />
+          ) : feed.schemes.error ? (
+            <FeedErrorPanel message={feed.schemes.error} onRetry={() => setRetryKey((current) => current + 1)} />
+          ) : hasNoJurisdictionSchemes && jurisdiction ? (
             <NoJurisdictionSchemes stateId={jurisdiction} />
           ) : visibleSchemes.length > 0 ? (
             <div className="scheme-grid">
               {visibleSchemes.map((scheme) => <SchemeCard key={scheme.id} scheme={scheme} onCheckEligibility={onCheckEligibility} />)}
             </div>
           ) : <EmptyResults onReset={clearFilters} />
-        ) : (
-          visibleRules.length > 0 ? (
-            <div className="rule-grid">
-              {visibleRules.map((rule) => <RuleCard key={rule.id} rule={rule} />)}
-            </div>
-          ) : <EmptyResults onReset={clearFilters} />
-        )}
+        ) : feed.rules.loading ? (
+          <p className="feed-loading" role="status">Loading government updates…<small>सरकारी अपडेट लोड हो रहे हैं…</small></p>
+        ) : feed.rules.error ? (
+          <FeedErrorPanel message={feed.rules.error} onRetry={() => setRetryKey((current) => current + 1)} />
+        ) : visibleRules.length > 0 ? (
+          <div className="rule-grid">
+            {visibleRules.map((rule) => <RuleCard key={rule.id} rule={rule} />)}
+          </div>
+        ) : <EmptyResults onReset={clearFilters} />}
 
         <div className="feed-bottom-note">
           <p>Not sure which of these fit you?<small>कौन सी योजना सही है, समझ नहीं आ रहा?</small></p>
@@ -196,14 +209,14 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
             <ArrowRight size={22} aria-hidden="true" />
           </button>
         </div>
-      </div>
+      </PageContainer>
     </section>
   );
 }
 
 function EmptyResults({ onReset }: { onReset: () => void }) {
   return (
-    <div className="empty-state">
+    <div className="empty-state" role="status">
       <h3>Nothing matched<small>कुछ नहीं मिला</small></h3>
       <p>Try a shorter word, or choose “Everyone”.<small>छोटा शब्द लिखें या “सबके लिए” चुनें।</small></p>
       <button className="button button-outline" type="button" onClick={onReset}>Show everything<small>सभी योजनाएँ दिखाएँ</small></button>
@@ -211,9 +224,36 @@ function EmptyResults({ onReset }: { onReset: () => void }) {
   );
 }
 
+function SchemeSkeletonGrid() {
+  return (
+    <div className="scheme-grid" role="status" aria-label="Loading schemes">
+      {Array.from({ length: 3 }, (_, index) => (
+        <div className="scheme-skeleton animate-pulse" key={index} aria-hidden="true">
+          <span className="scheme-skeleton__line scheme-skeleton__line--short" />
+          <span className="scheme-skeleton__line" />
+          <span className="scheme-skeleton__line scheme-skeleton__line--medium" />
+          <span className="scheme-skeleton__block" />
+          <span className="scheme-skeleton__line" />
+          <span className="scheme-skeleton__button" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function FeedErrorPanel({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div className="feed-error" role="alert">
+      <h3>We couldn’t load this list<small>सूची लोड नहीं हो सकी</small></h3>
+      <p>{message}</p>
+      <button className="button button-outline" type="button" onClick={onRetry}>Try again<small>फिर से कोशिश करें</small></button>
+    </div>
+  );
+}
+
 function NoJurisdictionSchemes({ stateId }: { stateId: StateId }) {
   return (
-    <div className="empty-state">
+    <div className="empty-state" role="status">
       <h3>No schemes for {getStateDisplay(stateId)} yet<small>{STATE_LOCAL_NAME[stateId]}</small></h3>
       <p>National schemes may still be available to you.<small>राष्ट्रीय योजनाएँ आपके लिए उपलब्ध हो सकती हैं।</small></p>
       <a className="button button-primary" href={NATIONAL_EXPLORE_HREF}>

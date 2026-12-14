@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, MapPin, Menu, Type, X } from 'lucide-react';
 import { STATES } from '../data/catalog';
 import { STATE_LOCAL_NAME } from '../data/labels';
 import { AppLink, navigate } from '../lib/router';
 import { applyTextScale, readTextScale, type TextScale } from '../lib/textScale';
 import type { OpenEligibility } from '../types';
+import { PageContainer } from './PageContainer';
 
 interface AppHeaderProps {
   onCheckEligibility: OpenEligibility;
@@ -21,6 +22,8 @@ const SCALES: { id: TextScale; label: string; title: string; localTitle: string 
 export function AppHeader({ onCheckEligibility, currentPath, eligibilityOpen }: AppHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scale, setScale] = useState<TextScale>(readTextScale);
+  const navRef = useRef<HTMLElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const isStateRoute = currentPath.startsWith('/state/');
   const howItWorksHref = isStateRoute ? `${import.meta.env.BASE_URL}#how-it-works` : '#how-it-works';
 
@@ -33,69 +36,78 @@ export function AppHeader({ onCheckEligibility, currentPath, eligibilityOpen }: 
     applyTextScale(next);
   }
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    document.body.style.overflow = 'hidden';
+
+    const getFocusable = () => Array.from(navRef.current?.querySelectorAll<HTMLElement>(
+      'a[href], button:not(:disabled), select:not(:disabled)',
+    ) ?? []);
+    getFocusable()[0]?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeMenu();
+        menuButtonRef.current?.focus();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = getFocusable();
+      if (focusable.length === 0) {
+        event.preventDefault();
+        navRef.current?.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !navRef.current?.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !navRef.current?.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus?.isConnected) previousFocus.focus();
+    };
+  }, [menuOpen]);
+
   return (
     <header className="site-header">
-      <div className="container site-header__inner">
+      <PageContainer className="site-header__inner">
         <AppLink className="brand" to="/" aria-label="YojanaSetu home · मुखपृष्ठ" onClick={closeMenu}>
           <span className="brand__mark" aria-hidden="true"><span>Y</span></span>
-          <span className="brand__wordmark">
-            <strong>YojanaSetu</strong>
-          </span>
+          <span className="brand__wordmark"><strong>YojanaSetu</strong></span>
         </AppLink>
 
-        <div className="header-tools">
-          <div className="text-size" role="group" aria-label="Text size · अक्षर का आकार">
-            <Type size={18} aria-hidden="true" />
-            {SCALES.map((option, index) => (
-              <button
-                key={option.id}
-                type="button"
-                className={`text-size__button${scale === option.id ? ' is-active' : ''}`}
-                style={{ fontSize: `${1 + index * 0.2}rem` }}
-                aria-label={`${option.title} · ${option.localTitle}`}
-                aria-pressed={scale === option.id}
-                title={`${option.title} · ${option.localTitle}`}
-                onClick={() => changeScale(option.id)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-
-          <button className={`header-cta${eligibilityOpen ? ' header-cta--current' : ''}`} type="button" aria-haspopup="dialog" aria-expanded={eligibilityOpen} onClick={() => { closeMenu(); onCheckEligibility(); }}>
-            <span className="header-cta__label">
-              <span>Check eligibility</span>
-              <small>पात्रता जाँचें</small>
-            </span>
-            <ArrowRight size={20} aria-hidden="true" />
-          </button>
-
-          <button
-            className="mobile-menu-button"
-            type="button"
-            aria-label={menuOpen ? 'Close navigation menu · मेन्यू बंद करें' : 'Open navigation menu · मेन्यू खोलें'}
-            aria-expanded={menuOpen}
-            aria-controls="site-primary-navigation"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? <X size={26} /> : <Menu size={26} />}
-          </button>
-        </div>
-
-        <nav id="site-primary-navigation" className={`site-nav${menuOpen ? ' site-nav--open' : ''}`} aria-label="Main navigation · मुख्य नेविगेशन">
+        <nav
+          ref={navRef}
+          id="site-primary-navigation"
+          className={`site-nav${menuOpen ? ' site-nav--open' : ''}`}
+          aria-label="Main navigation · मुख्य नेविगेशन"
+          tabIndex={-1}
+        >
           <a
             href={howItWorksHref}
             onClick={closeMenu}
-            className={`site-nav__link${!isStateRoute ? ' site-nav__link--current' : ''}`}
-            aria-current={!isStateRoute ? 'location' : undefined}
+            className="site-nav__link"
+            aria-current={!isStateRoute ? 'page' : undefined}
           >
             How it works<small>कैसे काम करता है</small>
           </a>
           <a
             href="#states"
             onClick={closeMenu}
-            className={`site-nav__link${isStateRoute ? ' site-nav__link--current' : ''}`}
-            aria-current={isStateRoute ? 'location' : undefined}
+            className="site-nav__link"
+            aria-current={isStateRoute ? 'page' : undefined}
           >
             States<small>राज्य</small>
           </a>
@@ -122,7 +134,58 @@ export function AppHeader({ onCheckEligibility, currentPath, eligibilityOpen }: 
             </span>
           </label>
         </nav>
-      </div>
+
+        <div className="header-tools">
+          <div className="text-size" role="group" aria-label="Text size · अक्षर का आकार">
+            <Type size={18} aria-hidden="true" />
+            {SCALES.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                className={`text-size__button${scale === option.id ? ' is-active' : ''}`}
+                aria-label={`${option.title} · ${option.localTitle}`}
+                aria-pressed={scale === option.id}
+                title={`${option.title} · ${option.localTitle}`}
+                onClick={() => changeScale(option.id)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            className={`header-cta${eligibilityOpen ? ' header-cta--current' : ''}`}
+            type="button"
+            aria-label="Check eligibility · पात्रता जाँचें"
+            aria-haspopup="dialog"
+            aria-expanded={eligibilityOpen}
+            onClick={() => { closeMenu(); onCheckEligibility(); }}
+          >
+            <span className="header-cta__label"><span>Check eligibility</span><small>पात्रता जाँचें</small></span>
+            <ArrowRight size={20} aria-hidden="true" />
+          </button>
+
+          <button
+            ref={menuButtonRef}
+            className="mobile-menu-button"
+            type="button"
+            aria-label={menuOpen ? 'Close navigation menu · मेन्यू बंद करें' : 'Open navigation menu · मेन्यू खोलें'}
+            aria-expanded={menuOpen}
+            aria-controls="site-primary-navigation"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? <X size={26} aria-hidden="true" /> : <Menu size={26} aria-hidden="true" />}
+          </button>
+        </div>
+      </PageContainer>
+      {menuOpen && (
+        <button
+          className="mobile-drawer__scrim"
+          type="button"
+          aria-label="Close navigation menu · मेन्यू बंद करें"
+          onClick={closeMenu}
+        />
+      )}
     </header>
   );
 }

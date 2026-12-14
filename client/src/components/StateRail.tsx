@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Search } from 'lucide-react';
+import { Check, Search } from 'lucide-react';
 import { STATE_GROUPS } from '../data/catalog';
 import { STATE_LOCAL_NAME } from '../data/labels';
 import { AppLink } from '../lib/router';
+import { PageContainer } from './PageContainer';
 import type { StateInfo } from '../types';
 
 interface StateRailProps {
@@ -22,18 +23,29 @@ export function StateRail({ activeState, compact = false }: StateRailProps) {
   const matchCount = groups.reduce((total, group) => total + group.items.length, 0);
 
   return (
-    <section className="state-section state-rail" id="states" aria-labelledby="state-section-title">
-      <div className="container">
+    <section className="state-section state-rail page-section scroll-mt-24" id="states" aria-labelledby="state-section-title">
+      <PageContainer>
         <div className="state-rail__intro">
-          <h2 id="state-section-title" className="section-title">Choose a state or union territory</h2>
+          <h2 id="state-section-title" className="section-title section-heading">Choose a state or union territory</h2>
           {!compact && <p className="section-sub">अपना राज्य या केंद्र शासित प्रदेश चुनें।</p>}
         </div>
 
-        <label className="state-rail__search">
+        <div className="state-rail__search" role="search">
           <Search size={22} aria-hidden="true" />
-          <span className="sr-only">Search jurisdictions · राज्य खोजें</span>
+          <label className="sr-only" htmlFor="state-rail-search">Search jurisdictions · राज्य खोजें</label>
           <input
+            id="state-rail-search"
             type="search"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={matchCount > 0}
+            aria-controls={matchCount > 0 ? 'state-rail-options' : undefined}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowDown' && matchCount > 0) {
+                event.preventDefault();
+                document.querySelector<HTMLElement>('#state-rail-options [role="option"]')?.focus();
+              }
+            }}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search by name · नाम से खोजें"
@@ -43,12 +55,12 @@ export function StateRail({ activeState, compact = false }: StateRailProps) {
               ×
             </button>
           )}
-        </label>
+        </div>
 
         {matchCount > 0 ? (
-          <div className="state-rail__groups">
+          <div className="state-rail__groups" id="state-rail-options" role="listbox" aria-label="States and Union Territories">
             {groups.filter((group) => group.items.length > 0).map((group) => (
-              <section className="state-rail__group" key={group.id} aria-labelledby={`state-rail-${group.id}`}>
+              <section className="state-rail__group" key={group.id} role="group" aria-labelledby={`state-rail-${group.id}`}>
                 <h3 className="state-rail__group-title" id={`state-rail-${group.id}`}>
                   {group.label}<span>{group.localLabel}</span>
                 </h3>
@@ -58,10 +70,13 @@ export function StateRail({ activeState, compact = false }: StateRailProps) {
                       className={`state-rail__chip${activeState === state.id ? ' state-rail__chip--active' : ''}`}
                       to={state.route}
                       key={state.id}
+                      role="option"
+                      aria-selected={activeState === state.id}
                       aria-current={activeState === state.id ? 'page' : undefined}
                     >
                       <span className="state-rail__chip-name">{state.name}</span>
                       <span className="state-rail__chip-local">{STATE_LOCAL_NAME[state.id]}</span>
+                      {activeState === state.id && <Check className="state-rail__chip-check" size={18} aria-hidden="true" />}
                     </AppLink>
                   ))}
                 </div>
@@ -73,7 +88,7 @@ export function StateRail({ activeState, compact = false }: StateRailProps) {
             No matching jurisdictions.<small>कोई मेल खाता राज्य नहीं मिला।</small>
           </p>
         )}
-      </div>
+      </PageContainer>
     </section>
   );
 }

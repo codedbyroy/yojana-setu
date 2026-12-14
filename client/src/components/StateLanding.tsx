@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Search } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { ExploreSection } from './ExploreSection';
 import { StateRail } from './StateRail';
+import { PageContainer } from './PageContainer';
 import { AppLink } from '../lib/router';
 import { getStateInfo } from '../data/catalog';
 import { STATE_LOCAL_NAME } from '../data/labels';
@@ -18,8 +19,8 @@ export function StateLanding({ stateId, onCheckEligibility }: StateLandingProps)
 
   return (
     <>
-      <section className="state-hero" aria-labelledby="state-hero-title" style={{ '--state-accent': state.accent } as CSSProperties}>
-        <div className="container">
+      <section className="state-hero page-section" aria-labelledby="state-hero-title" style={{ '--state-accent': state.accent } as CSSProperties}>
+        <PageContainer>
           <AppLink className="state-breadcrumb" to="/">
             <ArrowLeft size={20} aria-hidden="true" />
             <span>All states<small>सभी राज्य</small></span>
@@ -37,7 +38,7 @@ export function StateLanding({ stateId, onCheckEligibility }: StateLandingProps)
             <small>मेरी पात्रता जाँचें</small>
             <ArrowRight size={22} aria-hidden="true" />
           </button>
-        </div>
+        </PageContainer>
       </section>
 
       <StateRail activeState={state.id} compact />

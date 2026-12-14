@@ -7,6 +7,7 @@ interface FeedSlice<T> {
   items: T[];
   source: FeedSource;
   loading: boolean;
+  error?: string;
 }
 
 interface GovernmentFeed {
@@ -20,23 +21,31 @@ const initialFeed = <T,>(items: T[]): FeedSlice<T> => ({
   loading: true,
 });
 
-export function useGovernmentFeed(query: FeedQuery): GovernmentFeed {
+export function useGovernmentFeed(query: FeedQuery, retryKey = 0): GovernmentFeed {
   const [schemes, setSchemes] = useState<FeedSlice<Scheme>>(() => initialFeed(SAMPLE_SCHEMES));
   const [rules, setRules] = useState<FeedSlice<GovtRule>>(() => initialFeed(SAMPLE_RULES));
 
   useEffect(() => {
     const controller = new AbortController();
-    setSchemes((current) => ({ ...current, loading: true }));
-    setRules((current) => ({ ...current, loading: true }));
+    setSchemes((current) => ({ ...current, loading: true, error: undefined }));
+    setRules((current) => ({ ...current, loading: true, error: undefined }));
 
     const load = async () => {
       const [schemeResult, ruleResult] = await Promise.all([
         fetchCollection('/api/schemes', ['schemes', 'items', 'results', 'data'], normalizeScheme, query, controller.signal)
           .then((items) => ({ items, source: 'live' as const }))
-          .catch(() => ({ items: SAMPLE_SCHEMES, source: 'preview' as const })),
+          .catch(() => ({
+            items: SAMPLE_SCHEMES,
+            source: 'preview' as const,
+            error: 'The scheme list could not be loaded. Try again or check your connection.',
+          })),
         fetchCollection('/api/rules', ['rules', 'items', 'results', 'data'], normalizeRule, query, controller.signal)
           .then((items) => ({ items, source: 'live' as const }))
-          .catch(() => ({ items: SAMPLE_RULES, source: 'preview' as const })),
+          .catch(() => ({
+            items: SAMPLE_RULES,
+            source: 'preview' as const,
+            error: 'Government updates could not be loaded. Try again or check your connection.',
+          })),
       ]);
 
       if (controller.signal.aborted) return;
@@ -46,7 +55,7 @@ export function useGovernmentFeed(query: FeedQuery): GovernmentFeed {
 
     void load();
     return () => controller.abort();
-  }, [query.state, query.targetGroup, query.search]);
+  }, [query.state, query.targetGroup, query.search, retryKey]);
 
   return { schemes, rules };
 }

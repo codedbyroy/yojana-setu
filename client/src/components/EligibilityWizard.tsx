@@ -543,7 +543,7 @@ function MatchCard({ match }: { match: Scheme }) {
           rel="noopener noreferrer"
           aria-label={`Apply for ${match.name} on the official website`}
         >
-          <span className="button__label">Apply on official site<small>सरकारी वेबसाइट पर आवेदन करें</small></span>
+          <span className="button__label">Apply on official portal<small>सरकारी वेबसाइट पर आवेदन करें</small></span>
         </a>
       ) : match.helpline ? (
         <a className="button button-outline" href={`tel:${match.helpline}`} aria-label={`Call helpline for ${match.name}: ${match.helpline}`}>
