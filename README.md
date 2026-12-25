@@ -8,6 +8,26 @@ large type, high contrast, Hindi alongside English.
 
 ---
 
+## Quick start
+
+Clone the repo, install dependencies, and start both halves of the app:
+
+```bash
+git clone https://github.com/codedbyroy/yojana-setu.git
+cd yojana-setu
+npm ci
+npm run dev                  # Worker + local D1 API on http://localhost:8787
+
+cd client
+npm ci
+npm run dev                  # UI on http://localhost:5173, /api proxied to the Worker
+```
+
+Open http://localhost:5173 and pick a state to see its schemes. No database setup needed —
+without a running API the UI falls back to the bundled data snapshot.
+
+---
+
 ## Run it locally
 
 The app is a React + Vite frontend with a Cloudflare Worker/D1 API. The Pages build also ships a
