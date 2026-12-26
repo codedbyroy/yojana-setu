@@ -322,17 +322,17 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
                   <small className="quick-field__hint">{preferredLanguage === 'hi' ? 'त्वरित अनुमान' : 'Quick estimate'}</small>
                   <span className="income-presets" aria-label={preferredLanguage === 'hi' ? 'सालाना आय के सामान्य अनुमान' : 'Common annual income estimates'}>
                     {[
-                      { label: preferredLanguage === 'hi' ? '₹1 लाख' : '₹1L', value: 100000 },
-                      { label: preferredLanguage === 'hi' ? '₹2.5 लाख' : '₹2.5L', value: 250000 },
-                      { label: preferredLanguage === 'hi' ? '₹5 लाख' : '₹5L', value: 500000 },
-                      { label: preferredLanguage === 'hi' ? '₹10 लाख' : '₹10L', value: 1000000 },
+                      { label: '₹1L', labelHi: '₹1 लाख', value: 100000 },
+                      { label: '₹2.5L', labelHi: '₹2.5 लाख', value: 250000 },
+                      { label: '₹5L', labelHi: '₹5 लाख', value: 500000 },
+                      { label: '₹10L', labelHi: '₹10 लाख', value: 1000000 },
                     ].map((preset) => (
                       <button
                         type="button"
                         key={preset.value}
                         aria-pressed={income === String(preset.value)}
                         onClick={() => setIncome(String(preset.value))}
-                      >{preset.label}</button>
+                      >{preferredLanguage === 'hi' ? preset.labelHi : preset.label}</button>
                     ))}
                   </span>
                 </label>
