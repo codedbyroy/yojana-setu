@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Compass, ClipboardList, Home, MapPin, ScrollText } from 'lucide-react';
 import { AppHeader } from './components/AppHeader';
 import { EligibilityWizard } from './components/EligibilityWizard';
 import { StateLanding } from './components/StateLanding';
 import { NationalHub } from './pages/NationalHub';
-import { AppLink, usePathname } from './lib/router';
+import { SchemesPage } from './pages/SchemesPage';
+import { StatesPage } from './pages/StatesPage';
+import { RulesPage } from './pages/RulesPage';
+import { SavedPage } from './pages/SavedPage';
+import { AppLink, navigate, usePathname } from './lib/router';
 import { normalizeStateCode } from './data/catalog';
 import { warmEligibilitySnapshot } from './lib/api';
 import type { EligibilityLaunch, OpenEligibility } from './types';
@@ -38,6 +42,16 @@ export default function App() {
       <main id="main">
         {routePath === '/' ? (
           <NationalHub onCheckEligibility={openEligibility} />
+        ) : routePath === '/schemes' ? (
+          <SchemesPage onCheckEligibility={openEligibility} />
+        ) : routePath === '/states' ? (
+          <StatesPage />
+        ) : routePath === '/rules' ? (
+          <RulesPage />
+        ) : routePath === '/saved' ? (
+          <SavedPage onCheckEligibility={openEligibility} />
+        ) : routePath === '/eligibility' ? (
+          <EligibilityLanding />
         ) : stateId ? (
           <StateLanding stateId={stateId} onCheckEligibility={openEligibility} />
         ) : (
@@ -45,8 +59,36 @@ export default function App() {
         )}
       </main>
       <SiteFooter />
-      <EligibilityWizard open={wizardOpen} initial={eligibilityInitial} onClose={closeEligibility} />
+      <EligibilityWizard
+        open={wizardOpen || routePath === '/eligibility'}
+        initial={eligibilityInitial}
+        onClose={closeEligibility}
+      />
     </div>
+  );
+}
+
+function EligibilityLanding() {
+  return (
+    <section className="page-hero" aria-labelledby="eligibility-title">
+      <div className="container">
+        <h1 id="eligibility-title">Check your eligibility</h1>
+        <p className="page-hero__sub">
+          Four quick answers show possible matches, why they may fit and the official next step.
+        </p>
+        <div className="page-hero__actions">
+          <button
+            className="button button-primary button-xl"
+            type="button"
+            onClick={() => navigate('/eligibility')}
+          >
+            <ClipboardList size={23} aria-hidden="true" />
+            Start the check
+            <small>पात्रता जाँच शुरू करें</small>
+          </button>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -55,6 +97,54 @@ function NotFound() {
     <section className="not-found">
       <h1>This page is not here</h1>
       <p>यह पेज मौजूद नहीं है।</p>
+      <div className="page-nav">
+        <AppLink className="nav-card" to="/">
+          <Home size={22} aria-hidden="true" />
+          <span>
+            <strong>Home</strong>
+            <small>हेम</small>
+          </span>
+        </AppLink>
+        <AppLink className="nav-card" to="/schemes">
+          <Compass size={22} aria-hidden="true" />
+          <span>
+            <strong>Schemes</strong>
+            <small>योजनाएँ</small>
+          </span>
+        </AppLink>
+        <AppLink className="nav-card" to="/states">
+          <MapPin size={22} aria-hidden="true" />
+          <span>
+            <strong>States</strong>
+            <small>राज्य</small>
+          </span>
+        </AppLink>
+        <AppLink className="nav-card" to="/rules">
+          <ScrollText size={22} aria-hidden="true" />
+          <span>
+            <strong>Rules</strong>
+            <small>नियम</small>
+          </span>
+        </AppLink>
+        <AppLink className="nav-card" to="/saved">
+          <ClipboardList size={22} aria-hidden="true" />
+          <span>
+            <strong>Saved</strong>
+            <small>सहेड़े</small>
+          </span>
+        </AppLink>
+        <button
+          className="nav-card"
+          type="button"
+          onClick={() => navigate('/eligibility')}
+        >
+          <ClipboardList size={22} aria-hidden="true" />
+          <span>
+            <strong>Eligibility</strong>
+            <small>पात्रता</small>
+          </span>
+        </button>
+      </div>
       <AppLink className="button button-primary button-xl" to="/">
         Go to the home page
         <ArrowRight size={22} aria-hidden="true" />

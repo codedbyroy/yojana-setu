@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   BookOpen,
+  Bookmark,
   ExternalLink,
   GraduationCap,
   HandCoins,
@@ -10,6 +11,7 @@ import {
 } from 'lucide-react';
 import { getStateDisplay } from '../lib/api';
 import { applyAction } from '../lib/schemeText';
+import { useBookmarks } from '../lib/bookmarks';
 import { GROUP_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
 import type { OpenEligibility, Scheme, TargetGroup } from '../types';
 
@@ -22,12 +24,24 @@ export function SchemeCard({ scheme, onCheckEligibility }: SchemeCardProps) {
   const Icon = iconFor(scheme.targetGroup);
   const action = applyAction(scheme);
   const stateHindi = STATE_LOCAL_NAME[scheme.stateCode] ?? '';
+  const { has, toggle } = useBookmarks();
+  const bookmarked = has(scheme.id);
 
   return (
     <article className="scheme-card">
       <div className="scheme-card__top">
         <span className="scheme-card__icon" aria-hidden="true"><Icon size={26} strokeWidth={2} /></span>
         <span className="scheme-card__badge">{getStateDisplay(scheme.stateCode)}</span>
+        <button
+          className="bookmark-toggle"
+          type="button"
+          aria-pressed={bookmarked}
+          aria-label={bookmarked ? `Remove ${scheme.name} from saved` : `Save ${scheme.name}`}
+          onClick={() => toggle(scheme.id)}
+        >
+          <Bookmark size={18} aria-hidden="true" />
+          {bookmarked ? 'Saved' : 'Save'}
+        </button>
       </div>
 
       <h3>{scheme.name}</h3>

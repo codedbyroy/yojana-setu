@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Menu, Moon, Sun, Type, X } from 'lucide-react';
+import { ArrowRight, Bookmark, Compass, Home, MapPin, Menu, Moon, ScrollText, Sun, Type, X } from 'lucide-react';
 import { AppLink } from '../lib/router';
 import { applyTextScale, readTextScale, type TextScale } from '../lib/textScale';
 import { applyTheme, readTheme, toggleTheme, watchSystemTheme, type Theme } from '../lib/theme';
@@ -14,6 +14,14 @@ const SCALES: { id: TextScale; label: string; title: string }[] = [
   { id: 'normal', label: 'A', title: 'Normal text size' },
   { id: 'large', label: 'A', title: 'Large text size' },
   { id: 'xlarge', label: 'A', title: 'Largest text size' },
+];
+
+const NAV_LINKS: { to: string; label: string; local: string; Icon: typeof Home }[] = [
+  { to: '/', label: 'Home', local: 'हेम', Icon: Home },
+  { to: '/schemes', label: 'Schemes', local: 'योजनाएँ', Icon: Compass },
+  { to: '/states', label: 'States', local: 'राज्य', Icon: MapPin },
+  { to: '/rules', label: 'Rules', local: 'नियम', Icon: ScrollText },
+  { to: '/saved', label: 'Saved', local: 'सहेड़े', Icon: Bookmark },
 ];
 
 export function AppHeader({ onCheckEligibility, currentPath }: AppHeaderProps) {
@@ -49,7 +57,7 @@ export function AppHeader({ onCheckEligibility, currentPath }: AppHeaderProps) {
     };
   }, [menuOpen, scale]);
 
-  const isStateRoute = currentPath.startsWith('/state/');
+  const isCurrent = (to: string) => (to === '/' ? currentPath === '/' : currentPath === to || currentPath.startsWith(to + '/'));
 
   function closeMenu() {
     setMenuOpen(false);
@@ -127,15 +135,18 @@ export function AppHeader({ onCheckEligibility, currentPath }: AppHeaderProps) {
         </div>
 
         <nav className={`site-nav${menuOpen ? ' site-nav--open' : ''}`} aria-label="Main navigation">
-          <a href="#how-it-works" onClick={closeMenu} className="site-nav__link">
-            How it works<small>कैसे काम करता है</small>
-          </a>
-          <a href="#states" onClick={closeMenu} className={`site-nav__link${isStateRoute ? ' site-nav__link--current' : ''}`}>
-            States<small>राज्य</small>
-          </a>
-          <a href="#explore" onClick={closeMenu} className="site-nav__link">
-            All schemes<small>सभी योजनाएँ</small>
-          </a>
+          {NAV_LINKS.map((link) => (
+            <AppLink
+              key={link.to}
+              to={link.to}
+              onClick={closeMenu}
+              className={`site-nav__link${isCurrent(link.to) ? ' site-nav__link--current' : ''}`}
+              aria-current={isCurrent(link.to) ? 'page' : undefined}
+            >
+              <link.Icon size={20} aria-hidden="true" />
+              <span>{link.label}<small>{link.local}</small></span>
+            </AppLink>
+          ))}
           <button
             className="site-nav__cta button button-primary"
             type="button"

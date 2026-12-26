@@ -68,7 +68,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.addInitScript((storedTheme) => {
       localStorage.setItem('yojanasetu.theme', storedTheme);
     }, theme);
-    await page.goto('./#explore');
+    await page.goto('./schemes');
 
     const lastAudienceOption = page.locator('.audience-filter button').last();
     const select = page.locator('.state-select select');
@@ -160,16 +160,15 @@ for (const width of widths) {
       expect(metrics.footerBottom).toBeLessThanOrEqual(metrics.viewportHeight + 1);
     });
 
-    test(`cold #states link clears the sticky header at ${width}px / ${scale.id} text`, async ({ page }) => {
+    test(`states directory clears the sticky header at ${width}px / ${scale.id} text`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       await page.addInitScript((storedScale) => {
         localStorage.setItem('yojanasetu-text-scale', storedScale);
       }, scale.id);
-      await page.goto('./#states');
-      const states = page.locator('#states');
+      await page.goto('./states');
+      const states = page.locator('.states-directory');
       const header = page.locator('.site-header');
       await expect(states).toBeVisible();
-      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
       await expect.poll(async () => {
         const [targetTop, headerBottom] = await Promise.all([
           states.evaluate((node) => node.getBoundingClientRect().top),
