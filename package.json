@@ -4,26 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --experimental-strip-types --test",
-    "build": "tsc --noEmit && vite build client",
-    "dev": "vite client",
-    "start": "node --experimental-strip-types server/index.ts",
-    "gate": "npm test && npm run build"
+    "dev": "wrangler dev",
+    "build": "tsc --noEmit && wrangler deploy --dry-run --outdir dist/worker",
+    "test": "node --experimental-strip-types --test worker/index.test.ts server/scrapers/utils.test.ts",
+    "scrape": "node --experimental-strip-types server/scrapers/run.ts",
+    "scrape:sql": "node --experimental-strip-types server/scrapers/to-sql.ts"
   },
   "devDependencies": {
-    "@types/cors": "^2.8.19",
-    "@types/express": "^5.0.6",
-    "@types/node": "^26.6.12",
-    "@types/react": "19.3.3",
-    "@types/react-dom": "19.3.0",
+    "@cloudflare/workers-types": "^5.0.0",
+    "@types/node": "^22.0.0",
     "typescript": "^5.7.3",
-    "vite": "6.4.6"
-  },
-  "dependencies": {
-    "cors": "^2.8.6",
-    "express": "^5.3.0",
-    "lucide-react": "^1.89.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "wrangler": "^4.0.0"
   }
 }

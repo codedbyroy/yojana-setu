@@ -1,0 +1,5 @@
+User-agent: YojanaSetuBot
+Disallow: /private
+Allow: /private/public
+User-agent: *
+Disallow: /generic
