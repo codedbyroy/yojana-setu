@@ -1141,3 +1141,159 @@ button { color: inherit; cursor: pointer; }
   .wizard-footer--quick .wizard-footer__hint { display: none; }
   .wizard-footer--quick .button { flex: 1 1 100%; }
 }
+
+/* ---------- Focused pages: hero, navigation cards, directories ---------- */
+
+.page-hero {
+  padding: 2.5rem 0 2rem;
+  background: linear-gradient(180deg, var(--green-wash), var(--paper) 85%);
+  border-bottom: 3px solid var(--line-soft);
+}
+.page-hero h1 {
+  margin-top: 0.5rem;
+  font-size: clamp(2.1rem, 5vw, 3.2rem);
+  color: var(--ink);
+}
+.page-hero__sub {
+  margin-top: 0.8rem;
+  max-width: 46rem;
+  font-size: 1.15rem;
+  color: var(--muted);
+}
+.page-hero__hint {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--green-dark);
+}
+.page-hero__hint svg { color: var(--green); }
+.page-hero__actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.6rem; }
+
+.search-field--page {
+  margin-top: 1.4rem;
+  max-width: 40rem;
+  padding: 0.4rem 0.9rem;
+  background: var(--white);
+  border: 1.5px solid var(--line-soft);
+  border-radius: var(--radius);
+}
+.search-field--page input { padding-block: 0.7rem; font-size: 1.05rem; }
+
+.quick-links-section { padding: 2.5rem 0 3rem; }
+
+.page-nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  margin-top: 1.4rem;
+}
+.nav-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.1rem 1.2rem;
+  background: var(--white);
+  border: 1.5px solid var(--line-soft);
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+.nav-card:hover, .nav-card:focus-visible {
+  border-color: var(--green);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+.nav-card svg { color: var(--green); flex: 0 0 auto; }
+.nav-card span { display: flex; flex-direction: column; min-width: 0; }
+.nav-card strong { font-size: 1.1rem; }
+.nav-card small { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+
+/* States directory */
+.states-directory { padding: 2.5rem 0 3rem; }
+.states-directory .state-group__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.states-directory .state-group__title svg { color: var(--green); }
+
+/* Rules hub */
+.rules-section { padding: 2.5rem 0 3rem; }
+.rules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1.2rem;
+  margin-top: 1.4rem;
+}
+.category-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+.category-filter__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-right: 0.3rem;
+}
+.category-filter__label svg { color: var(--green); }
+
+/* Saved page */
+.saved-section { padding: 2.5rem 0 3rem; }
+.schemes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1.2rem;
+  margin-top: 1.4rem;
+}
+.empty--saved {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--muted);
+}
+.empty--saved svg { color: var(--green); }
+.empty--saved .empty__hint { max-width: 34rem; font-size: 1rem; }
+
+/* Bookmark toggle on scheme cards */
+.bookmark-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+  padding: 0.4rem 0.7rem;
+  background: transparent;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 2.6rem;
+}
+.bookmark-toggle:hover { border-color: var(--green); color: var(--green-dark); }
+.bookmark-toggle[aria-pressed='true'] {
+  background: var(--green-wash);
+  border-color: var(--green);
+  color: var(--green-dark);
+}
+.bookmark-toggle svg { color: var(--green); }
+
+/* Keep the new grids stacked on phones */
+@media (max-width: 600px) {
+  .page-nav { grid-template-columns: 1fr; }
+  .nav-card { width: 100%; }
+  .rules-grid, .schemes-grid { grid-template-columns: 1fr; }
+}

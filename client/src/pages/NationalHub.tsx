@@ -1,8 +1,14 @@
-import { CheckCircle2, Search } from 'lucide-react';
-import { ExploreSection } from '../components/ExploreSection';
+import { CheckCircle2, Compass, ClipboardList, MapPin, ScrollText, Search } from 'lucide-react';
 import { HowItWorks } from '../components/HowItWorks';
-import { StateRail } from '../components/StateRail';
+import { AppLink } from '../lib/router';
 import type { OpenEligibility } from '../types';
+
+const QUICK_LINKS = [
+  { to: '/schemes', label: 'Scheme explorer', local: 'योजनाएँ देखें', Icon: Compass },
+  { to: '/states', label: 'States & UTs', local: 'राज्य और UT', Icon: MapPin },
+  { to: '/rules', label: 'Government updates', local: 'सरकारी अपडेट', Icon: ScrollText },
+  { to: '/saved', label: 'Saved schemes', local: 'सहेड़े गई योजनाएँ', Icon: ClipboardList },
+];
 
 export function NationalHub({ onCheckEligibility }: { onCheckEligibility: OpenEligibility }) {
   return (
@@ -30,22 +36,23 @@ export function NationalHub({ onCheckEligibility }: { onCheckEligibility: OpenEl
         </div>
       </section>
 
-      <StateRail />
       <HowItWorks />
-      <ExploreSection onCheckEligibility={onCheckEligibility} />
 
-      <section className="closing-section">
-        <div className="container closing-card">
-          <div className="closing-card__copy">
-            <h2>Not sure where to start?</h2>
-            <p className="closing-card__hindi">समझ नहीं आ रहा कहाँ से शुरू करें?</p>
-            <p>Four quick answers show possible matches, why they may fit and where to take the official next step.</p>
+      <section className="quick-links-section" aria-labelledby="quick-links-title">
+        <div className="container">
+          <h2 id="quick-links-title" className="section-title">Explore by page</h2>
+          <p className="section-sub">पेज के अनुसार खोजें — सीधे लक्ष्य पर।</p>
+          <div className="page-nav">
+            {QUICK_LINKS.map((link) => (
+              <AppLink className="nav-card" to={link.to} key={link.to}>
+                <link.Icon size={24} aria-hidden="true" />
+                <span>
+                  <strong>{link.label}</strong>
+                  <small>{link.local}</small>
+                </span>
+              </AppLink>
+            ))}
           </div>
-          <button className="button button-light button-xl" type="button" onClick={() => onCheckEligibility()}>
-            <Search size={23} aria-hidden="true" />
-            Find my schemes
-            <small>मेरी योजनाएँ खोजें</small>
-          </button>
         </div>
       </section>
     </>
