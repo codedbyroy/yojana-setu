@@ -77,7 +77,10 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
               onClick={() => setTab('schemes')}
             >
               <strong>Schemes</strong>
-              <small>योजनाएँ · {visibleSchemes.length}</small>
+              <span className="feed-tab__meta">
+                <span className="feed-tab__label-text">योजनाएँ</span>
+                <span className="count-badge">{visibleSchemes.length}</span>
+              </span>
             </button>
             <button
               className={`feed-tab${tab === 'rules' ? ' feed-tab--active' : ''}`}
@@ -87,7 +90,10 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
               onClick={() => setTab('rules')}
             >
               <strong>Rules &amp; updates</strong>
-              <small>नियम · {visibleRules.length}</small>
+              <span className="feed-tab__meta">
+                <span className="feed-tab__label-text">नियम</span>
+                <span className="count-badge">{visibleRules.length}</span>
+              </span>
             </button>
           </div>
 
@@ -208,13 +214,36 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
         )}
 
         {tab === 'schemes' ? (
-          visibleSchemes.length > 0 ? (
+          activeFeed.loading ? (
+            <div className="scheme-grid">
+              {Array.from({ length: 4 }, (_, i) => (
+                <div className="skeleton-card" key={i}>
+                  <span className="skeleton skeleton-line skeleton-line--lg" style={{ width: '60%' }} />
+                  <span className="skeleton skeleton-line" style={{ width: '40%' }} />
+                  <span className="skeleton skeleton-line skeleton-line--sm" style={{ width: '90%' }} />
+                  <span className="skeleton skeleton-line skeleton-line--sm" style={{ width: '75%' }} />
+                  <span className="skeleton skeleton-line skeleton-line--sm" style={{ width: '65%' }} />
+                </div>
+              ))}
+            </div>
+          ) : visibleSchemes.length > 0 ? (
             <div className="scheme-grid">
               {visibleSchemes.map((scheme) => <SchemeCard key={scheme.id} scheme={scheme} onCheckEligibility={onCheckEligibility} />)}
             </div>
           ) : <EmptyResults onReset={clearFilters} />
         ) : (
-          visibleRules.length > 0 ? (
+          activeFeed.loading ? (
+            <div className="rule-grid">
+              {Array.from({ length: 3 }, (_, i) => (
+                <div className="skeleton-card" key={i}>
+                  <span className="skeleton skeleton-line skeleton-line--lg" style={{ width: '70%' }} />
+                  <span className="skeleton skeleton-line" style={{ width: '45%' }} />
+                  <span className="skeleton skeleton-line skeleton-line--sm" style={{ width: '95%' }} />
+                  <span className="skeleton skeleton-line skeleton-line--sm" style={{ width: '70%' }} />
+                </div>
+              ))}
+            </div>
+          ) : visibleRules.length > 0 ? (
             <div className="rule-grid">
               {visibleRules.map((rule) => <RuleCard key={rule.id} rule={rule} />)}
             </div>

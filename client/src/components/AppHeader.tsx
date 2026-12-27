@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Bookmark, Compass, Home, MapPin, Menu, Moon, ScrollText, Sun, Type, X } from 'lucide-react';
+import { ArrowRight, Bookmark, Compass, Home, MapPin, Menu, Moon, ScrollText, Search, Sun, Type, X } from 'lucide-react';
 import { AppLink } from '../lib/router';
 import { applyTextScale, readTextScale, type TextScale } from '../lib/textScale';
 import { applyTheme, readTheme, toggleTheme, watchSystemTheme, type Theme } from '../lib/theme';
@@ -8,6 +8,7 @@ import type { OpenEligibility } from '../types';
 interface AppHeaderProps {
   onCheckEligibility: OpenEligibility;
   currentPath: string;
+  onOpenSearch: () => void;
 }
 
 const SCALES: { id: TextScale; label: string; title: string }[] = [
@@ -24,7 +25,7 @@ const NAV_LINKS: { to: string; label: string; local: string; Icon: typeof Home }
   { to: '/saved', label: 'Saved', local: 'सहेड़े', Icon: Bookmark },
 ];
 
-export function AppHeader({ onCheckEligibility, currentPath }: AppHeaderProps) {
+export function AppHeader({ onCheckEligibility, currentPath, onOpenSearch }: AppHeaderProps) {
   const headerRef = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scale, setScale] = useState<TextScale>(readTextScale);
@@ -113,6 +114,20 @@ export function AppHeader({ onCheckEligibility, currentPath }: AppHeaderProps) {
           </div>
 
           <button
+            className="header-search"
+            type="button"
+            aria-label="Open quick search"
+            title="Quick search (⌘K)"
+            onClick={() => { closeMenu(); onOpenSearch(); }}
+          >
+            <Search size={20} aria-hidden="true" />
+            <span className="header-search__copy">
+              <span>Quick search</span>
+              <kbd className="header-search__kbd">⌘K</kbd>
+            </span>
+          </button>
+
+          <button
             className="header-cta"
             type="button"
             aria-label="Check eligibility"
@@ -135,6 +150,14 @@ export function AppHeader({ onCheckEligibility, currentPath }: AppHeaderProps) {
         </div>
 
         <nav className={`site-nav${menuOpen ? ' site-nav--open' : ''}`} aria-label="Main navigation">
+          <button
+            className="site-nav__search"
+            type="button"
+            onClick={() => { closeMenu(); onOpenSearch(); }}
+          >
+            <Search size={20} aria-hidden="true" />
+            <span>Quick search<kbd className="site-nav__kbd">⌘K</kbd></span>
+          </button>
           {NAV_LINKS.map((link) => (
             <AppLink
               key={link.to}
