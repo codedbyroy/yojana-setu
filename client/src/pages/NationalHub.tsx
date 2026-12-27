@@ -1,4 +1,4 @@
-import { CheckCircle2, Compass, ClipboardList, MapPin, ScrollText, Search } from 'lucide-react';
+import { CheckCircle2, Compass, ClipboardList, MapPin, ScrollText, Search, ArrowRight } from 'lucide-react';
 import { HowItWorks } from '../components/HowItWorks';
 import { AppLink } from '../lib/router';
 import type { OpenEligibility } from '../types';
@@ -45,11 +45,12 @@ export function NationalHub({ onCheckEligibility }: { onCheckEligibility: OpenEl
           <div className="page-nav">
             {QUICK_LINKS.map((link) => (
               <AppLink className="nav-card" to={link.to} key={link.to}>
-                <link.Icon size={24} aria-hidden="true" />
+                <span className="nav-card__icon"><link.Icon size={24} aria-hidden="true" /></span>
                 <span>
                   <strong>{link.label}</strong>
                   <small>{link.local}</small>
                 </span>
+                <span className="nav-card__arrow" aria-hidden="true"><ArrowRight size={22} /></span>
               </AppLink>
             ))}
           </div>

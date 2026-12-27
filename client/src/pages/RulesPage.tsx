@@ -138,14 +138,36 @@ export function RulesPage() {
             </div>
           )}
 
-          {rules.length > 0 ? (
+          {feed.rules.loading ? (
+            <div className="rules-grid">
+              {Array.from({ length: 3 }, (_, i) => (
+                <div className="skeleton-card" key={i}>
+                  <span className="skeleton skeleton-line skeleton-line--lg" style={{ width: '70%' }} />
+                  <span className="skeleton skeleton-line" style={{ width: '45%' }} />
+                  <span className="skeleton skeleton-line skeleton-line--sm" style={{ width: '95%' }} />
+                  <span className="skeleton skeleton-line skeleton-line--sm" style={{ width: '70%' }} />
+                </div>
+              ))}
+            </div>
+          ) : rules.length > 0 ? (
             <div className="rules-grid">
               {rules.map((rule) => (
                 <RuleCard key={rule.id} rule={rule} />
               ))}
             </div>
           ) : (
-            <p className="empty"><FileText size={20} aria-hidden="true" /> No updates match these filters.</p>
+            <div className="empty-state">
+              <FileText size={30} aria-hidden="true" />
+              <h3>No updates match these filters</h3>
+              <p>Try a different keyword, category or state.</p>
+              <button
+                className="button button-outline"
+                type="button"
+                onClick={() => { setState('all'); setTargetGroup('all'); setCategory('all'); setSearch(''); }}
+              >
+                <RotateCcw size={18} aria-hidden="true" /> Clear filters
+              </button>
+            </div>
           )}
         </div>
       </section>

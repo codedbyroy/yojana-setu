@@ -21,7 +21,7 @@ export function SavedPage({ onCheckEligibility }: { onCheckEligibility: OpenElig
         <div className="container">
           <h1 id="saved-title">Saved schemes</h1>
           <p className="page-hero__sub">
-            schemes you bookmarked on this phone. They stay on your device — nothing is uploaded.
+            Schemes you bookmarked on this phone. They stay on your device — nothing is uploaded.
           </p>
           {ids.length > 0 && (
             <button className="button button-quiet" type="button" onClick={clear}>

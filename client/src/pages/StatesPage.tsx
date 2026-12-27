@@ -81,7 +81,14 @@ export function StatesPage() {
             </div>
           ))}
           {total === 0 && (
-            <p className="empty">No state matches “{query}”. Try a shorter search.</p>
+            <div className="empty-state">
+              <MapPin size={30} aria-hidden="true" />
+              <h3>No state matches “{query}”</h3>
+              <p>Try a shorter search, or a different spelling.</p>
+              <button className="button button-outline" type="button" onClick={() => setQuery('')}>
+                Clear search
+              </button>
+            </div>
           )}
         </div>
       </section>

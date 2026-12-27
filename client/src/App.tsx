@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, Compass, ClipboardList, Home, MapPin, ScrollText } from 'lucide-react';
 import { AppHeader } from './components/AppHeader';
+import { CommandPalette } from './components/CommandPalette';
 import { EligibilityWizard } from './components/EligibilityWizard';
 import { StateLanding } from './components/StateLanding';
 import { NationalHub } from './pages/NationalHub';
@@ -26,19 +27,33 @@ export default function App() {
   const routePath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : '/';
   const [wizardOpen, setWizardOpen] = useState(false);
   const [eligibilityInitial, setEligibilityInitial] = useState<EligibilityLaunch>();
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   useEffect(() => { warmEligibilitySnapshot(); }, []);
+
+  // ⌘K / Ctrl+K opens the quick search from anywhere.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setPaletteOpen((open) => !open);
+      }
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, []);
 
   const openEligibility = useCallback((prefill?: EligibilityLaunch) => {
     setEligibilityInitial(prefill);
     setWizardOpen(true);
   }, []);
   const closeEligibility = useCallback(() => setWizardOpen(false), []);
+  const openPalette = useCallback(() => setPaletteOpen(true), []);
 
   const stateId = stateFromPath(routePath);
   return (
     <div className="app-shell">
-      <AppHeader onCheckEligibility={openEligibility} currentPath={routePath} />
+      <AppHeader onCheckEligibility={openEligibility} currentPath={routePath} onOpenSearch={openPalette} />
       <main id="main">
         {routePath === '/' ? (
           <NationalHub onCheckEligibility={openEligibility} />
@@ -64,6 +79,7 @@ export default function App() {
         initial={eligibilityInitial}
         onClose={closeEligibility}
       />
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
 }
