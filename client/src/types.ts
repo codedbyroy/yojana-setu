@@ -132,7 +132,7 @@ export interface EligibilityResult {
 export type StateId = Exclude<StateCode, 'national'>;
 export type StateFilter = StateCode | 'all';
 export type TargetGroupFilter = TargetGroup | 'all';
-export type FeedSource = 'live' | 'preview';
+export type FeedSource = 'live' | 'static' | 'preview';
 
 export interface StateInfo {
   id: StateId;

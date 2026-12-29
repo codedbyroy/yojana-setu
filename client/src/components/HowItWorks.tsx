@@ -1,7 +1,8 @@
 const steps = [
-  { number: '1', title: 'State + who it’s for', local: 'राज्य + किसके लिए' },
-  { number: '2', title: 'Age + yearly income', local: 'उम्र + सालाना आय' },
-  { number: '3', title: 'Matches + next step', local: 'योजनाएँ + अगला कदम' },
+  { number: '1', title: 'Your state', local: 'आपका राज्य' },
+  { number: '2', title: 'Who it is for', local: 'किसके लिए है' },
+  { number: '3', title: 'Age + yearly income', local: 'उम्र + सालाना आय' },
+  { number: '4', title: 'Matches + next step', local: 'योजनाएँ + अगला कदम' },
 ];
 
 export function HowItWorks() {

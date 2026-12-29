@@ -24,11 +24,43 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
   const [debouncedSearch, setDebouncedSearch] = useState('');
   // Central schemes apply in every state, so state pages show them alongside local ones.
   const [includeNational, setIncludeNational] = useState(true);
+  // Scheme id from a `#scheme-<id>` deep link (command palette jump).
+  const [focusSchemeId, setFocusSchemeId] = useState<string>();
 
   useEffect(() => {
     const timeout = window.setTimeout(() => setDebouncedSearch(search), 260);
     return () => window.clearTimeout(timeout);
   }, [search]);
+
+  // A `#scheme-<id>` hash (from the command palette) filters the list to that one
+  // scheme and scrolls it into view once it renders.
+  useEffect(() => {
+    const match = window.location.hash.match(/^#scheme-(.+)$/);
+    if (!match) return;
+    const id = decodeURIComponent(match[1]);
+    setFocusSchemeId(id);
+    setTab('schemes');
+    setTargetGroup('all');
+    const scroll = () => {
+      const target = document.getElementById(`scheme-${id}`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        target.classList.add('scheme-card--focus');
+        window.setTimeout(() => target.classList.remove('scheme-card--focus'), 2400);
+      } else {
+        window.setTimeout(scroll, 120);
+      }
+    };
+    const frame = window.setTimeout(scroll, 200);
+    return () => window.clearTimeout(frame);
+  }, []);
+
+  // Clear the focus hash once consumed so a refresh does not re-jump.
+  useEffect(() => {
+    if (focusSchemeId && window.location.hash.startsWith(`#scheme-${focusSchemeId}`)) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, [focusSchemeId]);
 
   // Load the full catalogue once and scope it in the browser, so that the
   // "All-India schemes" toggle can add central schemes back without a refetch.
@@ -39,7 +71,8 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
       ? items
       : items.filter((item) => item.stateCode === state || (includeNational && item.stateCode === 'national'))
   );
-  const visibleSchemes = filterSchemes(inScope(feed.schemes.items), 'all', targetGroup, search);
+  const visibleSchemes = filterSchemes(inScope(feed.schemes.items), 'all', targetGroup, search)
+    .filter((scheme) => !focusSchemeId || scheme.id === focusSchemeId);
   const visibleRules = filterRules(inScope(feed.rules.items), 'all', targetGroup, search);
   const visibleCount = tab === 'schemes' ? visibleSchemes.length : visibleRules.length;
 
@@ -228,7 +261,14 @@ export function ExploreSection({ initialState, onCheckEligibility }: ExploreSect
             </div>
           ) : visibleSchemes.length > 0 ? (
             <div className="scheme-grid">
-              {visibleSchemes.map((scheme) => <SchemeCard key={scheme.id} scheme={scheme} onCheckEligibility={onCheckEligibility} />)}
+              {visibleSchemes.map((scheme) => (
+                <SchemeCard
+                  key={scheme.id}
+                  scheme={scheme}
+                  onCheckEligibility={onCheckEligibility}
+                  anchorId={`scheme-${scheme.id}`}
+                />
+              ))}
             </div>
           ) : <EmptyResults onReset={clearFilters} />
         ) : (

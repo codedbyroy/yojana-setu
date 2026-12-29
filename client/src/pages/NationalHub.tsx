@@ -7,7 +7,7 @@ const QUICK_LINKS = [
   { to: '/schemes', label: 'Scheme explorer', local: 'योजनाएँ देखें', Icon: Compass },
   { to: '/states', label: 'States & UTs', local: 'राज्य और UT', Icon: MapPin },
   { to: '/rules', label: 'Government updates', local: 'सरकारी अपडेट', Icon: ScrollText },
-  { to: '/saved', label: 'Saved schemes', local: 'सहेड़े गई योजनाएँ', Icon: ClipboardList },
+  { to: '/saved', label: 'Saved schemes', local: 'सहेजी गई योजनाएँ', Icon: ClipboardList },
 ];
 
 export function NationalHub({ onCheckEligibility }: { onCheckEligibility: OpenEligibility }) {

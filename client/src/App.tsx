@@ -31,6 +31,12 @@ export default function App() {
 
   useEffect(() => { warmEligibilitySnapshot(); }, []);
 
+  // Scroll to the top of the page on every route change so navigating between
+  // focused pages does not leave the user mid-scroll.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [routePath]);
+
   // ⌘K / Ctrl+K opens the quick search from anywhere.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -47,7 +53,12 @@ export default function App() {
     setEligibilityInitial(prefill);
     setWizardOpen(true);
   }, []);
-  const closeEligibility = useCallback(() => setWizardOpen(false), []);
+  // On the /eligibility route the wizard is forced open by the route itself, so closing
+  // it must navigate away — otherwise Escape or × would trap the user on the modal.
+  const closeEligibility = useCallback(() => {
+    setWizardOpen(false);
+    if (routePath === '/eligibility') navigate('/');
+  }, [routePath]);
   const openPalette = useCallback(() => setPaletteOpen(true), []);
 
   const stateId = stateFromPath(routePath);
@@ -118,7 +129,7 @@ function NotFound() {
           <Home size={22} aria-hidden="true" />
           <span>
             <strong>Home</strong>
-            <small>हेम</small>
+            <small>होम</small>
           </span>
         </AppLink>
         <AppLink className="nav-card" to="/schemes">
@@ -146,7 +157,7 @@ function NotFound() {
           <ClipboardList size={22} aria-hidden="true" />
           <span>
             <strong>Saved</strong>
-            <small>सहेड़े</small>
+            <small>सहेजी</small>
           </span>
         </AppLink>
         <button

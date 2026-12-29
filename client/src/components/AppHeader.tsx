@@ -18,11 +18,11 @@ const SCALES: { id: TextScale; label: string; title: string }[] = [
 ];
 
 const NAV_LINKS: { to: string; label: string; local: string; Icon: typeof Home }[] = [
-  { to: '/', label: 'Home', local: 'हेम', Icon: Home },
+  { to: '/', label: 'Home', local: 'होम', Icon: Home },
   { to: '/schemes', label: 'Schemes', local: 'योजनाएँ', Icon: Compass },
   { to: '/states', label: 'States', local: 'राज्य', Icon: MapPin },
   { to: '/rules', label: 'Rules', local: 'नियम', Icon: ScrollText },
-  { to: '/saved', label: 'Saved', local: 'सहेड़े', Icon: Bookmark },
+  { to: '/saved', label: 'Saved', local: 'सहेजी', Icon: Bookmark },
 ];
 
 export function AppHeader({ onCheckEligibility, currentPath, onOpenSearch }: AppHeaderProps) {
@@ -167,7 +167,10 @@ export function AppHeader({ onCheckEligibility, currentPath, onOpenSearch }: App
               aria-current={isCurrent(link.to) ? 'page' : undefined}
             >
               <link.Icon size={20} aria-hidden="true" />
-              <span>{link.label}<small>{link.local}</small></span>
+              <span className="site-nav__text">
+                <strong>{link.label}</strong>
+                <small lang="hi">{link.local}</small>
+              </span>
             </AppLink>
           ))}
           <button

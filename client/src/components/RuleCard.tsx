@@ -1,4 +1,4 @@
-import { ArrowUpRight, CalendarDays, ExternalLink, FileText, MapPin } from 'lucide-react';
+import { CalendarDays, ExternalLink, FileText, MapPin } from 'lucide-react';
 import { getStateDisplay } from '../lib/api';
 import type { GovtRule } from '../types';
 
@@ -19,12 +19,12 @@ export function RuleCard({ rule }: RuleCardProps) {
 
       <p className="rule-card__meta">
         <MapPin size={18} aria-hidden="true" />
-        {getStateDisplay(rule.stateCode)}
+        <span className="rule-card__meta-state">{getStateDisplay(rule.stateCode)}</span>
         {rule.effectiveDate && (
           <>
             <span aria-hidden="true">·</span>
             <CalendarDays size={18} aria-hidden="true" />
-            From {rule.effectiveDate}
+            <span className="rule-card__meta-date">From {rule.effectiveDate}</span>
           </>
         )}
       </p>
@@ -37,7 +37,6 @@ export function RuleCard({ rule }: RuleCardProps) {
       {rule.sourceUrl && (
         <a className="button button-outline" href={rule.sourceUrl} target="_blank" rel="noreferrer">
           Official notice
-          <ArrowUpRight size={20} aria-hidden="true" />
           <ExternalLink size={16} aria-hidden="true" />
         </a>
       )}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { SAMPLE_RULES, SAMPLE_SCHEMES } from '../data/catalog';
-import { fetchCollection, normalizeRule, normalizeScheme, type FeedQuery } from '../lib/api';
+import { HAS_API, fetchCollection, normalizeRule, normalizeScheme, type FeedQuery } from '../lib/api';
 import type { FeedSource, GovtRule, Scheme } from '../types';
 
 interface FeedSlice<T> {
@@ -39,15 +39,18 @@ export function useGovernmentFeed(query: FeedQuery): GovernmentFeed {
     setRules((current) => ({ ...current, loading: true }));
 
     const load = async () => {
+      // On a static deployment (no API base URL) the bundled snapshot is the source
+      // of truth, so it is never treated as a degraded fallback.
+      const source: FeedSource = HAS_API ? 'live' : 'static';
       const [schemeResult, ruleResult] = await Promise.all([
         fetchCollection('/api/schemes', ['schemes', 'items', 'results', 'data'], normalizeScheme, query, controller.signal)
-          .then((items) => ({ items, source: 'live' as const, degraded: false }))
+          .then((items) => ({ items, source, degraded: false }))
           .catch((error: unknown) => {
             if (isAbort(error)) throw error;
             return { items: SAMPLE_SCHEMES, source: 'preview' as const, degraded: true };
           }),
         fetchCollection('/api/rules', ['rules', 'items', 'results', 'data'], normalizeRule, query, controller.signal)
-          .then((items) => ({ items, source: 'live' as const, degraded: false }))
+          .then((items) => ({ items, source, degraded: false }))
           .catch((error: unknown) => {
             if (isAbort(error)) throw error;
             return { items: SAMPLE_RULES, source: 'preview' as const, degraded: true };

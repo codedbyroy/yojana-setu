@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Compass, FileText, MapPin, Search, X } from 'lucide-react';
-import { STATES } from '../data/catalog';
+import { STATES, stateLabel } from '../data/catalog';
 import { STATE_LOCAL_NAME } from '../data/labels';
 import { filterSchemes, filterRules } from '../lib/api';
 import { useGovernmentFeed } from '../hooks/useGovernmentFeed';
@@ -11,8 +11,6 @@ type Result =
   | { kind: 'scheme'; item: Scheme }
   | { kind: 'rule'; item: GovtRule }
   | { kind: 'state'; id: string; name: string; local: string };
-
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [query, setQuery] = useState('');
@@ -85,9 +83,14 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
 
   function go(result: Result) {
     onClose();
-    if (result.kind === 'state') navigate(`/state/${result.id}`);
-    else if (result.kind === 'scheme') navigate('/schemes');
-    else navigate('/rules');
+    if (result.kind === 'state') {
+      navigate(`/state/${result.id}`);
+    } else if (result.kind === 'scheme') {
+      // Jump to the schemes page filtered and scrolled to this exact scheme.
+      navigate(`/schemes#scheme-${result.item.id}`);
+    } else {
+      navigate('/rules');
+    }
   }
 
   if (!open) return null;
@@ -117,19 +120,21 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         {results.length === 0 ? (
           <p className="cmd-empty">Nothing matches “{query}”.</p>
         ) : (
-          <ul className="cmd-list" role="listbox">
+          <ul className="cmd-list">
             {results.map((result, index) => {
               const Icon = result.kind === 'state' ? MapPin : result.kind === 'rule' ? FileText : Compass;
               const label = result.kind === 'state' ? result.name : result.kind === 'rule' ? result.item.title : result.item.name;
-              const sub = result.kind === 'state'
+              const tag = result.kind === 'state'
                 ? result.local
                 : result.kind === 'rule'
-                  ? result.item.category
-                  : result.item.stateCode;
+                  ? `${result.item.category} · Rule`
+                  : `${stateLabel(result.item.stateCode)} · Scheme`;
               return (
-                <li key={`${result.kind}-${index}`} role="option" aria-selected={index === active}>
+                <li key={`${result.kind}-${index}`}>
                   <button
                     type="button"
+                    role="option"
+                    aria-selected={index === active}
                     className={`cmd-item${index === active ? ' cmd-item--active' : ''}`}
                     onMouseEnter={() => setActive(index)}
                     onClick={() => go(result)}
@@ -137,9 +142,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                     <span className="cmd-item__icon" aria-hidden="true"><Icon size={18} /></span>
                     <span className="cmd-item__copy">
                       <strong>{label}</strong>
-                      <small>{sub}</small>
+                      <small>{tag}</small>
                     </span>
-                    <span className="cmd-item__kind">{result.kind}</span>
                   </button>
                 </li>
               );
