@@ -20,7 +20,7 @@ export function StateLanding({ stateId, onCheckEligibility }: StateLandingProps)
     <>
       <section className="state-hero" aria-labelledby="state-hero-title" style={{ '--state-accent': state.accent } as CSSProperties}>
         <div className="container">
-          <AppLink className="state-breadcrumb" to="/">
+          <AppLink className="state-breadcrumb" to="/states">
             <ArrowLeft size={20} aria-hidden="true" />
             All states
           </AppLink>
@@ -30,9 +30,9 @@ export function StateLanding({ stateId, onCheckEligibility }: StateLandingProps)
           <p className="state-hero__local">{STATE_LOCAL_NAME[state.id]}</p>
           <p className="state-hero__sub">See schemes for {state.name}. Four quick answers show possible matches and official next steps.</p>
 
-          <button className="button button-primary button-xl" type="button" onClick={() => onCheckEligibility({ stateCode: state.id })}>
+          <button className="button button-primary button-xl state-hero__cta" type="button" onClick={() => onCheckEligibility({ stateCode: state.id })}>
             <Search size={24} aria-hidden="true" />
-            Check my eligibility
+            <span className="state-hero__cta-label">Check my eligibility</span>
             <small>मेरी पात्रता जाँचें</small>
             <ArrowRight size={22} aria-hidden="true" />
           </button>

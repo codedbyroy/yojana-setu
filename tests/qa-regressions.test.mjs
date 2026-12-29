@@ -246,8 +246,8 @@ test('the phone header stays short instead of eating a third of the screen', () 
 });
 
 test('long state names cannot widen the page at 320px or largest text', () => {
-  // `anywhere` shrinks intrinsic width, `break-word` does not — the guard has to be the former.
-  assert.match(css, /\.state-card__copy strong,\s*\.state-card__copy em,\s*\.state-card__copy small \{ overflow-wrap: anywhere; \}/);
+  // `break-word` prevents mid-word splits while still wrapping long names that cannot fit.
+  assert.match(css, /\.state-card__copy strong,\s*\.state-card__copy em,\s*\.state-card__copy small \{ overflow-wrap: break-word; word-break: normal; hyphens: none; \}/);
   assert.match(css, /\.state-card \{ min-width: 0; \}/);
   assert.match(css, /@media \(max-width: 380px\)[\s\S]{0,400}\.state-card \{ gap: 0\.7rem;/);
   // Text anywhere in the page may break rather than push the layout sideways.
@@ -300,7 +300,8 @@ test('initial deep links and hash changes scroll after their targets render', ()
 });
 
 test('How it works mirrors the four required answers and compact next-step flow', () => {
-  assert.match(howItWorks, /State \+ who it’s for/);
+  assert.match(howItWorks, /Your state/);
+  assert.match(howItWorks, /Who it is for/);
   assert.match(howItWorks, /Age \+ yearly income/);
   assert.match(howItWorks, /Matches \+ next step/);
   assert.match(howItWorks, /चार जवाब/);

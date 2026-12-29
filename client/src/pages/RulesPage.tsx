@@ -8,6 +8,11 @@ import { useGovernmentFeed } from '../hooks/useGovernmentFeed';
 import { RuleCard } from '../components/RuleCard';
 import type { StateFilter, TargetGroupFilter } from '../types';
 
+/** Categories are stored lowercase; show them capitalised in the UI. */
+function capitalizeCategory(name: string): string {
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
 export function RulesPage() {
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -54,7 +59,7 @@ export function RulesPage() {
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search: pension, scholarship, पेशन"
+              placeholder="Search: pension, scholarship, पेंशन"
             />
             {search && <button className="search-clear" type="button" onClick={() => setSearch('')} aria-label="Clear search">×</button>}
           </label>
@@ -85,7 +90,7 @@ export function RulesPage() {
                   aria-pressed={category === name}
                   onClick={() => setCategory(name)}
                 >
-                  {name}<small>{count}</small>
+                  {capitalizeCategory(name)}<small>{count}</small>
                 </button>
               ))}
             </div>

@@ -18,9 +18,11 @@ import type { OpenEligibility, Scheme, TargetGroup } from '../types';
 interface SchemeCardProps {
   scheme: Scheme;
   onCheckEligibility: OpenEligibility;
+  /** Anchor id used by the command palette to scroll to this exact scheme. */
+  anchorId?: string;
 }
 
-export function SchemeCard({ scheme, onCheckEligibility }: SchemeCardProps) {
+export function SchemeCard({ scheme, onCheckEligibility, anchorId }: SchemeCardProps) {
   const Icon = iconFor(scheme.targetGroup);
   const action = applyAction(scheme);
   const stateHindi = STATE_LOCAL_NAME[scheme.stateCode] ?? '';
@@ -28,7 +30,7 @@ export function SchemeCard({ scheme, onCheckEligibility }: SchemeCardProps) {
   const bookmarked = has(scheme.id);
 
   return (
-    <article className="scheme-card">
+    <article className="scheme-card" id={anchorId}>
       <div className="scheme-card__top">
         <span className="scheme-card__icon" aria-hidden="true"><Icon size={26} strokeWidth={2} /></span>
         <span className="scheme-card__badge">{getStateDisplay(scheme.stateCode)}</span>
@@ -53,7 +55,7 @@ export function SchemeCard({ scheme, onCheckEligibility }: SchemeCardProps) {
       </p>
 
       <p className="scheme-card__who">
-        For {GROUP_LOCAL_NAME[scheme.targetGroup]} · {scheme.targetGroup}
+        <span className="scheme-card__who-en">For {scheme.targetGroup}</span>
         <small lang="hi">{GROUP_LOCAL_NAME[scheme.targetGroup]} के लिए · {stateHindi}</small>
       </p>
 

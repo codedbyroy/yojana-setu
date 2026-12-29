@@ -14,6 +14,21 @@ import type {
 
 const BASE = (import.meta.env.BASE_URL ?? '/').replace(/\/+$/, '');
 
+/**
+ * Optional API base URL (e.g. `VITE_API_BASE=https://x.workers.dev` or `/api`).
+ * When left unset the app is treated as a static deployment (GitHub Pages) with no
+ * backing API, so it loads everything from the bundled static data and never fires
+ * doomed `/api/*` requests that would 404 in the console.
+ */
+const API_BASE = (import.meta.env.VITE_API_BASE ?? '').replace(/\/+$/, '');
+
+/** True only when an API base URL is configured at build time. */
+export const HAS_API = API_BASE.length > 0;
+
+function apiUrl(path: string): string {
+  return `${API_BASE}${path}`;
+}
+
 const TARGET_GROUP_LABELS: Record<TargetGroup, string> = {
   farmers: 'farmer families',
   families: 'families',
@@ -153,18 +168,21 @@ export async function fetchCollection<T>(
   if (query.search.trim()) params.set('q', query.search.trim());
   const suffix = params.size ? `?${params.toString()}` : '';
   let records: unknown[] | null = null;
-  try {
-    const response = await fetch(`${endpoint}${suffix}`, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      signal,
-    });
-    if (response.ok) {
-      const payload: unknown = await response.json();
-      records = findRecords(payload, listKeys);
+
+  if (HAS_API) {
+    try {
+      const response = await fetch(apiUrl(endpoint) + suffix, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        signal,
+      });
+      if (response.ok) {
+        const payload: unknown = await response.json();
+        records = findRecords(payload, listKeys);
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') throw error;
     }
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') throw error;
   }
 
   if (records === null) {
@@ -195,9 +213,15 @@ export async function postEligibility(
   input: EligibilityInput,
   signal?: AbortSignal,
 ): Promise<EligibilityResult> {
+  if (!HAS_API) {
+    // No backing API (static hosting): evaluate the bundled snapshot locally and
+    // skip the doomed POST /api/eligibility request entirely.
+    return checkAgainstSnapshot(input);
+  }
+
   let response: Response;
   try {
-    response = await fetch('/api/eligibility', {
+    response = await fetch(apiUrl('/api/eligibility'), {
       method: 'POST',
       headers: {
         Accept: 'application/json',

@@ -428,12 +428,12 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
                 <>
                   <p className="matches-total" lang={preferredLanguage === 'hi' ? 'hi' : 'en'}>
                     {preferredLanguage === 'hi'
-                      ? `${result.eligible.length} संभावित योजनाएँ मिलीं · आवेदन से पहले शर्तें देखें।`
-                      : `${result.eligible.length} possible matches · Check each scheme’s conditions before applying.`}
+                      ? `${result.eligible.length} ${result.eligible.length === 1 ? 'संभावित योजना मिली' : 'संभावित योजनाएँ मिलीं'} · आवेदन से पहले शर्तें देखें।`
+                      : `${result.eligible.length} ${result.eligible.length === 1 ? 'possible match' : 'possible matches'} · Check each scheme’s conditions before applying.`}
                   </p>
                   <section className="eligibility-result-section" aria-labelledby="eligible-title">
                     <h3 id="eligible-title" className="sr-only">Possible matches</h3>
-                    <div className="match-list">
+                    <div className={`match-list${result.eligible.length === 1 ? ' match-list--single' : ''}`}>
                       {result.eligible.slice(0, 2).map((match) => (
                         <MatchCard
                           match={match}
@@ -510,14 +510,10 @@ export function EligibilityWizard({ open, initial, onClose }: EligibilityWizardP
 
         <div className="wizard-footer wizard-footer--quick">
           {step === 1 && (
-            <>
-              <span className="wizard-footer__hint">Free · no account</span>
-              <button className="button button-primary" type="button" disabled={!formValid} onClick={findMatches}>
-                {preferredLanguage === 'hi' ? 'योजनाएँ देखें' : 'Find my schemes'}
-                <small>{preferredLanguage === 'hi' ? 'लगभग 10 सेकंड' : 'About 10 seconds'}</small>
-                <ArrowRight size={20} aria-hidden="true" />
-              </button>
-            </>
+            <button className="button button-primary" type="button" disabled={!formValid} onClick={findMatches}>
+              {preferredLanguage === 'hi' ? 'योजनाएँ देखें' : 'Find my schemes'}
+              <ArrowRight size={20} aria-hidden="true" />
+            </button>
           )}
           {step === 3 && (
             <>
