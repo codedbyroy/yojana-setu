@@ -63,6 +63,20 @@ export const GROUP_LOCAL_NAME: Record<TargetGroup, string> = {
   seniors: 'वरिष्ठ नागरिक',
 };
 
+/**
+ * Oblique plural forms used when a group is followed by " के लिए" ("for …").
+ * The nominative forms in GROUP_LOCAL_NAME are correct on their own, but Hindi
+ * requires the oblique plural before " के लिए": महिलाएँ→महिलाओं,
+ * विद्यार्थी→विद्यार्थियों, किसान→किसानों.
+ */
+export const GROUP_LOCAL_FOR_LETTER: Record<TargetGroup, string> = {
+  farmers: 'किसानों',
+  families: 'परिवार',
+  students: 'विद्यार्थियों',
+  women: 'महिलाओं',
+  seniors: 'वरिष्ठ नागरिकों',
+};
+
 export const OCCUPATION_LOCAL_NAME: Record<Occupation, string> = {
   farmer: 'किसान',
   student: 'विद्यार्थी',

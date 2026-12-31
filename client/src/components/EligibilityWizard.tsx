@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { STATES, TARGET_GROUPS, stateLabel } from '../data/catalog';
-import { GENDER_LOCAL_NAME, GROUP_LOCAL_NAME, OCCUPATION_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
+import { GENDER_LOCAL_NAME, GROUP_LOCAL_FOR_LETTER, GROUP_LOCAL_NAME, OCCUPATION_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
 import { CHECK_UNAVAILABLE_MESSAGE, checkEligibilityLocally, postEligibility } from '../lib/api';
 import { conditionInputChecksFor } from '../../../shared/eligibilityConditions';
 import { applyAction, browserPreferredLanguage, preferredCopy } from '../lib/schemeText';
@@ -557,7 +557,7 @@ function MatchCard({
   const state = preferredLanguage === 'hi'
     ? STATE_LOCAL_NAME[match.stateCode] || stateLabel(match.stateCode)
     : stateLabel(match.stateCode);
-  const localGroup = GROUP_LOCAL_NAME[match.targetGroup];
+  const localGroup = GROUP_LOCAL_FOR_LETTER[match.targetGroup];
   const formatRupees = (value: number) => new Intl.NumberFormat('en-IN', {
     style: 'currency', currency: 'INR', maximumFractionDigits: 0,
   }).format(value);
