@@ -12,7 +12,7 @@ import {
 import { getStateDisplay } from '../lib/api';
 import { applyAction } from '../lib/schemeText';
 import { useBookmarks } from '../lib/bookmarks';
-import { GROUP_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
+import { GROUP_LOCAL_FOR_LETTER, GROUP_LOCAL_NAME, STATE_LOCAL_NAME } from '../data/labels';
 import type { OpenEligibility, Scheme, TargetGroup } from '../types';
 
 interface SchemeCardProps {
@@ -56,7 +56,7 @@ export function SchemeCard({ scheme, onCheckEligibility, anchorId }: SchemeCardP
 
       <p className="scheme-card__who">
         <span className="scheme-card__who-en">For {scheme.targetGroup}</span>
-        <small lang="hi">{GROUP_LOCAL_NAME[scheme.targetGroup]} के लिए · {stateHindi}</small>
+        <small lang="hi">{GROUP_LOCAL_FOR_LETTER[scheme.targetGroup]} के लिए · {stateHindi}</small>
       </p>
 
       <p className="scheme-card__howto">

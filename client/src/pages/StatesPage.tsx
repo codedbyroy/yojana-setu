@@ -72,7 +72,7 @@ export function StatesPage() {
                     <span className="state-card__copy">
                       <strong>{state.name}</strong>
                       <em>{STATE_LOCAL_NAME[state.id]}</em>
-                      <small>See schemes</small>
+                      <small className="state-card__cta-label">See schemes</small>
                     </span>
                     <span className="state-card__arrow" aria-hidden="true"><ArrowRight size={26} /></span>
                   </AppLink>

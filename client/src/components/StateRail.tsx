@@ -39,7 +39,7 @@ export function StateRail({ activeState, compact = false }: StateRailProps) {
                   <span className="state-card__copy">
                     <strong>{state.name}</strong>
                     <em>{STATE_LOCAL_NAME[state.id]}</em>
-                    <small>{activeState === state.id ? 'You are here' : 'See schemes'}</small>
+                    <small className="state-card__cta-label">{activeState === state.id ? 'You are here' : 'See schemes'}</small>
                   </span>
                   <span className="state-card__arrow" aria-hidden="true"><ArrowRight size={26} /></span>
                 </AppLink>
